@@ -552,6 +552,24 @@ export const organizationStructure = createTable('organization_structure', {
   ...timestamps,
 });
 
+// PROTOTYPE: organization_unit.kind now includes 'posisi'. A posisi node is a
+// leaf (never has children) — enforced in the router, not the DB.
+export const ORGANOGRAM_UNIT_KINDS = [
+  'bidang',
+  'divisi',
+  'subdivisi',
+  'posisi',
+] as const;
+export type OrganogramUnitKind = (typeof ORGANOGRAM_UNIT_KINDS)[number];
+
+export const ORGANOGRAM_POSITION_TYPES = ['struktural', 'fungsional'] as const;
+export type OrganogramPositionType =
+  (typeof ORGANOGRAM_POSITION_TYPES)[number];
+
+export const ORGANOGRAM_UNIT_CATEGORIES = ['inti', 'pendukung'] as const;
+export type OrganogramUnitCategory =
+  (typeof ORGANOGRAM_UNIT_CATEGORIES)[number];
+
 // Organization Unit
 export const organizationUnit = createTable('organization_unit', {
   id: varchar('id', { length: 255 })
@@ -566,9 +584,42 @@ export const organizationUnit = createTable('organization_unit', {
     { onDelete: 'restrict' },
   ),
   name: varchar('name', { length: 255 }).notNull(),
-  kind: varchar('kind', { length: 255 }).notNull(),
+  kind: varchar('kind', { length: 255 }).$type<OrganogramUnitKind>().notNull(),
+  // only meaningful when kind = 'posisi'
+  position_type: varchar('position_type', { length: 255 }).$type<
+    OrganogramPositionType | null
+  >(),
+  // only meaningful when kind != 'posisi'
+  unit_category: varchar('unit_category', { length: 255 }).$type<
+    OrganogramUnitCategory | null
+  >(),
   level: integer('level').notNull(),
   sort_order: integer('sort_order').notNull().default(0),
+  ...timestamps,
+});
+
+// PROTOTYPE: who currently/previously fills a kind='posisi' unit. Many-to-many
+// with history (joined_at/left_at) — one posisi can have multiple holders,
+// one person can hold multiple posisi.
+export const organizationMembership = createTable('organization_membership', {
+  id: varchar('id', { length: 255 })
+    .notNull()
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  unit_id: varchar('unit_id', { length: 255 })
+    .references(() => organizationUnit.id, { onDelete: 'cascade' })
+    .notNull(),
+  user_id: varchar('user_id', { length: 255 })
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  joined_at: timestamp('joined_at', { mode: 'date', withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  left_at: timestamp('left_at', { mode: 'date', withTimezone: true }),
+  status: varchar('status', { length: 255 })
+    .$type<'aktif' | 'nonaktif'>()
+    .notNull()
+    .default('aktif'),
   ...timestamps,
 });
 
@@ -691,6 +742,22 @@ export const organizationUnitRelations = relations(
       relationName: 'unitHierarchy',
     }),
     children: many(organizationUnit, { relationName: 'unitHierarchy' }),
+    memberships: many(organizationMembership),
+  }),
+);
+
+// Organization Membership Relations
+export const organizationMembershipRelations = relations(
+  organizationMembership,
+  ({ one }) => ({
+    unit: one(organizationUnit, {
+      fields: [organizationMembership.unit_id],
+      references: [organizationUnit.id],
+    }),
+    user: one(users, {
+      fields: [organizationMembership.user_id],
+      references: [users.id],
+    }),
   }),
 );
 
