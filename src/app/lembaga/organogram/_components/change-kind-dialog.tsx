@@ -89,7 +89,7 @@ export function ChangeKindDialog({
               <SelectItem value="fungsional">Fungsional</SelectItem>
             </SelectContent>
           </Select>
-        ) : (
+        ) : kind === 'bidang' ? (
           <Select
             value={unitCategory}
             onValueChange={(v) => setUnitCategory(v as typeof unitCategory)}
@@ -102,7 +102,7 @@ export function ChangeKindDialog({
               <SelectItem value="pendukung">Pendukung</SelectItem>
             </SelectContent>
           </Select>
-        )}
+        ) : null}
 
         <DialogFooter>
           <Button
@@ -110,7 +110,10 @@ export function ChangeKindDialog({
               onSubmit(
                 kind === 'posisi'
                   ? { kind, positionType }
-                  : { kind, unitCategory },
+                  : {
+                      kind,
+                      unitCategory: kind === 'bidang' ? unitCategory : null,
+                    },
               )
             }
           >

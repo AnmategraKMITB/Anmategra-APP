@@ -3,9 +3,17 @@ import { getServerAuthSession } from '~/server/auth';
 
 import { OrganogramEditor } from './_components/organogram-editor';
 
-export default async function OrganogramPage() {
+export default async function OrganogramPage({
+  searchParams,
+}: {
+  searchParams?: { lembagaId?: string };
+}) {
   const session = await getServerAuthSession();
-  const lembagaId = session?.user.lembagaId ?? '';
+  // Prototype-only: allow ?lembagaId= override so an Admin-granted account
+  // (not just the lembaga's own Owner login) can view a specific lembaga's
+  // organogram for manual testing. Real access is still enforced server-side
+  // by lembagaScopedProcedure on every tRPC call.
+  const lembagaId = searchParams?.lembagaId ?? session?.user.lembagaId ?? '';
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-8">

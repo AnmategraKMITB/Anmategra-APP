@@ -55,6 +55,36 @@ async function ensureActiveStructure(
   return created;
 }
 
+// Unit-kind hierarchy rank (posisi is handled separately as the leaf case).
+// A non-posisi child must rank strictly after its parent — skipping a level
+// is fine (depth is flexible per lembaga), going sideways/backward isn't
+// (e.g. a Bidang can't be placed under another Bidang).
+const UNIT_KIND_RANK: Record<'bidang' | 'divisi' | 'subdivisi', number> = {
+  bidang: 0,
+  divisi: 1,
+  subdivisi: 2,
+};
+const UNIT_KIND_LABEL: Record<'bidang' | 'divisi' | 'subdivisi', string> = {
+  bidang: 'Bidang',
+  divisi: 'Divisi',
+  subdivisi: 'Subdivisi',
+};
+
+// Root (no parent) has no kind constraint. Called only when both parent and
+// child are non-posisi units (posisi-as-parent is already rejected earlier;
+// posisi-as-child has no rank of its own and is always a valid leaf).
+function assertValidChildKind(
+  parentKind: 'bidang' | 'divisi' | 'subdivisi',
+  childKind: 'bidang' | 'divisi' | 'subdivisi',
+) {
+  if (UNIT_KIND_RANK[childKind] <= UNIT_KIND_RANK[parentKind]) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: `${UNIT_KIND_LABEL[childKind]} tidak bisa diletakkan di bawah ${UNIT_KIND_LABEL[parentKind]}.`,
+    });
+  }
+}
+
 // Walk up from `candidateAncestorId` to make sure `unitId` is not among its
 // ancestors — prevents reparenting a node under its own descendant.
 async function assertNotCyclic(
@@ -146,6 +176,9 @@ export const organogramRouter = createTRPCRouter({
             message: 'Posisi tidak boleh punya sub-unit/posisi di bawahnya.',
           });
         }
+        if (input.kind !== 'posisi') {
+          assertValidChildKind(parent.kind, input.kind);
+        }
         level = parent.level + 1;
       }
 
@@ -177,7 +210,7 @@ export const organogramRouter = createTRPCRouter({
           kind: input.kind,
           position_type: input.kind === 'posisi' ? input.positionType : null,
           unit_category:
-            input.kind !== 'posisi' ? (input.unitCategory ?? null) : null,
+            input.kind === 'bidang' ? (input.unitCategory ?? null) : null,
           level,
           sort_order: nextSortOrder,
         })
@@ -226,6 +259,9 @@ export const organogramRouter = createTRPCRouter({
               code: 'BAD_REQUEST',
               message: 'Tidak bisa drop di atas node Posisi (posisi = leaf).',
             });
+          }
+          if (unit.kind !== 'posisi') {
+            assertValidChildKind(newParent.kind, unit.kind);
           }
           newLevel = newParent.level + 1;
         } else {
@@ -293,13 +329,22 @@ export const organogramRouter = createTRPCRouter({
         });
       }
 
+      if (input.kind !== 'posisi' && unit.parent_id) {
+        const parent = await ctx.db.query.organizationUnit.findFirst({
+          where: eq(organizationUnit.id, unit.parent_id),
+        });
+        if (parent && parent.kind !== 'posisi') {
+          assertValidChildKind(parent.kind, input.kind);
+        }
+      }
+
       await ctx.db
         .update(organizationUnit)
         .set({
           kind: input.kind as OrganogramUnitKind,
           position_type: input.kind === 'posisi' ? input.positionType : null,
           unit_category:
-            input.kind !== 'posisi' ? (input.unitCategory ?? null) : null,
+            input.kind === 'bidang' ? (input.unitCategory ?? null) : null,
         })
         .where(eq(organizationUnit.id, unit.id));
 

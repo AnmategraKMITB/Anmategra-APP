@@ -151,23 +151,25 @@ export function CreateNodeDialog({
                     </SelectContent>
                   </Select>
                 </div>
-                <div>
-                  <Label>Kategori (opsional)</Label>
-                  <Select
-                    value={unitCategory}
-                    onValueChange={(v) => setUnitCategory(v as typeof unitCategory)}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="inti">Inti / Operasional</SelectItem>
-                      <SelectItem value="pendukung">
-                        Pendukung (mis. Sekretariat Jenderal, HR)
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                {unitKind === 'bidang' && (
+                  <div>
+                    <Label>Kategori (opsional)</Label>
+                    <Select
+                      value={unitCategory}
+                      onValueChange={(v) => setUnitCategory(v as typeof unitCategory)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="inti">Inti / Operasional</SelectItem>
+                        <SelectItem value="pendukung">
+                          Pendukung (mis. Sekretariat Jenderal, HR)
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -186,7 +188,12 @@ export function CreateNodeDialog({
                 onSubmit(
                   isPosisi
                     ? { name: name.trim(), kind: 'posisi', positionType }
-                    : { name: name.trim(), kind: unitKind, unitCategory },
+                    : {
+                        name: name.trim(),
+                        kind: unitKind,
+                        unitCategory:
+                          unitKind === 'bidang' ? unitCategory : null,
+                      },
                 );
                 onOpenChange(false);
                 reset();

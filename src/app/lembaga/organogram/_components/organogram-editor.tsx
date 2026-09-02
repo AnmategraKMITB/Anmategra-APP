@@ -192,37 +192,39 @@ export function OrganogramEditor({ lembagaId }: { lembagaId: string }) {
         onDragEnd={handleDragEnd}
         onDragCancel={() => setActiveDragId(null)}
       >
-        <div ref={canvasRef} className="flex flex-col gap-3 bg-white p-4">
+        <div ref={canvasRef} className="overflow-x-auto bg-white p-8">
           {roots.length === 0 && (
             <p className="text-sm text-muted-foreground">
               Belum ada struktur — mulai dengan &quot;+ Bidang Root&quot; atau jalankan
               seed prototype.
             </p>
           )}
-          {roots.map((node) => (
-            <OrgNode
-              key={node.id}
-              node={node}
-              childrenById={childrenById}
-              canReparent={true}
-              activeDragId={activeDragId}
-              onAddUnit={(parentId) =>
-                setCreateTarget({ parentId, fixedKind: 'unit' })
-              }
-              onAddPosisi={(parentId) =>
-                setCreateTarget({ parentId, fixedKind: 'posisi' })
-              }
-              onAssign={(unitId) => {
-                const n = byId[unitId];
-                if (n) setAssignTarget(n);
-              }}
-              onChangeKind={(n) => setKindTarget(n)}
-              onDelete={(unitId) =>
-                deleteUnit.mutate({ lembagaId, unitId })
-              }
-              onReorder={handleReorder}
-            />
-          ))}
+          <div className="flex w-fit min-w-full items-start justify-center gap-12">
+            {roots.map((node) => (
+              <OrgNode
+                key={node.id}
+                node={node}
+                childrenById={childrenById}
+                canReparent={true}
+                activeDragId={activeDragId}
+                onAddUnit={(parentId) =>
+                  setCreateTarget({ parentId, fixedKind: 'unit' })
+                }
+                onAddPosisi={(parentId) =>
+                  setCreateTarget({ parentId, fixedKind: 'posisi' })
+                }
+                onAssign={(unitId) => {
+                  const n = byId[unitId];
+                  if (n) setAssignTarget(n);
+                }}
+                onChangeKind={(n) => setKindTarget(n)}
+                onDelete={(unitId) =>
+                  deleteUnit.mutate({ lembagaId, unitId })
+                }
+                onReorder={handleReorder}
+              />
+            ))}
+          </div>
         </div>
       </DndContext>
 

@@ -1,4 +1,8 @@
-// PROTOTYPE (throwaway).
+// PROTOTYPE (throwaway). Pure-CSS top-down org chart: each node's children
+// render as a horizontal row centered below it, connected by a vertical stem
+// (parent -> row) and a per-child horizontal/vertical connector (trimmed at
+// the first/last child so the bar only spans the actual children, not the
+// full row width).
 'use client';
 
 import { useDraggable, useDroppable } from '@dnd-kit/core';
@@ -23,22 +27,26 @@ export interface OrgNodeProps {
   onReorder: (node: OrganogramNode, direction: 'up' | 'down', siblings: OrganogramNode[]) => void;
 }
 
-export function OrgNode({
-  node,
-  childrenById,
-  canReparent,
-  activeDragId,
-  onAddUnit,
-  onAddPosisi,
-  onAssign,
-  onChangeKind,
-  onDelete,
-  onReorder,
-}: OrgNodeProps) {
+const STEM_HEIGHT = 24; // px, vertical connector segment height
+// Visual-only elevation for 'pendukung' Bidang (staff/support function drawn
+// at a higher tier than 'inti' operational siblings) — purely cosmetic, does
+// not touch parent_id/level.
+const PENDUKUNG_LIFT = 16; // px
+
+function NodeBox(props: OrgNodeProps) {
+  const {
+    node,
+    childrenById,
+    canReparent,
+    activeDragId,
+    onAddUnit,
+    onAddPosisi,
+    onAssign,
+    onChangeKind,
+    onDelete,
+    onReorder,
+  } = props;
   const [collapsed, setCollapsed] = useState(false);
-  const children = (childrenById[node.id] ?? []).slice().sort(
-    (a, b) => a.sortOrder - b.sortOrder,
-  );
   const isPosisi = node.kind === 'posisi';
 
   const draggable = useDraggable({ id: node.id, disabled: !canReparent });
@@ -49,8 +57,13 @@ export function OrgNode({
   const isInvalidDropWhileDragging =
     activeDragId !== null && activeDragId !== node.id && isPosisi;
 
+  const children = (childrenById[node.id] ?? [])
+    .slice()
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const hasVisibleChildren = children.length > 0 && !collapsed;
+
   return (
-    <div className={cn('flex flex-col', isPosisi ? 'ml-6' : 'ml-0')}>
+    <div className="flex flex-col items-center">
       <div
         ref={(el) => {
           draggable.setNodeRef(el);
@@ -60,10 +73,10 @@ export function OrgNode({
         {...draggable.attributes}
         className={cn(
           'flex items-center gap-2 rounded-md border p-2 shadow-sm',
-          isPosisi ? 'w-fit bg-muted/40' : 'w-fit min-w-64 bg-background',
+          isPosisi ? 'w-fit bg-muted/40' : 'w-fit min-w-56 bg-background',
           isBeingDragged && 'opacity-40',
           droppable.isOver && !isPosisi && 'ring-2 ring-primary',
-          isInvalidDropWhileDragging && 'opacity-50',
+          isInvalidDropWhileDragging && 'opacity-50 ring-2 ring-destructive',
           canReparent && !isPosisi && 'cursor-grab',
         )}
       >
@@ -109,7 +122,7 @@ export function OrgNode({
                 <Badge variant="outline" className="text-[10px] capitalize">
                   {node.kind}
                 </Badge>
-                {node.unitCategory && (
+                {node.kind === 'bidang' && node.unitCategory && (
                   <Badge
                     variant={node.unitCategory === 'pendukung' ? 'secondary' : 'default'}
                     className="text-[10px] capitalize"
@@ -152,25 +165,54 @@ export function OrgNode({
         </div>
       </div>
 
-      {!collapsed && children.length > 0 && (
-        <div className="ml-6 mt-2 flex flex-col gap-2 border-l pl-4">
-          {children.map((child) => (
-            <OrgNode
-              key={child.id}
-              node={child}
-              childrenById={childrenById}
-              canReparent={canReparent}
-              activeDragId={activeDragId}
-              onAddUnit={onAddUnit}
-              onAddPosisi={onAddPosisi}
-              onAssign={onAssign}
-              onChangeKind={onChangeKind}
-              onDelete={onDelete}
-              onReorder={onReorder}
-            />
-          ))}
+      {hasVisibleChildren && (
+        <div className="flex flex-col items-center">
+          <div
+            className="w-px bg-border"
+            style={{ height: STEM_HEIGHT }}
+            aria-hidden
+          />
+          <div className="flex items-start">
+            {children.map((child, i) => {
+              const isPendukungBidang =
+                child.kind === 'bidang' && child.unitCategory === 'pendukung';
+              return (
+                <div key={child.id} className="relative flex flex-col items-center px-4">
+                  {/* Horizontal bar segment: trimmed to the child's own half
+                      on the first/last child so it only spans between
+                      siblings, never past the outer edges. */}
+                  <div
+                    className="absolute top-0 h-px bg-border"
+                    style={{
+                      left: i === 0 ? '50%' : 0,
+                      right: i === children.length - 1 ? '50%' : 0,
+                    }}
+                    aria-hidden
+                  />
+                  <div
+                    className="w-px bg-border"
+                    style={{ height: STEM_HEIGHT }}
+                    aria-hidden
+                  />
+                  <div
+                    style={
+                      isPendukungBidang
+                        ? { marginTop: -PENDUKUNG_LIFT }
+                        : undefined
+                    }
+                  >
+                    <NodeBox {...props} node={child} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
   );
+}
+
+export function OrgNode(props: OrgNodeProps) {
+  return <NodeBox {...props} />;
 }
