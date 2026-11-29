@@ -110,7 +110,7 @@
     "@types/node": "^20.17.10",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "bun-types": "1.4.5-canary.20261123T141143",
+    "bun-types": "1.4.5",
     "drizzle-dbml-generator": "^0.10.0",
     "drizzle-kit": "^0.31.11",
     "postcss": "^8.5.33",
