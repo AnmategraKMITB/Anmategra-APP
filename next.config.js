@@ -13,6 +13,9 @@ const config = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    // Runner CI selalu mulai dingin. Menulis cache Turbopack ke disk lalu
+    // mengunggahnya (~200 MB) lebih lama daripada waktu yang dihemat.
+    turbopackFileSystemCacheForBuild: !process.env.CI,
     optimizeCss: true,
   },
   images: {

@@ -76,12 +76,6 @@ jobs:
           node-version-file: .nvmrc
       - uses: ./.github/actions/setup-bun
 
-      - uses: actions/cache@v6
-        with:
-          path: .next/cache
-          key: nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ hashFiles('src/**', 'public/**', 'content/**') }}
-          restore-keys: nextjs-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
-
       - name: Build
         run: bun run build
         env:
