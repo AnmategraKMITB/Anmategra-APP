@@ -3,6 +3,7 @@
  * for Docker builds.
  */
 await import('./src/env.js');
+const { SECURITY_HEADERS } = await import('./src/lib/security-headers.js');
 
 /** @type {import("next").NextConfig} */
 const config = {
@@ -33,19 +34,11 @@ const config = {
       },
     ],
   },
-  // headers: async () => {
-  //     return [
-  //         {
-  //             source: "/api/trpc/profil",
-  //             headers: [
-  //                 {
-  //                     key: "Cache-Control",
-  //                     value: "public, s-maxage=90, max-age=90",
-  //                 },
-  //             ],
-  //         },
-  //     ];
-  // },
+  headers: async () => [
+    { source: '/:path*', headers: SECURITY_HEADERS },
+  ],
+  // Jangan bocorkan versi framework.
+  poweredByHeader: false,
 };
 
 export default config;
