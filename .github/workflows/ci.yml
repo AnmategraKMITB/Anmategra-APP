@@ -39,13 +39,14 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/anmategra
     steps:
       - run: sh -c 'date +%s > "$RUNNER_TEMP/job-start"'
-      # Database kosong untuk pengecekan migrasi. Dijalankan duluan supaya
-      # booting bersamaan dengan checkout dan install.
+      # Database kosong untuk pengecekan migrasi. Dijalankan duluan di latar
+      # belakang supaya pull image dan booting bersamaan dengan checkout dan install.
       - name: Start Postgres
-        run: >-
-          docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres
-          -e POSTGRES_DB=anmategra --tmpfs /var/lib/postgresql/data postgres:15-alpine
-          -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+        run: |
+          nohup docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres \
+            -e POSTGRES_DB=anmategra --tmpfs /var/lib/postgresql/data postgres:15-alpine \
+            -c fsync=off -c synchronous_commit=off -c full_page_writes=off \
+            > "$RUNNER_TEMP/pg.log" 2>&1 &
       - uses: actions/checkout@v7
         with:
           filter: blob:none
@@ -55,7 +56,9 @@ jobs:
       - uses: ./.github/actions/setup-bun
       # Lewat TCP: server sementara saat initdb hanya mendengar socket Unix.
       - name: Wait for Postgres
-        run: timeout 30 sh -c 'until docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; do sleep 0.2; done'
+        run: |
+          timeout 90 sh -c 'until docker exec pg pg_isready -h 127.0.0.1 -U postgres -q 2>/dev/null; do sleep 0.2; done' \
+            || { cat "$RUNNER_TEMP/pg.log"; docker logs pg; exit 1; }
       # Lint, format, tipe, docs, migrasi, drift schema. Lihat skripnya untuk
       # cara memperbaiki tiap kegagalan.
       - run: bash scripts/ci/checks.sh
@@ -112,12 +115,14 @@ jobs:
       - run: sh -c 'date +%s > "$RUNNER_TEMP/job-start"'
       # Postgres sekali pakai di tmpfs tanpa fsync: TRUNCATE per tes ~10x lebih
       # cepat. Tidak lewat `services` karena butuh argumen server. Dijalankan
-      # duluan supaya booting bersamaan dengan checkout dan install.
+      # duluan di latar belakang supaya pull image dan booting bersamaan dengan
+      # checkout dan install.
       - name: Start Postgres
-        run: >-
-          docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres
-          --tmpfs /var/lib/postgresql/data postgres:15-alpine
-          -c fsync=off -c synchronous_commit=off -c full_page_writes=off
+        run: |
+          nohup docker run -d --name pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres \
+            --tmpfs /var/lib/postgresql/data postgres:15-alpine \
+            -c fsync=off -c synchronous_commit=off -c full_page_writes=off \
+            > "$RUNNER_TEMP/pg.log" 2>&1 &
       # Riwayat penuh tanpa isi berkas (blobless): cukup untuk diff nama berkas
       # terhadap base PR.
       - uses: actions/checkout@v7
@@ -158,7 +163,9 @@ jobs:
 
       # Lewat TCP: server sementara saat initdb hanya mendengar socket Unix.
       - name: Wait for Postgres
-        run: timeout 30 sh -c 'until docker exec pg pg_isready -h 127.0.0.1 -U postgres -q; do sleep 0.2; done'
+        run: |
+          timeout 90 sh -c 'until docker exec pg pg_isready -h 127.0.0.1 -U postgres -q 2>/dev/null; do sleep 0.2; done' \
+            || { cat "$RUNNER_TEMP/pg.log"; docker logs pg; exit 1; }
       - name: Test
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
