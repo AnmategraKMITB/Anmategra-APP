@@ -32,6 +32,7 @@ import {
   verifiedUsers,
 } from '~/server/db/schema';
 import { insertMahasiswa, profileFromNim } from '~/server/mahasiswa-record';
+import { recordSecurityEvent } from '~/server/security/events';
 
 import {
   clearDemoLoginFailures,
@@ -92,6 +93,8 @@ declare module 'next-auth/jwt' {
     alt?: 'guest' | 'claim';
     altExpiresAt?: string;
     altPending?: boolean;
+    /** Salinan `users.session_version` saat token terbit; beda = sesi dicabut. */
+    sv?: number;
   }
 }
 
@@ -140,6 +143,19 @@ export const authOptions: NextAuthOptions = {
           token.altExpiresAt = undefined;
         }
         return token;
+      }
+
+      // Cabut sesi: token yang `sv`-nya tertinggal dari users.session_version
+      // (dinaikkan admin saat revoke) dianggap tidak sah. Dicek tiap
+      // permintaan lewat satu query ringkas berindeks primary key.
+      if (!user && token.id) {
+        const row = await db.query.users.findFirst({
+          where: eq(users.id, token.id),
+          columns: { sessionVersion: true },
+        });
+        if (row && (token.sv ?? 0) !== row.sessionVersion) {
+          return { ...token, id: '', revoked: true } as typeof token;
+        }
       }
 
       // Initial token on first sign in
@@ -218,15 +234,18 @@ export const authOptions: NextAuthOptions = {
               token.lembagaId = lembagaExists.id;
             }
           }
-        }
-
-        else if (account?.provider === 'credentials' && isDemo) {
+        } else if (account?.provider === 'credentials' && isDemo) {
           token.role = user.role;
           token.lembagaId = user.lembagaId;
         }
 
         token.id = user.id;
         token.picture = user.image ?? '/images/placeholder/profile-pic.png';
+        const svRow = await db.query.users.findFirst({
+          where: eq(users.id, user.id),
+          columns: { sessionVersion: true },
+        });
+        token.sv = svRow?.sessionVersion ?? 0;
       }
 
       // Allowlist superadmin berlaku untuk semua provider, termasuk demo.
@@ -238,6 +257,11 @@ export const authOptions: NextAuthOptions = {
     },
 
     session: async ({ session, token }) => {
+      // Token yang dicabut menghasilkan sesi tanpa id; getServerSession
+      // memperlakukannya sebagai tidak login lewat pemeriksaan di bawah.
+      if (!token.id && !token.altClaimId) {
+        return { expires: new Date(0).toISOString() } as typeof session;
+      }
       session.user.id = token.id;
       session.user.image = token.picture;
       session.user.role = token.role;
@@ -251,6 +275,13 @@ export const authOptions: NextAuthOptions = {
 
     signIn: async ({ user, account, profile }) => {
       if (account?.provider === 'credentials') {
+        if (env.APP_ENV !== 'demo') {
+          void recordSecurityEvent({
+            type: 'demo_login_in_prod',
+            severity: 'high',
+            entity: 'credentials',
+          });
+        }
         return env.APP_ENV === 'demo';
       }
 
@@ -262,7 +293,15 @@ export const authOptions: NextAuthOptions = {
         const demoAccount = await db.query.users.findFirst({
           where: and(eq(users.email, user.email), eq(users.isDemo, true)),
         });
-        if (demoAccount) return false;
+        if (demoAccount) {
+          void recordSecurityEvent({
+            type: 'demo_login_in_prod',
+            severity: 'high',
+            actorId: demoAccount.id,
+            entity: account?.provider,
+          });
+          return false;
+        }
       }
 
       // signin lembaga
@@ -272,7 +311,14 @@ export const authOptions: NextAuthOptions = {
         const userRecord = await db.query.users.findFirst({
           where: eq(users.email, user.email),
         });
-        if (!isValidLembaga && !isVerified && userRecord?.role !== 'admin') return false;
+        if (!isValidLembaga && !isVerified && userRecord?.role !== 'admin') {
+          void recordSecurityEvent({
+            type: 'login_failure',
+            severity: 'low',
+            entity: 'google:not-allowed',
+          });
+          return false;
+        }
       }
       // signin mahasiswa
       else if (account?.provider === 'azure-ad') {
@@ -281,12 +327,22 @@ export const authOptions: NextAuthOptions = {
         // @mahasiswa.itb.ac.id, padahal klaim itu bisa diisi bebas oleh admin
         // tenant lain.
         const tid = (profile as AzureADProfile | undefined)?.tid;
-        if (tid !== env.AZURE_AD_TENANT_ID) return false;
+        const deny = (reason: string) => {
+          void recordSecurityEvent({
+            type: 'login_failure',
+            severity: reason === 'wrong-tenant' ? 'medium' : 'low',
+            entity: `azure-ad:${reason}`,
+          });
+          return false;
+        };
+        if (tid !== env.AZURE_AD_TENANT_ID) return deny('wrong-tenant');
         // cek email mahasiswa
-        if (!user.email?.endsWith('@mahasiswa.itb.ac.id')) return false;
+        if (!user.email?.endsWith('@mahasiswa.itb.ac.id'))
+          return deny('bad-domain');
         // cek nim valid
         const nim = user.email.split('@')[0];
-        if (!nim || nim.length !== 8 || isNaN(parseInt(nim))) return false;
+        if (!nim || nim.length !== 8 || isNaN(parseInt(nim)))
+          return deny('bad-nim');
       } else {
         return true;
       }
@@ -341,7 +397,10 @@ export const authOptions: NextAuthOptions = {
   },
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60, // 30 days
+    // Diturunkan dari 30 hari: jendela pencurian token lebih pendek. Sesi
+    // diperbarui otomatis selama pengguna aktif (updateAge).
+    maxAge: 7 * 24 * 60 * 60,
+    updateAge: 24 * 60 * 60,
   },
   adapter: DrizzleAdapter(db, {
     usersTable: users,
@@ -349,6 +408,18 @@ export const authOptions: NextAuthOptions = {
     sessionsTable: sessions,
     verificationTokensTable: verificationTokens,
   }) as Adapter,
+  events: {
+    signIn: async ({ user, account }) => {
+      await recordSecurityEvent({
+        type: 'login_success',
+        actorId: user.id,
+        entity: account?.provider,
+      });
+    },
+    signOut: async ({ token }) => {
+      await recordSecurityEvent({ type: 'logout', actorId: token?.id ?? null });
+    },
+  },
   pages: {
     error: '/auth-error',
   },
@@ -366,6 +437,11 @@ export const authOptions: NextAuthOptions = {
               const email = (credentials?.email ?? '').trim().toLowerCase();
               const password = credentials?.password ?? '';
               if (!email || !password || isDemoLoginRateLimited(email)) {
+                void recordSecurityEvent({
+                  type: 'rate_limited',
+                  severity: 'medium',
+                  entity: 'demo-login',
+                });
                 return null;
               }
               const row = await db.query.users.findFirst({
@@ -373,6 +449,11 @@ export const authOptions: NextAuthOptions = {
               });
               if (!row?.isDemo) {
                 recordDemoLoginFailure(email);
+                void recordSecurityEvent({
+                  type: 'login_failure',
+                  severity: 'low',
+                  entity: 'demo-unknown-account',
+                });
                 return null;
               }
               const valid = await verifyDemoPassword(
@@ -381,6 +462,12 @@ export const authOptions: NextAuthOptions = {
               );
               if (!valid) {
                 recordDemoLoginFailure(email);
+                void recordSecurityEvent({
+                  type: 'login_failure',
+                  severity: 'low',
+                  actorId: row.id,
+                  entity: 'demo-bad-password',
+                });
                 return null;
               }
               clearDemoLoginFailures(email);
@@ -414,7 +501,14 @@ export const authOptions: NextAuthOptions = {
           credentials?.claimId ?? '',
           credentials?.secret ?? '',
         );
-        if (!claim) return null;
+        if (!claim) {
+          void recordSecurityEvent({
+            type: 'login_failure',
+            severity: 'low',
+            entity: 'alt-claim-bad-secret',
+          });
+          return null;
+        }
         return {
           id: claim.id,
           name: claim.contactEmail,
@@ -478,7 +572,11 @@ const isEmailInVerifiedUsers = async (email: string) => {
  * dari banyak tempat (halaman, `generateMetadata`, konteks tRPC). Di luar render React
  * (misalnya route handler), `cache` tidak menyimpan apa-apa dan fungsi tetap dipanggil biasa.
  */
-const getRawServerSession = cache(() => getServerSession(authOptions));
+const getRawServerSession = cache(async () => {
+  const session = await getServerSession(authOptions);
+  // Sesi dengan token yang dicabut (session_version tertinggal) = tidak login.
+  return session?.user?.id ? session : null;
+});
 
 /**
  * Sesi mentah termasuk sesi akses alternatif (Google pribadi). Hanya untuk

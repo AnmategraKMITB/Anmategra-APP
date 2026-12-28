@@ -47,7 +47,20 @@ const AUTHENTICATED_SHARED_ROUTES = ['/manage'];
 const matchesRoute = (pathname: string, route: string) =>
   pathname === route || pathname.startsWith(`${route}/`);
 
+/** Menandai tiap respons halaman dengan x-request-id untuk korelasi log. */
 export default async function middleware(req: NextRequest) {
+  const res = await handle(req);
+  const incoming = req.headers.get('x-request-id');
+  res.headers.set(
+    'x-request-id',
+    incoming && /^[A-Za-z0-9-]{8,64}$/.test(incoming)
+      ? incoming
+      : crypto.randomUUID(),
+  );
+  return res;
+}
+
+async function handle(req: NextRequest) {
   // Skip static files and API routes
   if (STATIC.some((route) => req.nextUrl.pathname.startsWith(route))) {
     return NextResponse.next();

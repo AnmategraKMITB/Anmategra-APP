@@ -7,6 +7,7 @@ import {
   RESPONSES_MAX_PAGE_SIZE,
   type ResponsesListOutput,
 } from '~/server/api/types/form.type';
+import { guardExport } from '~/server/security/export-guard';
 
 const STATUS: Partial<Record<TRPCError['code'], number>> = {
   UNAUTHORIZED: 401,
@@ -25,6 +26,8 @@ export async function GET(
   { params }: { params: Promise<{ formId: string }> },
 ) {
   const { formId } = await params;
+  const limited = await guardExport(req, `form:${formId}`, 'csv');
+  if (limited) return limited;
   // Satu caller untuk seluruh ekspor: aliran dibaca setelah handler selesai,
   // saat `headers()` milik request sudah tidak bisa dipakai.
   const api = createCaller(await createTRPCContext({ headers: req.headers }));

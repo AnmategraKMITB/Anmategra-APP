@@ -19,6 +19,7 @@ import {
   VerifiedEmailAddInputSchema,
   VerifiedEmailRemoveInputSchema,
 } from '~/server/api/types/admin-ops.type';
+import { recordPrivilegeChange } from '~/server/security/privilege-events';
 import {
   adminAudit,
   lembaga,
@@ -77,7 +78,10 @@ export const adminOpsRouter = createTRPCRouter({
         });
       }
       await ctx.db.transaction(async (tx) => {
-        await tx.update(users).set({ role: 'admin' }).where(eq(users.id, target.id));
+        await tx
+          .update(users)
+          .set({ role: 'admin', sessionVersion: sql`${users.sessionVersion} + 1` })
+          .where(eq(users.id, target.id));
         await tx.insert(adminAudit).values({
           actorId: ctx.session.user.id,
           action: 'superadmin_add',
@@ -86,6 +90,13 @@ export const adminOpsRouter = createTRPCRouter({
           summary: `Menjadikan ${target.email} Superadmin`,
           metadata: { previousRole: target.role },
         });
+      });
+      await recordPrivilegeChange({
+        type: 'role_change',
+        actorId: ctx.session.user.id,
+        targetId: target.id,
+        meta: ctx.meta,
+        detail: { from: target.role, to: 'admin' },
       });
       return { success: true };
     }),
@@ -138,14 +149,17 @@ export const adminOpsRouter = createTRPCRouter({
         });
       }
 
-      await ctx.db.transaction(async (tx) => {
+      const nextRole = await ctx.db.transaction(async (tx) => {
         const [owned] = await tx
           .select({ id: lembaga.id })
           .from(lembaga)
           .where(eq(lembaga.userId, target.id))
           .limit(1);
         const nextRole = owned ? 'lembaga' : 'mahasiswa';
-        await tx.update(users).set({ role: nextRole }).where(eq(users.id, target.id));
+        await tx
+          .update(users)
+          .set({ role: nextRole, sessionVersion: sql`${users.sessionVersion} + 1` })
+          .where(eq(users.id, target.id));
         await tx.insert(adminAudit).values({
           actorId: ctx.session.user.id,
           action: 'superadmin_remove',
@@ -154,6 +168,14 @@ export const adminOpsRouter = createTRPCRouter({
           summary: `Menurunkan ${target.email} dari Superadmin`,
           metadata: { nextRole },
         });
+        return nextRole;
+      });
+      await recordPrivilegeChange({
+        type: 'role_change',
+        actorId: ctx.session.user.id,
+        targetId: target.id,
+        meta: ctx.meta,
+        detail: { from: 'admin', to: nextRole },
       });
       return { success: true };
     }),

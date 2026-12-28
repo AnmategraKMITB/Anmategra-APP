@@ -16,6 +16,7 @@ import { organizationRouter } from './routers/organization';
 import { profilRouter } from './routers/profil';
 import { raporRouter } from './routers/rapor';
 import { riwayatRouter } from './routers/riwayat';
+import { securityRouter } from './routers/security';
 import { userRouter } from './routers/user';
 
 /**
@@ -41,6 +42,7 @@ export const appRouter = createTRPCRouter({
   organization: organizationRouter,
   oprec: oprecRouter,
   form: formRouter,
+  security: securityRouter,
 });
 
 // export type definition of API

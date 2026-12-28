@@ -11,6 +11,7 @@ import {
 } from '~/server/api/routers/oprec/applicants-export';
 import { createTRPCContext } from '~/server/api/trpc';
 import { RESULTS_MAX_PAGE_SIZE } from '~/server/api/types/oprec.type';
+import { guardExport } from '~/server/security/export-guard';
 
 const STATUS: Partial<Record<TRPCError['code'], number>> = {
   UNAUTHORIZED: 401,
@@ -37,6 +38,8 @@ export async function GET(
   { params }: { params: Promise<{ recruitmentId: string }> },
 ) {
   const { recruitmentId } = await params;
+  const limited = await guardExport(req, `oprec-hasil:${recruitmentId}`, 'csv');
+  if (limited) return limited;
   const format =
     req.nextUrl.searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
   const api = createCaller(await createTRPCContext({ headers: req.headers }));
@@ -105,9 +108,7 @@ export async function GET(
       const accepted = rows.filter(
         (row) => row.acceptedDivisionId === division.id,
       );
-      const sheet = workbook.addWorksheet(
-        safeSheetName(division.label, used),
-      );
+      const sheet = workbook.addWorksheet(safeSheetName(division.label, used));
       sheet.addRow(DIVISION_HEADER).font = { bold: true };
       for (const row of accepted) {
         sheet.addRow(

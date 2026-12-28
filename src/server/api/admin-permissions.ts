@@ -17,6 +17,8 @@ export const ADMIN_PERMISSIONS = [
   'access.read',
   'access.write',
   'audit.read',
+  'security.read',
+  'security.write',
   'reports.read',
   'reports.write',
   'alumni.write',
@@ -65,6 +67,14 @@ export const ADMIN_PERMISSION_GROUPS: AdminPermissionGroup[] = [
     id: 'audit',
     label: 'Audit',
     permissions: [{ value: 'audit.read', label: 'Lihat audit' }],
+  },
+  {
+    id: 'security',
+    label: 'Keamanan',
+    permissions: [
+      { value: 'security.read', label: 'Lihat event dan insiden' },
+      { value: 'security.write', label: 'Triase insiden' },
+    ],
   },
   {
     id: 'reports',

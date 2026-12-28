@@ -3,13 +3,29 @@ import { type FileRouter, createUploadthing } from 'uploadthing/next';
 import { UploadThingError } from 'uploadthing/server';
 import { z } from 'zod';
 import { loadManagedForm } from '~/app/_components/forms/access';
+import { isAcceptingResponses } from '~/server/api/routers/form/services';
 import {
   getServerAuthSession,
   getServerAuthSessionWithAlt,
 } from '~/server/auth';
 import { db } from '~/server/db';
 import { form, formImage } from '~/server/db/schema';
-import { isAcceptingResponses } from '~/server/api/routers/form/services';
+import { recordSecurityEvent } from '~/server/security/events';
+
+/** Menolak unggahan sekaligus mencatatnya ke security_event. */
+async function rejectUpload(
+  reason: string,
+  message: string,
+  actorId?: string | null,
+): Promise<never> {
+  await recordSecurityEvent({
+    type: 'upload_rejected',
+    severity: 'low',
+    actorId: actorId ?? null,
+    entity: reason,
+  });
+  throw new UploadThingError(message) as Error;
+}
 
 const f = createUploadthing();
 // FileRouter for your app, can contain multiple FileRoutes
@@ -32,9 +48,10 @@ export const ourFileRouter = {
 
       // If you throw, the user will not be able to upload
       if (!user) {
-        throw new UploadThingError(
+        return rejectUpload(
+          'image:unauthenticated',
           'You must be logged in to upload images',
-        ) as Error;
+        );
       }
 
       // Whatever is returned here is accessible in onUploadComplete as `metadata`
@@ -59,9 +76,10 @@ export const ourFileRouter = {
     .middleware(async ({ input }) => {
       const managed = await loadManagedForm(input.formId);
       if (!managed) {
-        throw new UploadThingError(
+        return rejectUpload(
+          'formImage:forbidden',
           'Kamu tidak boleh mengunggah gambar untuk form ini.',
-        ) as Error;
+        );
       }
       // Jangan set `customId` ke formId: UploadThing mewajibkan customId unik
       // per file, sehingga gambar kedua untuk form yang sama ditolak 409.
@@ -90,44 +108,52 @@ export const ourFileRouter = {
    * dibuka siapa pun yang memilikinya. Hanya boleh dipakai untuk berkas yang
    * memang boleh publik.
    */
-  formFile: f(
-    {
-      pdf: { maxFileSize: '16MB', maxFileCount: 5 },
-      'application/msword': { maxFileSize: '16MB', maxFileCount: 5 },
-      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': {
-        maxFileSize: '16MB',
-        maxFileCount: 5,
-      },
-      'application/vnd.ms-excel': { maxFileSize: '16MB', maxFileCount: 5 },
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
-        maxFileSize: '16MB',
-        maxFileCount: 5,
-      },
-      'application/vnd.ms-powerpoint': { maxFileSize: '16MB', maxFileCount: 5 },
-      'application/vnd.openxmlformats-officedocument.presentationml.presentation': {
-        maxFileSize: '16MB',
-        maxFileCount: 5,
-      },
-      'application/zip': { maxFileSize: '16MB', maxFileCount: 5 },
-      'image/jpeg': { maxFileSize: '16MB', maxFileCount: 5 },
-      'image/png': { maxFileSize: '16MB', maxFileCount: 5 },
-      'image/webp': { maxFileSize: '16MB', maxFileCount: 5 },
+  formFile: f({
+    pdf: { maxFileSize: '16MB', maxFileCount: 5 },
+    'application/msword': { maxFileSize: '16MB', maxFileCount: 5 },
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': {
+      maxFileSize: '16MB',
+      maxFileCount: 5,
     },
-  )
+    'application/vnd.ms-excel': { maxFileSize: '16MB', maxFileCount: 5 },
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': {
+      maxFileSize: '16MB',
+      maxFileCount: 5,
+    },
+    'application/vnd.ms-powerpoint': { maxFileSize: '16MB', maxFileCount: 5 },
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation':
+      {
+        maxFileSize: '16MB',
+        maxFileCount: 5,
+      },
+    'application/zip': { maxFileSize: '16MB', maxFileCount: 5 },
+    'image/jpeg': { maxFileSize: '16MB', maxFileCount: 5 },
+    'image/png': { maxFileSize: '16MB', maxFileCount: 5 },
+    'image/webp': { maxFileSize: '16MB', maxFileCount: 5 },
+  })
     .input(z.object({ formId: z.string().min(1).max(255) }))
     .middleware(async ({ input }) => {
       // Akses alternatif (klaim aktif) boleh mengunggah jawaban berkas form.
       const raw = await getServerAuthSessionWithAlt();
       const session = raw?.user.alt === 'guest' ? null : raw;
       if (!session) {
-        throw new UploadThingError('Harus login untuk mengunggah berkas.') as Error;
+        return rejectUpload(
+          'formFile:unauthenticated',
+          'Harus login untuk mengunggah berkas.',
+        );
       }
-      const [row] = await db.select().from(form).where(eq(form.id, input.formId)).limit(1);
+      const [row] = await db
+        .select()
+        .from(form)
+        .where(eq(form.id, input.formId))
+        .limit(1);
       if (!row) {
         throw new UploadThingError('Formulir tidak ditemukan.') as Error;
       }
       if (!isAcceptingResponses(row)) {
-        throw new UploadThingError('Formulir sudah tidak menerima jawaban.') as Error;
+        throw new UploadThingError(
+          'Formulir sudah tidak menerima jawaban.',
+        ) as Error;
       }
       // Sama seperti formImage: customId harus unik per file. Memakai formId
       // membuat unggahan kedua untuk form yang sama ditolak 409.
@@ -164,9 +190,10 @@ export const ourFileRouter = {
     .middleware(async () => {
       const user = await getServerAuthSession();
       if (!user) {
-        throw new UploadThingError(
+        return rejectUpload(
+          'report:unauthenticated',
           'You must be logged in to upload report attachments',
-        ) as Error;
+        );
       }
       return { userId: user.user.id };
     })

@@ -46,6 +46,10 @@ export const env = createEnv({
     /** Host admin/demo untuk redirect dan penjagaan deployment. */
     ADMIN_HOST: z.string().optional(),
     DEMO_HOST: z.string().optional(),
+    /** Webhook (Discord/Slack) untuk notifikasi insiden severity high. */
+    SECURITY_WEBHOOK_URL: z.string().url().optional(),
+    /** Secret bearer untuk endpoint job deteksi (/api/security/detect). */
+    SECURITY_CRON_SECRET: z.string().min(16).optional(),
   },
 
   /**
@@ -98,6 +102,8 @@ export const env = createEnv({
     DEMO_PASSWORD_HASH: process.env.DEMO_PASSWORD_HASH,
     ADMIN_HOST: process.env.ADMIN_HOST,
     DEMO_HOST: process.env.DEMO_HOST,
+    SECURITY_WEBHOOK_URL: process.env.SECURITY_WEBHOOK_URL,
+    SECURITY_CRON_SECRET: process.env.SECURITY_CRON_SECRET,
     NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,

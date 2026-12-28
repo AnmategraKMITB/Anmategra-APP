@@ -12,6 +12,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { env } from '~/env';
+import { recordPrivilegeChange } from '~/server/security/privilege-events';
 import { assertConfirmEmail } from '~/server/api/superadmin';
 import { ADMIN_PERMISSIONS, type AdminPermission } from '~/server/api/admin-permissions';
 import {
@@ -519,6 +520,10 @@ export const adminConsoleRouter = createTRPCRouter({
           if (input.name !== undefined) userPatch.name = input.name;
           if (input.image !== undefined) userPatch.image = input.image;
           if (input.role !== undefined) userPatch.role = input.role;
+          // Role berubah: cabut token lama supaya role baru langsung berlaku.
+          if (input.role !== undefined && input.role !== before.role) {
+            userPatch.sessionVersion = sql`${users.sessionVersion} + 1`;
+          }
           if (input.isDemo !== undefined) userPatch.isDemo = input.isDemo;
           if (input.hidden !== undefined) userPatch.hiddenAt = input.hidden ? new Date() : null;
           if (input.emailVerified !== undefined) {
@@ -1283,6 +1288,13 @@ export const adminConsoleRouter = createTRPCRouter({
         `Mengatur izin operator untuk ${target.email}`,
         { permissions: input.permissions },
       );
+      await recordPrivilegeChange({
+        type: 'permission_change',
+        actorId: ctx.session.user.id,
+        targetId: target.id,
+        meta: ctx.meta,
+        detail: { action: 'set', permissions: input.permissions },
+      });
       return { success: true };
     }),
 
@@ -1301,6 +1313,17 @@ export const adminConsoleRouter = createTRPCRouter({
         input.userId,
         'Mencabut izin operator',
       );
+      await ctx.db
+        .update(users)
+        .set({ sessionVersion: sql`${users.sessionVersion} + 1` })
+        .where(eq(users.id, input.userId));
+      await recordPrivilegeChange({
+        type: 'permission_change',
+        actorId: ctx.session.user.id,
+        targetId: input.userId,
+        meta: ctx.meta,
+        detail: { action: 'revoke' },
+      });
       return { success: true };
     }),
 

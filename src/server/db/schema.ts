@@ -57,6 +57,8 @@ export const users = createTable('user', {
   role: roleEnum('role').notNull().default('mahasiswa'),
   /** Akun demo; hanya boleh login lewat kredensial saat APP_ENV=demo. */
   isDemo: boolean('is_demo').notNull().default(false),
+  /** Dinaikkan untuk mencabut semua sesi JWT akun ini (revoke). */
+  sessionVersion: integer('session_version').notNull().default(0),
   /** Disembunyikan dari daftar publik, tetapi tetap terlihat admin. */
   hiddenAt: timestamp('hidden_at', { mode: 'date', withTimezone: true }),
   ...timestamps,
@@ -152,6 +154,96 @@ export const adminAudit = createTable(
     createdIdx: index('admin_audit_created_idx').on(table.created_at),
   }),
 );
+
+/**
+ * Telemetri keamanan (SOC). Terpisah dari `admin_audit`: audit mencatat
+ * tindakan sah backoffice, tabel ini mencatat kejadian yang relevan bagi
+ * deteksi (login gagal, penolakan akses, rate limit, ekspor massal, dst.).
+ * Tanpa PII bebas: `metadata` hanya berisi nilai kecil yang sudah disaring.
+ */
+export const securityEvent = createTable(
+  'security_event',
+  {
+    id: varchar('id', { length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    type: varchar('type', { length: 64 }).notNull(),
+    /** info | low | medium | high | critical */
+    severity: varchar('severity', { length: 16 }).notNull().default('info'),
+    /** Tanpa FK: log keamanan harus bertahan walau akun dihapus. */
+    actorId: varchar('actor_id', { length: 255 }),
+    ip: varchar('ip', { length: 64 }),
+    ua: varchar('ua', { length: 255 }),
+    requestId: varchar('request_id', { length: 64 }),
+    entity: varchar('entity', { length: 255 }),
+    metadata: jsonb('metadata').$type<Record<string, unknown>>(),
+    created_at: timestamp('created_at', { mode: 'date', withTimezone: true })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => ({
+    typeCreatedIdx: index('security_event_type_created_idx').on(
+      table.type,
+      table.created_at,
+    ),
+    ipCreatedIdx: index('security_event_ip_created_idx').on(
+      table.ip,
+      table.created_at,
+    ),
+    actorCreatedIdx: index('security_event_actor_created_idx').on(
+      table.actorId,
+      table.created_at,
+    ),
+  }),
+);
+
+/**
+ * Insiden hasil deteksi. `dedupKey` mencegah satu pola serangan yang sama
+ * membuat insiden ganda selama insiden itu masih terbuka.
+ */
+export const securityIncident = createTable(
+  'security_incident',
+  {
+    id: varchar('id', { length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    title: varchar('title', { length: 255 }).notNull(),
+    severity: varchar('severity', { length: 16 }).notNull(),
+    /** open | triage | contained | closed */
+    status: varchar('status', { length: 16 }).notNull().default('open'),
+    ruleId: varchar('rule_id', { length: 16 }).notNull(),
+    dedupKey: varchar('dedup_key', { length: 255 }).notNull(),
+    firstSeen: timestamp('first_seen', { mode: 'date', withTimezone: true }).notNull(),
+    lastSeen: timestamp('last_seen', { mode: 'date', withTimezone: true }).notNull(),
+    relatedEvents: jsonb('related_events').$type<string[]>().notNull().default(sql`'[]'::jsonb`),
+    indicators: jsonb('indicators').$type<Record<string, unknown>>(),
+    assigneeId: varchar('assignee_id', { length: 255 }).references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    notes: text('notes'),
+    resolution: text('resolution'),
+    rootCause: text('root_cause'),
+    notifiedAt: timestamp('notified_at', { mode: 'date', withTimezone: true }),
+    triagedAt: timestamp('triaged_at', { mode: 'date', withTimezone: true }),
+    closedAt: timestamp('closed_at', { mode: 'date', withTimezone: true }),
+    created_at: timestamp('created_at', { mode: 'date', withTimezone: true })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => ({
+    statusIdx: index('security_incident_status_idx').on(table.status, table.created_at),
+    dedupIdx: index('security_incident_dedup_idx').on(table.ruleId, table.dedupKey),
+  }),
+);
+
+/** Penghitung rate limit window tetap; dibagi lintas replika lewat Postgres. */
+export const securityRateLimit = createTable('security_rate_limit', {
+  key: varchar('key', { length: 255 }).notNull().primaryKey(),
+  count: integer('count').notNull().default(0),
+  resetAt: timestamp('reset_at', { mode: 'date', withTimezone: true }).notNull(),
+});
 
 export const usersRelations = relations(users, ({ many }) => ({
   accounts: many(accounts),

@@ -8,6 +8,7 @@ import {
   templateWorkbook,
 } from '~/server/api/routers/oprec/priority-sheet';
 import { createTRPCContext } from '~/server/api/trpc';
+import { guardExport } from '~/server/security/export-guard';
 
 const STATUS: Partial<Record<TRPCError['code'], number>> = {
   UNAUTHORIZED: 401,
@@ -26,6 +27,12 @@ export async function GET(
   { params }: { params: Promise<{ recruitmentId: string }> },
 ) {
   const { recruitmentId } = await params;
+  const limited = await guardExport(
+    req,
+    `oprec-prioritas:${recruitmentId}`,
+    'csv',
+  );
+  if (limited) return limited;
   const format =
     req.nextUrl.searchParams.get('format') === 'csv' ? 'csv' : 'xlsx';
   const api = createCaller(await createTRPCContext({ headers: req.headers }));

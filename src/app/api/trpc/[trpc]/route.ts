@@ -5,6 +5,7 @@ import { env } from "~/env";
 import { appRouter } from "~/server/api/root";
 import { buildTrpcErrorLog, logTrpcError } from "~/server/api/log-error";
 import { createTRPCContext } from "~/server/api/trpc";
+import { requestMeta } from "~/server/security/request-meta";
 
 /**
  * This wraps the `createTRPCContext` helper and provides the required context for the tRPC API when
@@ -18,6 +19,7 @@ const createContext = async (req: NextRequest) => {
 
 const handler = (req: NextRequest) => {
   const startedAt = Date.now();
+  const meta = requestMeta(req.headers);
   return fetchRequestHandler({
     endpoint: "/api/trpc",
     req,
@@ -31,7 +33,16 @@ const handler = (req: NextRequest) => {
         return;
       }
       // Produksi: hanya metadata (tanpa pesan, input, atau token).
-      logTrpcError(buildTrpcErrorLog({ path, type, error, startedAt }));
+      logTrpcError(
+        buildTrpcErrorLog({
+          path,
+          type,
+          error,
+          startedAt,
+          requestId: meta.requestId,
+          ip: meta.ip,
+        }),
+      );
     },
   });
 };

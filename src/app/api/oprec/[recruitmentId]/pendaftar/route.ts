@@ -9,6 +9,7 @@ import {
 } from '~/server/api/routers/oprec/applicants-export';
 import { createTRPCContext } from '~/server/api/trpc';
 import { APPLICANTS_MAX_PAGE_SIZE } from '~/server/api/types/oprec.type';
+import { guardExport } from '~/server/security/export-guard';
 
 const STATUS: Partial<Record<TRPCError['code'], number>> = {
   UNAUTHORIZED: 401,
@@ -28,6 +29,12 @@ export async function GET(
   const { recruitmentId } = await params;
   const format =
     req.nextUrl.searchParams.get('format') === 'xlsx' ? 'xlsx' : 'csv';
+  const limited = await guardExport(
+    req,
+    `oprec-pendaftar:${recruitmentId}`,
+    format,
+  );
+  if (limited) return limited;
   const api = createCaller(await createTRPCContext({ headers: req.headers }));
 
   try {

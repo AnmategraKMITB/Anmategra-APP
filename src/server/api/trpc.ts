@@ -10,22 +10,20 @@ import { TRPCError, initTRPC } from '@trpc/server';
 import { and, eq, gt, isNull, or } from 'drizzle-orm';
 import superjson from 'superjson';
 import { type ZodError, type ZodIssue, z } from 'zod';
+import { env } from '~/env';
 import {
   type AdminPermission,
   hasAdminPermission,
 } from '~/server/api/admin-permissions';
 import { resolveAssessAccess } from '~/server/api/routers/oprec/assess-access';
+import { isEmergencySuperadmin } from '~/server/api/superadmin';
 import { getServerAuthSessionWithAlt } from '~/server/auth';
 import { db } from '~/server/db';
-
-import { env } from '~/env';
-import { isEmergencySuperadmin } from '~/server/api/superadmin';
-import {
-  adminPermission,
-  form,
-  recruitment,
-  users,
-} from '~/server/db/schema';
+import { adminPermission, form, recruitment, users } from '~/server/db/schema';
+import { recordSecurityEvent } from '~/server/security/events';
+import { log } from '~/server/security/logger';
+import { RATE_RULES, consumeRateLimit } from '~/server/security/rate-limit';
+import { type RequestMeta, requestMeta } from '~/server/security/request-meta';
 
 // Logika "siapa boleh mengelola lembaga/periode" ada di access.ts supaya bisa diuji
 // tanpa memuat NextAuth; diekspor ulang di sini agar impor lama tetap berlaku.
@@ -48,12 +46,21 @@ import {
  *
  * @see https://trpc.io/docs/server/context
  */
-export const createTRPCContext = async (opts: { headers: Headers }) => {
+export const createTRPCContext = async (opts: {
+  headers: Headers;
+}): Promise<{
+  db: typeof db;
+  session: Awaited<ReturnType<typeof getServerAuthSessionWithAlt>>;
+  /** requestId, ip, ua untuk log dan security_event; kosong pada caller server-side. */
+  meta?: RequestMeta;
+  headers: Headers;
+}> => {
   const session = await getServerAuthSessionWithAlt();
 
   return {
     db,
     session,
+    meta: requestMeta(opts.headers),
     ...opts,
   };
 };
@@ -230,7 +237,87 @@ const altGuardMiddleware = t.middleware(({ ctx, meta, next }) => {
   return next();
 });
 
-const baseProcedure = t.procedure.use(altGuardMiddleware);
+/**
+ * Telemetri keamanan untuk semua prosedur: menerapkan rate limit (per akun,
+ * atau per IP untuk tamu) dan mencatat penolakan UNAUTHORIZED/FORBIDDEN ke
+ * `security_event`. Dilewati bila konteks tidak membawa `meta` (mis. caller
+ * server-side di tes).
+ */
+const securityMiddleware = t.middleware(
+  async ({ ctx, next, path, type, getRawInput }) => {
+    const meta = ctx.meta;
+    if (!meta) return next();
+    const actorId = ctx.session?.user?.id ?? null;
+
+    const rule =
+      type === 'mutation' ? RATE_RULES.trpcMutation : RATE_RULES.trpcQuery;
+    const limited = await consumeRateLimit(
+      rule,
+      actorId ?? meta.ip ?? 'unknown',
+    );
+    if (!limited.allowed) {
+      if (limited.count === rule.limit + 1) {
+        void recordSecurityEvent({
+          type: 'rate_limited',
+          severity: 'medium',
+          actorId,
+          ip: meta.ip,
+          ua: meta.ua,
+          requestId: meta.requestId,
+          entity: path,
+          metadata: { rule: rule.name, limit: rule.limit },
+        });
+      }
+      throw new TRPCError({ code: 'TOO_MANY_REQUESTS' });
+    }
+
+    const startedAt = Date.now();
+    const result = await next();
+
+    // Log akses tiap panggilan untuk dasbor (Kibana/Loki): metadata + payload
+    // tersensor. Isi response tidak dicatat, hanya hasilnya.
+    let payload: Record<string, unknown> | undefined;
+    try {
+      const raw = await getRawInput();
+      if (raw !== undefined) payload = { input: raw };
+    } catch {
+      // input tidak terbaca: abaikan
+    }
+    log[result.ok ? 'info' : 'warn']('api_request', {
+      requestId: meta.requestId,
+      userId: actorId,
+      role: ctx.session?.user?.role ?? null,
+      ip: meta.ip,
+      ua: meta.ua,
+      path: `${type}:${path}`,
+      outcome: result.ok ? 'ok' : result.error.code,
+      durationMs: Date.now() - startedAt,
+      extra: payload,
+    });
+
+    if (
+      !result.ok &&
+      (result.error.code === 'UNAUTHORIZED' ||
+        result.error.code === 'FORBIDDEN')
+    ) {
+      void recordSecurityEvent({
+        type: 'rbac_denied',
+        severity: 'low',
+        actorId,
+        ip: meta.ip,
+        ua: meta.ua,
+        requestId: meta.requestId,
+        entity: path,
+        metadata: { code: result.error.code },
+      });
+    }
+    return result;
+  },
+);
+
+const baseProcedure = t.procedure
+  .use(securityMiddleware)
+  .use(altGuardMiddleware);
 
 /**
  * Public (unauthenticated) procedure
@@ -399,34 +486,34 @@ function rawId(value: unknown): string | undefined {
  */
 function lembagaScopedFor(features: readonly GrantFeature[]) {
   return protectedProcedure
-  .meta({ access: 'lembaga-scoped' })
-  .use(timingMiddleware)
-  .use(async ({ ctx, next, getRawInput }) => {
-    const raw = (await getRawInput()) as { lembagaId?: unknown };
-    const lembagaId = rawId(raw?.lembagaId);
-    if (!lembagaId) {
-      throw new TRPCError({
-        code: 'BAD_REQUEST',
-        message: 'lembagaId is required',
-      });
-    }
+    .meta({ access: 'lembaga-scoped' })
+    .use(timingMiddleware)
+    .use(async ({ ctx, next, getRawInput }) => {
+      const raw = (await getRawInput()) as { lembagaId?: unknown };
+      const lembagaId = rawId(raw?.lembagaId);
+      if (!lembagaId) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'lembagaId is required',
+        });
+      }
       let access: Awaited<ReturnType<typeof canManageLembaga>> = null;
       for (const feature of features) {
         access = await canManageLembaga(
-      ctx.db,
-      ctx.session.user.id,
-      ctx.session.user.role,
-      ctx.session.user.lembagaId,
-      lembagaId,
+          ctx.db,
+          ctx.session.user.id,
+          ctx.session.user.role,
+          ctx.session.user.lembagaId,
+          lembagaId,
           feature,
-    );
+        );
         if (access) break;
       }
-    if (!access) {
-      throw new TRPCError({ code: 'FORBIDDEN' });
-    }
-    return next({ ctx: { ...ctx, lembagaAccess: access, lembagaId } });
-  });
+      if (!access) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      return next({ ctx: { ...ctx, lembagaAccess: access, lembagaId } });
+    });
 }
 
 export const lembagaScopedProcedure = lembagaScopedFor(['admin']);
@@ -454,34 +541,34 @@ export const lembagaOwnerProcedure = lembagaScopedProcedure
  */
 function eventScopedFor(features: readonly GrantFeature[]) {
   return protectedProcedure
-  .meta({ access: 'event-scoped' })
-  .use(timingMiddleware)
-  .use(async ({ ctx, next, getRawInput }) => {
-    const raw = (await getRawInput()) as { eventId?: unknown };
-    const eventId = rawId(raw?.eventId);
-    if (!eventId) {
-      throw new TRPCError({
-        code: 'BAD_REQUEST',
-        message: 'eventId is required',
-      });
-    }
+    .meta({ access: 'event-scoped' })
+    .use(timingMiddleware)
+    .use(async ({ ctx, next, getRawInput }) => {
+      const raw = (await getRawInput()) as { eventId?: unknown };
+      const eventId = rawId(raw?.eventId);
+      if (!eventId) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'eventId is required',
+        });
+      }
       let access: Awaited<ReturnType<typeof canManageEvent>> = null;
       for (const feature of features) {
         access = await canManageEvent(
-      ctx.db,
-      ctx.session.user.id,
-      ctx.session.user.role,
-      ctx.session.user.lembagaId,
-      eventId,
+          ctx.db,
+          ctx.session.user.id,
+          ctx.session.user.role,
+          ctx.session.user.lembagaId,
+          eventId,
           feature,
-    );
+        );
         if (access) break;
       }
-    if (!access) {
-      throw new TRPCError({ code: 'FORBIDDEN' });
-    }
-    return next({ ctx: { ...ctx, eventAccess: access, eventId } });
-  });
+      if (!access) {
+        throw new TRPCError({ code: 'FORBIDDEN' });
+      }
+      return next({ ctx: { ...ctx, eventAccess: access, eventId } });
+    });
 }
 
 export const eventScopedProcedure = eventScopedFor(['events']);
