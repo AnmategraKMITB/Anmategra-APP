@@ -49,10 +49,20 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-COPY --from=build /app ./
-COPY docker-entrypoint.sh ./
-RUN chmod +x docker-entrypoint.sh
+COPY --from=build --chown=node:node /app ./
+# ponytail: dev dependencies sengaja tetap ada di image. Entrypoint menjalankan
+# drizzle-kit (devDependency) untuk migrasi. Untuk memangkas image, pindahkan
+# migrasi ke job terpisah atau jadikan drizzle-kit dependency, lalu `npm prune --omit=dev`.
+COPY --chown=node:node docker-entrypoint.sh ./
+RUN chmod +x docker-entrypoint.sh && chown -R node:node /app/.next
+
+# Jangan jalan sebagai root.
+USER node
 
 EXPOSE 3000
+
+# Aplikasi hidup bila port 3000 menjawab; dipakai Swarm untuk restart dan rolling update.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/robots.txt >/dev/null 2>&1 || exit 1
 
 ENTRYPOINT ["./docker-entrypoint.sh"]

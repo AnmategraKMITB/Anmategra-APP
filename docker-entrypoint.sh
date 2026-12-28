@@ -1,23 +1,24 @@
 #!/bin/sh
 set -e
 
-# Database bisa belum siap saat kontainer naik (mis. database baru dijadwalkan
-# ulang oleh Swarm). Keluar seketika membuat orkestrator memulai ulang kontainer
-# tiap beberapa detik dan menghabiskan CPU, jadi migrasi dicoba ulang dengan jeda.
-MAX_ATTEMPTS="${MIGRATE_MAX_ATTEMPTS:-60}"
-RETRY_DELAY="${MIGRATE_RETRY_DELAY:-5}"
-
-attempt=1
-echo "Applying database migrations..."
-until npm run db:migrate; do
-  if [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
-    echo "Migrations failed after $attempt attempts; giving up." >&2
-    exit 1
-  fi
-  echo "Migration attempt $attempt/$MAX_ATTEMPTS failed; retrying in ${RETRY_DELAY}s..." >&2
-  attempt=$((attempt + 1))
-  sleep "$RETRY_DELAY"
-done
+# Migrasi dicoba ulang dengan backoff. Tanpa ini, DB yang belum siap atau
+# sedang mati membuat kontainer crash-loop dan membanjiri Swarm dengan restart.
+if [ "${RUN_MIGRATIONS:-1}" != "0" ]; then
+  attempt=1
+  max_attempts="${MIGRATION_MAX_ATTEMPTS:-8}"
+  delay=2
+  until npm run db:migrate; do
+    if [ "$attempt" -ge "$max_attempts" ]; then
+      echo "Migrasi gagal setelah $attempt percobaan; keluar." >&2
+      exit 1
+    fi
+    echo "Migrasi gagal (percobaan $attempt/$max_attempts); coba lagi dalam ${delay}s..." >&2
+    sleep "$delay"
+    attempt=$((attempt + 1))
+    delay=$((delay * 2))
+    [ "$delay" -gt 30 ] && delay=30
+  done
+fi
 
 echo "Starting app..."
 exec node_modules/.bin/next start
