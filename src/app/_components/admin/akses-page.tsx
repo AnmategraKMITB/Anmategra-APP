@@ -50,6 +50,8 @@ const PERMISSION_GROUPS: readonly PermissionGroup[] = [
       ['access.read', 'Lihat akses'],
       ['access.write', 'Beri/cabut akses'],
       ['audit.read', 'Lihat audit'],
+      ['security.read', 'Lihat keamanan'],
+      ['security.write', 'Triase insiden'],
     ],
   },
   {

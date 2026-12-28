@@ -13,6 +13,7 @@ const LINKS = [
   ['/admin/alumni', 'Alumni', 'alumni.write'],
   ['/admin/superadmin', 'Superadmin', 'superadmin'],
   ['/admin/audit', 'Audit', 'audit.read'],
+  ['/admin/security', 'Keamanan', 'security.read'],
 ] as const;
 
 export function AdminNav({

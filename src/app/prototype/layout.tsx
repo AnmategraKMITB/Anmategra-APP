@@ -7,6 +7,7 @@ import { env } from '~/env';
 import { getServerAuthSession } from '~/server/auth';
 import { db } from '~/server/db';
 import { adminPermission } from '~/server/db/schema';
+import { recordSecurityEvent } from '~/server/security/events';
 
 export const dynamic = 'force-dynamic';
 
@@ -66,6 +67,12 @@ export default async function PrototypeLayout({
   children: ReactNode;
 }) {
   if (await allowed()) return children;
+  const denied = await getServerAuthSession();
+  await recordSecurityEvent({
+    type: 'prototype_access_denied',
+    severity: 'low',
+    actorId: denied?.user.id ?? null,
+  });
 
   return (
     <main className="mx-auto grid min-h-[60vh] max-w-sm place-content-center gap-4 px-4">
