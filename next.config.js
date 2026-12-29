@@ -15,7 +15,7 @@ const config = {
   experimental: {
     // Runner CI selalu mulai dingin. Menulis cache Turbopack ke disk lalu
     // mengunggahnya (~200 MB) lebih lama daripada waktu yang dihemat.
-    turbopackFileSystemCacheForBuild: !process.env.CI,
+    turbopackFileSystemCacheForBuild: !process.env.GITHUB_ACTIONS,
     optimizeCss: true,
   },
   images: {
