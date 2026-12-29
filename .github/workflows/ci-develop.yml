@@ -1,0 +1,63 @@
+name: CI develop
+
+# Setelah merge ke develop. Commit yang sudah lulus merge queue tidak diuji
+# ulang; push lain (mis. push langsung oleh admin) menjalankan CI penuh.
+on:
+  push:
+    branches: ['develop']
+
+permissions:
+  contents: read
+
+jobs:
+  queue:
+    name: Cek hasil merge queue
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      run: ${{ steps.find.outputs.run }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/ci
+      - id: find
+        run: echo "run=$(sh scripts/ci/queue-tested.sh "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+      # Cache dari merge queue tidak terbaca oleh PR, jadi durasi tesnya
+      # dipindahkan ke cache develop di sini. Gagal pun tidak apa-apa: pembagian
+      # shard hanya memakai durasi yang lebih lama.
+      - if: steps.find.outputs.run != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-timings-*
+          path: .timings
+          merge-multiple: true
+          run-id: ${{ steps.find.outputs.run }}
+          github-token: ${{ github.token }}
+      - if: steps.find.outputs.run != '' && hashFiles('.timings/1.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .timings/1.json
+          key: test-timings-1-${{ github.run_id }}
+      - if: steps.find.outputs.run != '' && hashFiles('.timings/2.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .timings/2.json
+          key: test-timings-2-${{ github.run_id }}
+      - if: steps.find.outputs.run != '' && hashFiles('.timings/3.json') != ''
+        uses: actions/cache/save@v6
+        with:
+          path: .timings/3.json
+          key: test-timings-3-${{ github.run_id }}
+
+  ci:
+    name: CI
+    needs: queue
+    if: ${{ !cancelled() && needs.queue.outputs.run == '' }}
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
