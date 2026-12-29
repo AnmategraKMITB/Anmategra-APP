@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 /**
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
  * for Docker builds.
@@ -13,6 +15,9 @@ const config = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    // Runner CI selalu mulai dingin. Menulis cache Turbopack ke disk lalu
+    // mengunggahnya (~200 MB) lebih lama daripada waktu yang dihemat.
+    turbopackFileSystemCacheForBuild: !process.env.GITHUB_ACTIONS,
     optimizeCss: true,
   },
   images: {
