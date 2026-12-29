@@ -29,7 +29,7 @@ jobs:
   checks:
     # Semua pengecekan kecil sekaligus; semua kegagalan dicetak di akhir.
     name: Checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/anmategra
@@ -87,7 +87,7 @@ jobs:
     # Tiap shard: runner, Postgres, dan database sendiri. Bagiannya dihitung dari
     # durasi per berkas yang dicatat run penuh di develop (scripts/ci/test-shards.ts).
     name: Test (${{ matrix.shard }}/3)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
