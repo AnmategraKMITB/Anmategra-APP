@@ -6,12 +6,8 @@ on:
   # Merge queue: tiap PR diuji lagi di atas develop terbaru, dengan seluruh tes,
   # sebelum benar-benar masuk.
   merge_group:
-  # Tiap PR lulus CI sendiri-sendiri, tetapi beberapa PR yang di-merge berurutan
-  # tanpa rebase bisa rusak saat digabung (mis. bun.lock hasil merge
-  # otomatis membuat `bun install --frozen-lockfile` gagal). Jalankan lagi setelah merge ke develop.
-  # Run di develop juga mengisi cache yang dibaca PR.
-  push:
-    branches: ['develop']
+  # Dipanggil ci-develop.yml untuk push ke develop yang belum diuji merge queue.
+  workflow_call:
 
 # Push baru ke PR yang sama membatalkan run sebelumnya. Push ke develop dan merge
 # queue mendapat grup per commit: dalam satu grup GitHub hanya menyimpan satu run
@@ -176,6 +172,14 @@ jobs:
       - name: Verify shard ran its files
         run: bun scripts/ci/test-shards.ts verify --out "$RUNNER_TEMP/shard"
 
+      # Dipindahkan ke cache develop oleh ci-develop.yml setelah merge.
+      - if: github.event_name == 'merge_group'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-timings-${{ matrix.shard }}
+          path: .timings/${{ matrix.shard }}.json
+          include-hidden-files: true
+          retention-days: 1
       - if: github.event_name == 'push'
         uses: actions/cache/save@v6
         with:
