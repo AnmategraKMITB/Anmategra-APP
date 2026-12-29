@@ -15,8 +15,8 @@ const config = {
   experimental: {
     optimizeCss: true,
     // Hasil build di CI tidak pernah di-deploy (image produksi dibangun dari
-    // Dockerfile, tanpa CI=true), jadi minifikasinya dilewati.
-    turbopackMinify: !process.env.CI,
+    // Dockerfile, tanpa GITHUB_ACTIONS), jadi minifikasinya dilewati.
+    turbopackMinify: !process.env.GITHUB_ACTIONS,
   },
   images: {
     // Default-nya 60 dtk: tiap menit varian gambar kedaluwarsa dan di-resize
