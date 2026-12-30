@@ -448,11 +448,6 @@
       "count": 2
     }
   },
-  "src/app/_components/card/kegiatan-card.tsx": {
-    "typescript/no-useless-default-assignment": {
-      "count": 8
-    }
-  },
   "src/app/_components/card/kepanitiaan-card.tsx": {
     "react-perf/jsx-no-new-function-as-prop": {
       "count": 1
@@ -531,16 +526,6 @@
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
-    }
-  },
-  "src/app/_components/form/edit-anggota-dialog.tsx": {
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 2
-    }
-  },
-  "src/app/_components/form/edit-anggota-kegiatan-form.tsx": {
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 4
     }
   },
   "src/app/_components/form/form-nilai-profil.tsx": {
@@ -1147,11 +1132,6 @@
       "count": 1
     }
   },
-  "src/app/_components/laporan/board/draggable.tsx": {
-    "react-perf/jsx-no-new-object-as-prop": {
-      "count": 1
-    }
-  },
   "src/app/_components/laporan/board/droppable.tsx": {
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -1288,11 +1268,6 @@
   },
   "src/app/_components/laporan/list/list-display.tsx": {
     "react/no-array-index-key": {
-      "count": 1
-    }
-  },
-  "src/app/_components/layout/divider.tsx": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -2825,11 +2800,6 @@
     },
     "typescript/no-unnecessary-condition": {
       "count": 7
-    }
-  },
-  "src/app/_components/profile-mahasiswa/profil-mahasiswa-comp.tsx": {
-    "typescript/no-useless-default-assignment": {
-      "count": 5
     }
   },
   "src/app/_components/profile-mahasiswa/profile-content.tsx": {
