@@ -16,6 +16,10 @@
  * populated column alone. Only genuinely differing fields are written, and
  * --dry-run prints the exact before/after for each one.
  *
+ * The CSV's member_count goes to lembaga.official_member_count. The
+ * lembaga.member_count column belongs to a database trigger (active memberships
+ * recorded in the app) and is never written here.
+ *
  * Careful: the CSV wins on every run. Once lembaga edit their own profile
  * through the app, re-seeding overwrites those edits for any field the CSV
  * also fills. Use --dry-run first, or --insert-only to add new orgs without
@@ -25,6 +29,7 @@
  *   bun run db:seed-lembaga                   # insert new + update changed
  *   bun run db:seed-lembaga --dry-run      # print the plan, write nothing
  *   bun run db:seed-lembaga --insert-only  # insert new, never update
+ *   bun run db:seed-lembaga --official-count-only  # update only official_member_count
  *
  * CSV format: see data/README.md.
  */
@@ -39,6 +44,7 @@ import { lembaga, users, verifiedUsers } from '../schema.js';
 
 const DRY_RUN = process.argv.includes('--dry-run');
 const INSERT_ONLY = process.argv.includes('--insert-only');
+const OFFICIAL_COUNT_ONLY = process.argv.includes('--official-count-only');
 
 const CSV_PATH =
   process.env.LEMBAGA_CSV ??
@@ -73,7 +79,7 @@ interface Row {
   type: LembagaType;
   major: string | null;
   field: string | null;
-  memberCount: number | null;
+  officialMemberCount: number | null;
 }
 
 function parseDate(v: string | undefined): Date | null {
@@ -126,7 +132,7 @@ function readCsv(): Row[] {
         : 'Organisasi',
       major: rec.major || null,
       field: rec.field || null,
-      memberCount:
+      officialMemberCount:
         memberCount !== null && !isNaN(memberCount) ? memberCount : null,
     });
   });
@@ -144,7 +150,7 @@ const UPDATABLE = [
   'type',
   'major',
   'field',
-  'memberCount',
+  'officialMemberCount',
 ] as const;
 type UpdatableField = (typeof UPDATABLE)[number];
 
@@ -194,6 +200,7 @@ function fmt(v: unknown): string {
 function diffLembaga(row: Row, existing: ExistingLembaga): Change[] {
   const changes: Change[] = [];
   for (const field of UPDATABLE) {
+    if (OFFICIAL_COUNT_ONLY && field !== 'officialMemberCount') continue;
     const next = row[field];
     if (next === null) continue; // blank CSV cell = unknown, never a clear
     const current = existing[field];
@@ -216,7 +223,8 @@ async function applyUpdate(update: PlannedUpdate): Promise<void> {
   if (changed.has('type')) set.type = row.type;
   if (changed.has('major')) set.major = row.major;
   if (changed.has('field')) set.field = row.field;
-  if (changed.has('memberCount')) set.memberCount = row.memberCount;
+  if (changed.has('officialMemberCount'))
+    set.officialMemberCount = row.officialMemberCount;
 
   await db.update(lembaga).set(set).where(eq(lembaga.id, update.lembagaId));
 
@@ -231,6 +239,10 @@ async function applyUpdate(update: PlannedUpdate): Promise<void> {
 }
 
 async function main() {
+  if (INSERT_ONLY && OFFICIAL_COUNT_ONLY) {
+    console.error('Use --insert-only or --official-count-only, not both.');
+    process.exit(1);
+  }
   console.log('Seeding official lembaga accounts');
   console.log(`CSV: ${CSV_PATH}`);
   if (DRY_RUN) console.log('DRY RUN — nothing will be written\n');
@@ -286,7 +298,7 @@ async function main() {
             type: lembaga.type,
             major: lembaga.major,
             field: lembaga.field,
-            memberCount: lembaga.memberCount,
+            officialMemberCount: lembaga.officialMemberCount,
           })
           .from(lembaga)
           .where(inArray(lembaga.userId, [...existingUsers.values()]))
@@ -303,9 +315,10 @@ async function main() {
     existingLembagaByUser.set(r.userId, r);
   }
 
-  const newVerified = unique.filter((r) => !existingVerified.has(r.email));
-  const newUsers = unique.filter((r) => !existingUsers.has(r.email));
-  const newLembaga = unique.filter((r) => {
+  const insertable = OFFICIAL_COUNT_ONLY ? [] : unique;
+  const newVerified = insertable.filter((r) => !existingVerified.has(r.email));
+  const newUsers = insertable.filter((r) => !existingUsers.has(r.email));
+  const newLembaga = insertable.filter((r) => {
     const userId = existingUsers.get(r.email);
     // brand-new user -> will get a lembaga; existing user -> only if no lembaga yet
     return userId === undefined || !existingLembagaByUser.has(userId);
@@ -405,7 +418,7 @@ async function main() {
         type: r.type,
         major: r.major,
         field: r.field,
-        memberCount: r.memberCount,
+        officialMemberCount: r.officialMemberCount,
       })),
     );
     console.log(`lembaga: +${newLembaga.length}`);

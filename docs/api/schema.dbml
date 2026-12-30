@@ -635,6 +635,7 @@ table anmategra_lembaga {
   major varchar(255)
   field varchar(255)
   member_count integer
+  official_member_count integer
   rapor_visible boolean [not null, default: false]
   created_at "timestamp with time zone" [not null, default: `CURRENT_TIMESTAMP`]
   updated_at "timestamp with time zone" [not null, default: `CURRENT_TIMESTAMP`]
