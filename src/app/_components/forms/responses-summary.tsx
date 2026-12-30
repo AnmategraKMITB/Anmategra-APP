@@ -1,8 +1,7 @@
 'use client';
 
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import type { ResponsesSummaryOutput } from '~/server/api/types/form.type';
-
-import { richTextToPlain } from './rich-text';
 
 type FieldSummary = ResponsesSummaryOutput['fields'][number];
 

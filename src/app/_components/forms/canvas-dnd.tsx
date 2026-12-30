@@ -18,12 +18,12 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 
 import { useBuilder } from './builder-context';
 import { FieldCard } from './field-card';
 import { type ContentGroup, type FieldOut, containerId } from './model';
-import { richTextToPlain } from './rich-text';
 import { useFieldDnd } from './use-field-dnd';
 
 /** Seret-lepas pertanyaan di kanvas utama, termasuk antarbagian. */

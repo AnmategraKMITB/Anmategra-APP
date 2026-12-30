@@ -12,7 +12,7 @@ import {
   or,
 } from 'drizzle-orm';
 import { type z } from 'zod';
-import { type comboboxDataType } from '~/app/_components/form/tambah-anggota-kegiatan-form';
+import { type comboboxDataType } from '~/lib/combobox';
 import {
   createTRPCRouter,
   lembagaScopedProcedure,

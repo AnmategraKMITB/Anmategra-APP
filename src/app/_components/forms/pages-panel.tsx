@@ -28,13 +28,13 @@ import {
 } from 'lucide-react';
 import { Fragment, memo, useCallback, useMemo, useState } from 'react';
 import { Button } from '~/components/ui/button';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 
 import { KindIcon } from './add-menu';
 import { useBuilder, useFieldDraft } from './builder-context';
 import { InsertSection } from './insert-section';
 import { type ContentGroup, type FieldOut, containerId, kindOf } from './model';
-import { richTextToPlain } from './rich-text';
 import { REVEAL_FIELD_EVENT } from './section-card';
 import { SECTION_PREFIX, useFieldDnd } from './use-field-dnd';
 

@@ -29,6 +29,7 @@ import {
   TableRow,
 } from '~/components/ui/table';
 import { isFileAnswerList } from '~/lib/forms/file-answer';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { formatCsvAnswer } from '~/server/api/routers/form/csv';
 import { isAllowedFileHost } from '~/server/api/types/form.constants';
 import type {
@@ -36,8 +37,6 @@ import type {
   ResponseRowOut,
 } from '~/server/api/types/form.type';
 import { api } from '~/trpc/react';
-
-import { richTextToPlain } from './rich-text';
 
 const when = (d: Date) =>
   d.toLocaleString('id-ID', {
