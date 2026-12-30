@@ -11,9 +11,6 @@ const STATIC = [
   '/manifest.json',
   '/robots.txt',
   '/sitemap.xml',
-  // Halaman pendaratan popup MSAL; harus bisa dibuka tanpa sesi dan tanpa
-  // dialihkan ke halaman peran.
-  '/msal-redirect',
 ];
 const PUBLIC_ROUTES = ['/profile-lembaga', '/profile-kegiatan', '/404'];
 // Rute publik tanpa prefiks role: URL yang sama berlaku untuk pengunjung dan
@@ -190,6 +187,6 @@ export default async function proxy(req: NextRequest) {
 // panggilan tRPC tetap menjalankan proxy dulu sebelum dilewatkan.
 export const config = {
   matcher: [
-    '/((?!api|_next|images|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|msal-redirect).*)',
+    '/((?!api|_next|images|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml).*)',
   ],
 };
