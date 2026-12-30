@@ -176,7 +176,6 @@ export const AdminLembagaUpdateInputSchema = z.object({
   endingDate: z.coerce.date().nullable().optional(),
   major: z.string().trim().max(255).nullable().optional(),
   field: z.string().trim().max(255).nullable().optional(),
-  memberCount: z.number().int().min(0).nullable().optional(),
   raporVisible: z.boolean().optional(),
   image: z.string().url().max(255).nullable().optional(),
 });

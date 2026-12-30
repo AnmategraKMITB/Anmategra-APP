@@ -373,13 +373,13 @@
   },
   "src/app/_components/admin/lembaga-detail.tsx": {
     "no-use-before-define": {
-      "count": 23
+      "count": 21
     },
     "react-perf/jsx-no-jsx-as-prop": {
       "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 28
+      "count": 27
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
