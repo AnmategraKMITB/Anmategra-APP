@@ -27,6 +27,8 @@ Kode adalah sumber kebenaran. Baca modul pada peta, bukan dokumen panjang.
   Pengecualian dicatat beserta alasannya di `src/server/api/lifecycle-writes.test.ts`.
 - `member_count` dan `participant_count` diisi trigger. Jangan ditulis manual.
 - Jangan mengimpor `src/app` dari `src/server`.
+- Next.js 16 berbeda dari versi lama. Sebelum memakai API-nya, baca
+  panduan terkait di `node_modules/next/dist/docs/`.
 - Aturan bisnis baru ditulis sebagai fungsi murni: data masuk, hasil keluar.
 
 ## Verifikasi
