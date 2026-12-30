@@ -335,6 +335,8 @@ export const lembaga = createTable(
     type: lembagaTypeEnum('type').notNull().default('Organisasi'),
     major: varchar('major', { length: 255 }),
     field: varchar('field', { length: 255 }),
+    // Jumlah keanggotaan berstatus aktif; diisi trg_membership_member_count
+    // (migrasi 0035).
     memberCount: integer('member_count'),
     raporVisible: boolean('rapor_visible').notNull().default(false),
     ...timestamps,
@@ -392,6 +394,8 @@ export const events = createTable(
     oprec_link: varchar('oprec_link', { length: 255 }),
     location: varchar('location', { length: 255 }),
     participant_limit: integer('participant_limit').notNull().default(0),
+    // Jumlah orang berbeda yang ditempatkan pada struktur aktif; diisi
+    // trg_placement_participant_count (migrasi 0035).
     participant_count: integer('participant_count').notNull().default(0),
     is_highlighted: boolean('is_highlighted').notNull().default(false),
     is_organogram: boolean('is_organogram').notNull().default(false),
@@ -719,8 +723,8 @@ export const kehimpunanRelations = relations(kehimpunan, ({ one }) => ({
 }));
 
 // Keanggotaan lembaga jangka panjang (terpisah dari jabatan per periode).
-// Sementara diisi dari `kehimpunan` lewat trigger basis data (migrasi 0030);
-// trigger dibuang saat `kehimpunan` digantikan oleh placement.
+// Ditulis langsung oleh aplikasi; trigger dari `kehimpunan` sudah dicabut di
+// migrasi 0035.
 export const membershipStatusEnum = pgEnum('membership_status', [
   'aktif',
   'keluar',
