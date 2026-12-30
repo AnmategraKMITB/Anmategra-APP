@@ -1236,7 +1236,13 @@ export const placementProcedures = {
               const [app] = await tx
                 .select({ userId: application.userId })
                 .from(application)
-                .where(eq(application.id, request.applicationId));
+                .where(
+                  and(
+                    eq(application.id, request.applicationId),
+                    eq(application.recruitmentId, ctx.recruitment.id),
+                  ),
+                );
+              // Yang dilewati di sini ikut dibatalkan di bawah.
               if (!target || !app) continue;
               await moveAcceptance(tx, {
                 recruitmentId: ctx.recruitment.id,
