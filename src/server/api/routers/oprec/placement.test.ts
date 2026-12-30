@@ -699,6 +699,51 @@ describe('transferRequest dan transferInbox', () => {
     },
   );
 
+  it('menolak pendaftar milik oprec lain', async () => {
+    const { s, input } = await acceptedInAppeal();
+    const other = await setup();
+    const foreign = await decidedApplicant(other, 'terima');
+
+    expect(
+      await codeOf(
+        s.admin.transferRequest({
+          ...input,
+          applicationId: foreign.applicationId,
+        }),
+      ),
+    ).toBe('NOT_FOUND');
+    expect(await transfersOf(foreign.applicationId)).toEqual([]);
+  });
+
+  it('tidak menyetujui permintaan lama atas pendaftar oprec lain', async () => {
+    const { s } = await acceptedInAppeal();
+    const other = await setup();
+    const foreign = await decidedApplicant(other, 'terima');
+    const [request] = await db
+      .insert(schema.transferRequest)
+      .values({
+        recruitmentId: s.recruitmentId,
+        applicationId: foreign.applicationId,
+        fromDivisionId: other.acara.id,
+        toDivisionId: s.humas.id,
+        reason: 'Tersimpan sebelum pemeriksaan ada.',
+        requestedBy: s.fx.owner.id,
+      })
+      .returning({ id: schema.transferRequest.id });
+
+    expect(
+      await codeOf(
+        s.admin.transferResolve({
+          recruitmentId: s.recruitmentId,
+          requestId: request!.id,
+          resolution: 'setuju',
+        }),
+      ),
+    ).toBe('NOT_FOUND');
+    expect((await decisionOf(foreign.choiceId))!.decision).toBe('terima');
+    expect(await positionsOf(foreign.userId)).toEqual([other.acara.positionId]);
+  });
+
   it('kotak masuk hanya tampil bagi divisi tujuan dan admin', async () => {
     const { s, applicant, input } = await acceptedInAppeal();
     const { id } = await s.kadivAcara.transferRequest(input);

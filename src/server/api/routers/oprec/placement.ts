@@ -1504,6 +1504,7 @@ export const placementProcedures = {
         });
       }
       return ctx.db.transaction(async (tx) => {
+        await lockApplication(tx, ctx.recruitment.id, input.applicationId);
         const choices =
           (await loadChoices(tx, [input.applicationId], true)).get(
             input.applicationId,
@@ -1627,11 +1628,11 @@ export const placementProcedures = {
         const divisions = await loadPlacementDivisions(tx, ctx.recruitment.id);
         const target = divisions.find((row) => row.id === request.toDivisionId);
         if (!target) notFound('Divisi tujuan permintaan tidak ditemukan.');
-        const [app] = await tx
-          .select({ userId: application.userId })
-          .from(application)
-          .where(eq(application.id, request.applicationId));
-        if (!app) notFound('Pendaftar permintaan itu tidak ditemukan.');
+        const app = await lockApplication(
+          tx,
+          ctx.recruitment.id,
+          request.applicationId,
+        );
         const accepted = await countAcceptedForDivision(
           tx,
           ctx.recruitment.id,
