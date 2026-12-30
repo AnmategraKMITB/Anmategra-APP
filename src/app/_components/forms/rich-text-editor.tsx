@@ -6,8 +6,8 @@ import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { Textarea } from '~/components/ui/textarea';
+import { applyMark } from '~/lib/forms/rich-text';
 
-import { applyMark } from './rich-text';
 import { RichText, hasRichMarkup } from './rich-text-view';
 
 type Mark = 'bold' | 'italic' | 'underline';

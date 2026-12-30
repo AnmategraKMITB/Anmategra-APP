@@ -1,11 +1,11 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { formatCsvAnswer } from '~/server/api/routers/form/csv';
 import { type RouterOutputs } from '~/trpc/react';
 
 import { FileAnswer } from '../../forms/responses-table';
-import { richTextToPlain } from '../../forms/rich-text';
 
 type AssessGet = RouterOutputs['oprec']['assessGet'];
 type Column = Pick<AssessGet['columns'][number], 'fieldId' | 'type' | 'label'>;

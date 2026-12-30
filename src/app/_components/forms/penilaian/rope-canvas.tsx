@@ -3,10 +3,9 @@
 import { Pencil, Plus } from 'lucide-react';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '~/components/ui/button';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 import { type RouterOutputs, api } from '~/trpc/react';
-
-import { richTextToPlain } from '../rich-text';
 
 type Data = RouterOutputs['oprec']['criteriaList'];
 type Slot = Data['slots'][number];

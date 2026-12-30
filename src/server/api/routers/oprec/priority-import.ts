@@ -12,7 +12,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { richTextToPlain } from '~/app/_components/forms/rich-text';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { candidacy, ownChoices } from '~/lib/oprec/priority';
 import {
   type DivisionPlan,

@@ -12,11 +12,11 @@ import {
 import { useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 import { type RouterOutputs, api } from '~/trpc/react';
 
 import { useBuilder } from '../builder-context';
-import { richTextToPlain } from '../rich-text';
 import { CriterionDialog } from './criterion-dialog';
 import { RopeCanvas } from './rope-canvas';
 import { SheetDialog } from './sheet-dialog';
