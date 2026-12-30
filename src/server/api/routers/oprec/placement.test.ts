@@ -500,6 +500,59 @@ describe('appealAccept', () => {
     expect(await decisionOf(choice.id)).toBeUndefined();
   });
 
+  it('menolak pendaftar yang sudah diterima di divisi lain', async () => {
+    const s = await setup();
+    const applicant = await decidedApplicant(s, 'tolak', ['Acara', 'Humas']);
+    const humas = await choiceIn(applicant.applicationId, s.humas.id);
+    await s.admin.decide({
+      recruitmentId: s.recruitmentId,
+      choiceId: humas.id,
+      decision: 'terima',
+    });
+    await setState(s, 'masa_banding');
+
+    expect(
+      await codeOf(
+        s.kadivAcara.appealAccept({
+          recruitmentId: s.recruitmentId,
+          choiceId: applicant.choiceId,
+          reason: 'Berkas susulan sah.',
+        }),
+      ),
+    ).toBe('BAD_REQUEST');
+    expect((await decisionOf(applicant.choiceId))!.decision).toBe('tolak');
+    expect((await decisionOf(humas.id))!.decision).toBe('terima');
+    expect(await positionsOf(applicant.userId)).toEqual([s.humas.positionId]);
+  });
+
+  it('hanya menerima satu dari dua banding yang bersamaan', async () => {
+    const s = await setup();
+    const applicant = await decidedApplicant(s, 'tolak', ['Acara', 'Humas']);
+    const humas = await choiceIn(applicant.applicationId, s.humas.id);
+    await s.admin.decide({
+      recruitmentId: s.recruitmentId,
+      choiceId: humas.id,
+      decision: 'tolak',
+    });
+    await setState(s, 'masa_banding');
+
+    const codes = await Promise.all(
+      [applicant.choiceId, humas.id].map((choiceId) =>
+        codeOf(
+          s.admin.appealAccept({
+            recruitmentId: s.recruitmentId,
+            choiceId,
+            reason: 'Berkas susulan sah.',
+          }),
+        ),
+      ),
+    );
+
+    expect(codes.filter((code) => code === 'OK')).toHaveLength(1);
+    expect(codes).toContain('BAD_REQUEST');
+    expect(await positionsOf(applicant.userId)).toHaveLength(1);
+  });
+
   it('hanya untuk pengambil keputusan divisi itu', async () => {
     const { s, applicant, input } = await rejected();
     await setState(s, 'masa_banding');

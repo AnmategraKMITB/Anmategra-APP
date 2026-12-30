@@ -105,6 +105,7 @@ export function DecisionTable({
                 target.stage === 'aktif';
               const canAppeal =
                 state === 'masa_banding' &&
+                accepted === undefined &&
                 (target.decision === 'tolak' ||
                   target.stageReason === 'tidak_lolos');
               const canMove =
