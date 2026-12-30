@@ -598,8 +598,11 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
         <section className="grid gap-3 rounded-[20px] border border-neutral-400 bg-neutral-50 p-4">
           <h2 className="text-lg font-semibold text-neutral-1000">Anggota</h2>
           <p className="text-sm text-neutral-700">
-            {data.memberCount} anggota aktif. Kelola keanggotaan dari halaman
-            akun mahasiswa.
+            {data.memberCount} anggota aktif
+            {data.lembaga.officialMemberCount === null
+              ? ''
+              : `, ${data.lembaga.officialMemberCount} menurut data resmi`}
+            . Kelola keanggotaan dari halaman akun mahasiswa.
           </p>
         </section>
       ) : null}

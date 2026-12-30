@@ -786,6 +786,7 @@ export const adminConsoleRouter = createTRPCRouter({
           major: lembaga.major,
           field: lembaga.field,
           memberCount: lembaga.memberCount,
+          officialMemberCount: lembaga.officialMemberCount,
           raporVisible: lembaga.raporVisible,
           createdAt: lembaga.created_at,
           ownerId: users.id,

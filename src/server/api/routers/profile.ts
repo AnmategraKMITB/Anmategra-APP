@@ -75,6 +75,7 @@ export const profileRouter = createTRPCRouter({
         description: item.lembaga.description,
         image: item.user.image,
         memberCount: item.lembaga.memberCount,
+        officialMemberCount: item.lembaga.officialMemberCount,
         type: item.lembaga.type,
         position: item.position,
         division: item.division,

@@ -61650,6 +61650,10 @@
                   "nullable": true,
                   "type": "number"
                 },
+                "officialMemberCount": {
+                  "nullable": true,
+                  "type": "number"
+                },
                 "type": {
                   "nullable": true,
                   "type": "string"
@@ -61667,6 +61671,7 @@
                 "description",
                 "image",
                 "memberCount",
+                "officialMemberCount",
                 "type",
                 "position",
                 "division"
