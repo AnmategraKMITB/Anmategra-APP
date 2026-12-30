@@ -41,7 +41,6 @@ type FormState = {
   endingDate: string;
   major: string;
   field: string;
-  memberCount: string;
   raporVisible: boolean;
   image: string | null;
 };
@@ -91,7 +90,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
       endingDate: toDateInput(l.endingDate),
       major: l.major ?? '',
       field: l.field ?? '',
-      memberCount: l.memberCount?.toString() ?? '',
       raporVisible: l.raporVisible,
       image: l.image ?? null,
     });
@@ -141,7 +139,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
       endingDate: form.endingDate ? new Date(form.endingDate) : null,
       major: form.major || null,
       field: form.field || null,
-      memberCount: form.memberCount ? Number(form.memberCount) : null,
       raporVisible: form.raporVisible,
       image: form.image,
     });
@@ -306,15 +303,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
                 value={form.field}
                 disabled={!canWrite}
                 onChange={(e) => setForm({ ...form, field: e.target.value })}
-              />
-            </Field>
-            <Field label="Jumlah anggota">
-              <Input
-                value={form.memberCount}
-                disabled={!canWrite}
-                onChange={(e) =>
-                  setForm({ ...form, memberCount: e.target.value })
-                }
               />
             </Field>
           </div>

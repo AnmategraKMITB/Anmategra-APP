@@ -612,3 +612,27 @@ describe('setReportStatus', () => {
     expect(await statusOf(id)).toBe('Draft');
   });
 });
+
+describe('jumlah anggota lembaga', () => {
+  it('simpan lembaga tidak menimpa hitungan trigger', async () => {
+    const admin = await makeSuperadmin();
+    const owner = await createUser(db, { role: 'lembaga' });
+    const org = await createLembaga(db, owner.id);
+    const member = await createUser(db);
+    await addMembership(db, org.id, member.id);
+
+    // Klien lama masih mengirim jumlah yang dibacanya sebelum anggota masuk.
+    const staleInput = {
+      lembagaId: org.id,
+      name: 'Nama baru',
+      memberCount: 0,
+    };
+    await console_(admin).lembagaUpdate(staleInput);
+
+    const [row] = await db
+      .select({ name: lembaga.name, memberCount: lembaga.memberCount })
+      .from(lembaga)
+      .where(eq(lembaga.id, org.id));
+    expect(row).toEqual({ name: 'Nama baru', memberCount: 1 });
+  });
+});

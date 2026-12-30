@@ -903,9 +903,6 @@ export const adminConsoleRouter = createTRPCRouter({
                 : {}),
               ...(input.major !== undefined ? { major: input.major } : {}),
               ...(input.field !== undefined ? { field: input.field } : {}),
-              ...(input.memberCount !== undefined
-                ? { memberCount: input.memberCount }
-                : {}),
               ...(input.raporVisible !== undefined
                 ? { raporVisible: input.raporVisible }
                 : {}),
