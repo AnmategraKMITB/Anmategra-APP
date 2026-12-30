@@ -346,6 +346,45 @@ async function openTransferRows(db: Queryable, recruitmentId: string) {
     .orderBy(asc(transferRequest.created_at));
 }
 
+/** Kunci pendaftar, sekaligus memastikan ia memang milik oprec ini. */
+async function lockApplication(
+  tx: Tx,
+  recruitmentId: string,
+  applicationId: string,
+) {
+  const [app] = await tx
+    .select({ userId: application.userId })
+    .from(application)
+    .where(
+      and(
+        eq(application.id, applicationId),
+        eq(application.recruitmentId, recruitmentId),
+      ),
+    )
+    .for('update');
+  if (!app) notFound('Pendaftar itu bukan milik oprec ini.');
+  return app;
+}
+
+/** Apakah pendaftar sudah diterima di salah satu divisi. */
+async function hasAcceptance(db: Queryable, applicationId: string) {
+  const [row] = await db
+    .select({ id: placementDecision.choiceId })
+    .from(placementDecision)
+    .innerJoin(
+      applicationChoice,
+      eq(applicationChoice.id, placementDecision.choiceId),
+    )
+    .where(
+      and(
+        eq(applicationChoice.applicationId, applicationId),
+        eq(placementDecision.decision, 'terima'),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 /** Pindahkan penerimaan ke divisi lain, dipakai pindah langsung dan persetujuan. */
 async function moveAcceptance(
   tx: Tx,
@@ -1307,6 +1346,16 @@ export const placementProcedures = {
               'Hanya pilihan yang sudah ditolak yang bisa diterima lewat banding.',
           });
         }
+        // Kunci dulu, baru baca: dua divisi bisa menerima banding orang yang
+        // sama pada saat bersamaan.
+        await lockApplication(tx, ctx.recruitment.id, loaded.applicationId);
+        if (await hasAcceptance(tx, loaded.applicationId)) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message:
+              'Pendaftar ini sudah diterima. Untuk mengganti divisinya, gunakan permintaan pindah.',
+          });
+        }
         const accepted = await countAcceptedForDivision(
           tx,
           ctx.recruitment.id,
@@ -1455,6 +1504,7 @@ export const placementProcedures = {
         });
       }
       return ctx.db.transaction(async (tx) => {
+        await lockApplication(tx, ctx.recruitment.id, input.applicationId);
         const choices =
           (await loadChoices(tx, [input.applicationId], true)).get(
             input.applicationId,
@@ -1578,11 +1628,11 @@ export const placementProcedures = {
         const divisions = await loadPlacementDivisions(tx, ctx.recruitment.id);
         const target = divisions.find((row) => row.id === request.toDivisionId);
         if (!target) notFound('Divisi tujuan permintaan tidak ditemukan.');
-        const [app] = await tx
-          .select({ userId: application.userId })
-          .from(application)
-          .where(eq(application.id, request.applicationId));
-        if (!app) notFound('Pendaftar permintaan itu tidak ditemukan.');
+        const app = await lockApplication(
+          tx,
+          ctx.recruitment.id,
+          request.applicationId,
+        );
         const accepted = await countAcceptedForDivision(
           tx,
           ctx.recruitment.id,
