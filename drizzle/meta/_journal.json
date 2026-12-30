@@ -449,6 +449,13 @@
       "when": 1798632726021,
       "tag": "0063_lembaga_official_member_count",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1798632727514,
+      "tag": "0064_hitung_ulang_member_count",
+      "breakpoints": true
     }
   ]
 }
