@@ -14,11 +14,11 @@ import FilterDropdown, {
   type FilterOption,
 } from '~/app/_components/filter/filter-dropdown';
 import { type Member } from '~/app/_components/form/action-cell';
-import { type comboboxDataType } from '~/app/_components/form/tambah-edit-anggota-form';
 import { TambahAnggotaDialog } from '~/app/lembaga/_components/tambah-anggota-dialog';
 import { MahasiswaCardTable } from '~/app/lembaga/anggota/_components/table/mahasiswa-card-table';
 import { Button } from '~/components/ui/button';
 import { toast } from '~/hooks/use-toast';
+import { type comboboxDataType } from '~/lib/combobox';
 import { api } from '~/trpc/react';
 
 interface AnggotaContentProps {

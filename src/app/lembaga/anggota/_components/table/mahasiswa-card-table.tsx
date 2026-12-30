@@ -39,7 +39,6 @@ import Link from 'next/link';
 import CallMadeIcon from 'public/icons/call_made.svg';
 import * as React from 'react';
 import { ActionCell, type Member } from '~/app/_components/form/action-cell';
-import { type comboboxDataType } from '~/app/_components/form/tambah-edit-anggota-form';
 import CustomPagination from '~/app/_components/layout/pagination-comp';
 import { Button } from '~/components/ui/button';
 // Components Import
@@ -51,6 +50,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui/table';
+import { type comboboxDataType } from '~/lib/combobox';
 
 const memberTableFeatures = tableFeatures({
   rowSortingFeature,
