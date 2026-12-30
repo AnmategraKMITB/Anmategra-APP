@@ -3848,14 +3848,6 @@
       "count": 3
     }
   },
-  "src/lib/forms/onedrive.ts": {
-    "typescript/no-misused-spread": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
-      "count": 2
-    }
-  },
   "src/lib/lifecycle/define.ts": {
     "typescript/no-unsafe-type-assertion": {
       "count": 1
@@ -5031,11 +5023,6 @@
   "src/server/db/schema.ts": {
     "no-use-before-define": {
       "count": 36
-    }
-  },
-  "src/server/db/seed.ts": {
-    "import/no-unassigned-import": {
-      "count": 1
     }
   },
   "src/server/db/seeding/backfill-lembaga-descriptions.ts": {
