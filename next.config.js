@@ -8,6 +8,8 @@ await import('./src/env.js');
 
 /** @type {import("next").NextConfig} */
 const config = {
+  // `next dev` tidak menulis blok petunjuknya ke AGENTS.md; isinya dirawat manual.
+  agentRules: false,
   // Tipe dicek terpisah oleh `bun run check` (`bun check`, job "Typecheck" di
   // CI), termasuk .next/types dari `next typegen`. Pengecekan bawaan `next
   // build` hanya mengulang pekerjaan yang sama.
