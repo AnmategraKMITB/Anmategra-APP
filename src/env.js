@@ -66,9 +66,6 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_ID: z.string().optional(),
     /** Token dari Google Search Console untuk verifikasi lewat meta tag. */
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().optional(),
-    /** Aplikasi Microsoft (SPA) untuk unggah berkas OneDrive di Forms; kosong = unggah dinonaktifkan. */
-    NEXT_PUBLIC_AZURE_CLIENT_ID: z.string().optional(),
-    NEXT_PUBLIC_AZURE_TENANT_ID: z.string().optional(),
     /** Provider jawaban berkas Forms: uploadthing (default) atau google-drive. */
     NEXT_PUBLIC_FORM_FILE_PROVIDER: z
       .enum(['uploadthing', 'google-drive'])
@@ -105,8 +102,6 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    NEXT_PUBLIC_AZURE_CLIENT_ID: process.env.NEXT_PUBLIC_AZURE_CLIENT_ID,
-    NEXT_PUBLIC_AZURE_TENANT_ID: process.env.NEXT_PUBLIC_AZURE_TENANT_ID,
     NEXT_PUBLIC_FORM_FILE_PROVIDER: process.env.NEXT_PUBLIC_FORM_FILE_PROVIDER,
     NEXT_PUBLIC_GOOGLE_DRIVE_CLIENT_ID:
       process.env.NEXT_PUBLIC_GOOGLE_DRIVE_CLIENT_ID,
