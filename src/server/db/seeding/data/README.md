@@ -22,7 +22,7 @@
 | `type`          | yes           | `Himpunan` / `UKM` / `Kepanitiaan` / `BSO` (`BSO` added in migration `0018`)                                                      |
 | `major`         | Himpunan only | official program-studi name from the KM ITB database                                                                              |
 | `field`         | UKM only      | official Fokus Rumpun: `Agama`, `Pendidikan`, `Kajian`, `Media`, `Olahraga dan Kesehatan`, `Seni`, `Budaya`, `Budaya - Paguyuban` |
-| `member_count`  | no            | integer                                                                                                                           |
+| `member_count`  | no            | official headcount; stored in `official_member_count`, never in `member_count` (owned by a trigger)                               |
 
 ## Common maintenance tasks
 
@@ -43,9 +43,10 @@ Emails come from a human source — an updated sheet from the lead, or the org's
 bun run db:seed-lembaga --dry-run       # prints every field as "old -> new"
 bun run db:seed-lembaga
 bun run db:seed-lembaga --insert-only   # add new orgs, touch nothing existing
+bun run db:seed-lembaga --official-count-only   # update only the official headcount
 ```
 
-A blank CSV cell means "unknown", never "clear this" — an empty cell leaves a populated column alone, so blanking a field still has to be done in the database. Only `name`, `acronym`, `description`, `founding_date`, `ending_date`, `type`, `major`, `field` and `member_count` are ever written; a name change also updates `users.name`, which is what the logged-in sidebar shows. Dates compare on their **Jakarta calendar date**, so a value stored at WIB midnight is not mistaken for a different day.
+A blank CSV cell means "unknown", never "clear this" — an empty cell leaves a populated column alone, so blanking a field still has to be done in the database. Only `name`, `acronym`, `description`, `founding_date`, `ending_date`, `type`, `major`, `field` and `official_member_count` are ever written; a name change also updates `users.name`, which is what the logged-in sidebar shows. Dates compare on their **Jakarta calendar date**, so a value stored at WIB midnight is not mistaken for a different day.
 
 **Remove an account.** The seed never deletes — do it in the database directly.
 

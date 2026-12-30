@@ -1,0 +1,1 @@
+ALTER TABLE "anmategra_lembaga" ADD COLUMN "official_member_count" integer;

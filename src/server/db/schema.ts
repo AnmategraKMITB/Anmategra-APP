@@ -338,6 +338,8 @@ export const lembaga = createTable(
     // Jumlah keanggotaan berstatus aktif; diisi trg_membership_member_count
     // (migrasi 0035).
     memberCount: integer('member_count'),
+    // Jumlah anggota menurut data resmi; diisi seed-lembaga.ts dari CSV.
+    officialMemberCount: integer('official_member_count'),
     raporVisible: boolean('rapor_visible').notNull().default(false),
     ...timestamps,
   },
