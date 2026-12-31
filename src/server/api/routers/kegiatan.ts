@@ -60,7 +60,7 @@ export const kegiatanRouter = createTRPCRouter({
       });
       // Sama seperti event.getByID: tipe relasi `with` dari Drizzle terlalu lebar,
       // bentuk aslinya dijaga `.output()` saat runtime.
-      return kegiatan as z.infer<typeof GetKegiatanByIdPublicOutputSchema>;
+      return kegiatan;
     }),
 
   // lembaga procedure

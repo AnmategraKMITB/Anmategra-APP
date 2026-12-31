@@ -128,10 +128,7 @@ export const profileRouter = createTRPCRouter({
         orderBy: desc(events.start_date),
       });
 
-      const lembagaUsers = lembaga.users as {
-        id: string;
-        image: string | null;
-      };
+      const lembagaUsers = lembaga.users;
       const formattedEvents: Kepanitiaan[] = newestEvent.map((item) => ({
         lembaga: {
           id: lembaga.id,
@@ -321,10 +318,7 @@ export const profileRouter = createTRPCRouter({
         orderBy: desc(events.start_date),
       });
 
-      const lembagaUsers = lembaga.users as {
-        id: string;
-        image: string | null;
-      };
+      const lembagaUsers = lembaga.users;
       const formattedEvents: Kepanitiaan[] = newestEvent.map((item) => ({
         lembaga: {
           id: lembaga.id,

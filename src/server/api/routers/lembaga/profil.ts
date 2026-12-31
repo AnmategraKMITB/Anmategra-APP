@@ -39,7 +39,7 @@ export const profilProcedures = {
         });
       }
 
-      const lembagaUsers = lembaga.users as { image: string | null };
+      const lembagaUsers = lembaga.users;
       return {
         id: lembaga.id,
         nama: lembaga.name,

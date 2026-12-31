@@ -39,7 +39,7 @@ function withConfig<D extends Draft>(
       ([, v]) => v !== undefined,
     ),
   );
-  return { ...draft, config: merged } as D;
+  return { ...draft, config: merged };
 }
 
 function NumberInput({

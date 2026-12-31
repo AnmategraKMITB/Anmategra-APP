@@ -1026,10 +1026,11 @@ export const priorityProcedures = {
             label: labelOf.get(s.divisionId) ?? '',
             choiceRank: s.choiceRank,
             priorityRank: s.priorityRank,
-            outcome: (s.outcome === 'tidak_diprioritaskan' &&
-            statusOf.get(s.divisionId) === 'tidak_lolos'
-              ? 'tidak_lolos'
-              : s.outcome) as PreviewOutcome,
+            outcome:
+              s.outcome === 'tidak_diprioritaskan' &&
+              statusOf.get(s.divisionId) === 'tidak_lolos'
+                ? 'tidak_lolos'
+                : s.outcome,
           }));
           const accepted = steps.find((s) => s.outcome === 'diterima');
           return {
