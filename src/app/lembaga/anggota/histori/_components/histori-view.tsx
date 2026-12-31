@@ -1,8 +1,8 @@
 import { Plus } from 'lucide-react';
 import React from 'react';
+import { HistoriBreadCrumb } from '~/app/_components/histori/histori-breadcrumb';
 import BestStaffForm from '~/app/lembaga/_components/best-staff-form';
 import HistoriBestStaffContent from '~/app/lembaga/_components/histori-best-staff-content';
-import { HistoriBreadCrumb } from '~/app/lembaga/profile-lembaga/[lembagaId]/histori/_components/histori-breadcrumb';
 import { Button } from '~/components/ui/button';
 import { api } from '~/trpc/server';
 
