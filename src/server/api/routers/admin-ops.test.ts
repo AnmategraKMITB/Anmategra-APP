@@ -241,9 +241,7 @@ describe('peran diperiksa ulang ke basis data (token lama ditolak)', () => {
       ),
     ).toBe('FORBIDDEN');
     expect(await codeOf(console_(stale).stats())).toBe('FORBIDDEN');
-    expect(await codeOf(console_(stale).usersList({}))).toBe(
-      'FORBIDDEN',
-    );
+    expect(await codeOf(console_(stale).usersList({}))).toBe('FORBIDDEN');
     expect(
       await codeOf(legacy(stale).uploadAlumniCsv({ nims: [13523001] })),
     ).toBe('FORBIDDEN');

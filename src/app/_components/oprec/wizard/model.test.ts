@@ -10,6 +10,7 @@ import {
   normalizeCriteria,
   openWarnings,
   restoreState,
+  restoreStep,
   stepProblem,
   visibleSteps,
 } from './model';
@@ -175,6 +176,18 @@ describe('validasi ulang langkah yang dilewati (H-08, K-04)', () => {
     ).toBeNull();
   });
 
+  it('draf lama yang memuat jawaban S21 tetap dapat dibuka (#582)', () => {
+    const base = defaultState('Kegiatan', 'ev-1');
+    const { state } = restoreState(base, {
+      name: 'Oprec Lama',
+      releaseToApplicants: false,
+    });
+    expect(state).toEqual({ ...base, name: 'Oprec Lama' });
+    expect(restoreStep('S21')).toBe('S22');
+    expect(restoreStep('S12a')).toBe('S12a');
+    expect(restoreStep('tidak-ada')).toBe('S1');
+  });
+
   it('restoreState menormalkan kriteria lama dan menghitungnya', () => {
     const base = defaultState('Kegiatan', 'ev-1');
     const { state, remapped } = restoreState(base, {
@@ -262,13 +275,12 @@ describe('openWarnings (#385)', () => {
 });
 
 describe('openWarnings: organogram (#385)', () => {
-  const c2 = (people: string[], heads: string[]) =>
-    ({
-      ...ctx,
-      unitName: (u: string) => u,
-      hasPeople: (u: string) => people.includes(u),
-      hasHead: (u: string) => heads.includes(u),
-    }) as WizardCtx;
+  const c2 = (people: string[], heads: string[]) => ({
+    ...ctx,
+    unitName: (u: string) => u,
+    hasPeople: (u: string) => people.includes(u),
+    hasHead: (u: string) => heads.includes(u),
+  });
 
   it('memperingatkan penilai umum kosong dan divisi tanpa ketua', () => {
     const s = stateWithDivisions();

@@ -493,7 +493,7 @@ export const resultsProcedures = {
     }),
 
   /**
-   * Rilis hasil ke pendaftar; hanya admin, hanya bila S21 aktif, dan tidak
+   * Rilis hasil ke pendaftar; satu-satunya kendali tayang. Hanya admin, dan tidak
    * selagi penempatan berjalan. Rilis saat masa banding berarti hasil
    * sementara; menetapkan final kemudian mengirim notifikasi lagi.
    */

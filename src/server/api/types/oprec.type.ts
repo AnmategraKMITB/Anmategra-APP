@@ -45,7 +45,6 @@ const RecruitmentSettingsShape = {
   blind: z.boolean(),
   allowEarlyAssessment: z.boolean(),
   visibilityDefault: z.boolean(),
-  resultsVisibleToApplicants: z.boolean(),
   /** Jawaban lanjutan wizard yang berlaku di server (#354). */
   assessorMode: z.enum(ASSESSOR_MODES),
   hasGugur: z.boolean(),
@@ -84,13 +83,6 @@ export const UpdateRecruitmentInputSchema = z.object({
 export const SetRecruitmentStatusInputSchema = z.object({
   recruitmentId: id,
   status: RecruitmentStatusSchema,
-});
-
-export const SaveSetupInputSchema = z.object({
-  recruitmentId: id,
-  answers: z.record(z.string(), z.unknown()),
-  /** true = wizard selesai; mengisi `setupCompletedAt`. */
-  complete: z.boolean().default(false),
 });
 
 export const WaveInputSchema = z

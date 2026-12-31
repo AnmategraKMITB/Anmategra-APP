@@ -10,7 +10,6 @@ import { type OprecBase } from '../status';
 import {
   GROUP_OF,
   type PresetId,
-  STEP_IDS,
   type SetupTree,
   type StepId,
   type WizardCtx,
@@ -20,6 +19,7 @@ import {
   defaultState,
   firstInvalidStep,
   restoreState,
+  restoreStep,
   stepProblem,
   visibleSteps,
 } from './model';
@@ -45,7 +45,6 @@ import {
   StepMetodePenempatan,
   StepPenilai,
   StepPenilaiUmum,
-  StepRilis,
   StepRubrik,
   StepSumberNilai,
   StepTahap,
@@ -80,7 +79,6 @@ const STEP_COMPONENTS: Record<StepId, (p: StepProps) => React.ReactNode> = {
   S18: StepTahap,
   S19: StepVisibilitas,
   S20: StepAksesHasil,
-  S21: StepRilis,
   S22: StepCloserec,
   S23: StepKriteria,
 };
@@ -124,7 +122,7 @@ export function SetupWizard({
     const preset = PRESETS.find((item) => item.id === id);
     setS((prev) => ({
       ...prev,
-      ...(preset?.patch ?? {}),
+      ...preset?.patch,
       preset: id,
     }));
     setCurrent('S1');
@@ -215,9 +213,7 @@ export function SetupWizard({
       draft.data.state,
     );
     setS(state);
-    if ((STEP_IDS as readonly string[]).includes(draft.data.step)) {
-      setCurrent(draft.data.step as StepId);
-    }
+    setCurrent(restoreStep(draft.data.step));
     setPhase(draft.data.phase === 'summary' ? 'summary' : 'steps');
     setNotice(
       remapped > 0

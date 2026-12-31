@@ -68,7 +68,17 @@ Pengaturan dikelompokkan menjadi:
 - **Tim penilai** — ketua divisi dari organogram dan penilai tambahan.
 - **Penempatan dan hasil** — metode penempatan (**Manual** atau **Prioritas**,
   langsung tersimpan), penempatan bertahap, visibilitas antar divisi,
-  akses menu Hasil, rilis hasil ke pendaftar, dan closerec.
+  akses menu Hasil, dan closerec.
+
+Sebagian isian terkunci mengikuti keadaan oprec:
+
+| Isian                                                       | Terkunci sejak           |
+| ----------------------------------------------------------- | ------------------------ |
+| Jumlah pilihan                                              | Ada pendaftar            |
+| Cara penilaian, kriteria, tim penilai, dan tahap penempatan | Penempatan masuk banding |
+| Closerec                                                    | Penempatan final         |
+
+Untuk membuka kunci penilaian, kembalikan penempatan ke **Berjalan**.
 
 > [!WARNING]
 > Mengubah cara status ditentukan (metode, nilai minimum, sumber nilai, bobot,

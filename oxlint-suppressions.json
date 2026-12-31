@@ -2333,17 +2333,14 @@
     "jsx-a11y/label-has-associated-control": {
       "count": 1
     },
-    "no-use-before-define": {
-      "count": 8
-    },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 10
+      "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 17
+      "count": 9
     },
     "react-perf/jsx-no-new-object-as-prop": {
-      "count": 8
+      "count": 1
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2437,13 +2434,13 @@
       "count": 1
     },
     "react-perf/jsx-no-jsx-as-prop": {
-      "count": 16
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
       "count": 15
     },
+    "react-perf/jsx-no-new-array-as-prop": {
+      "count": 14
+    },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 25
+      "count": 24
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2490,7 +2487,7 @@
       "count": 2
     },
     "typescript/no-unsafe-type-assertion": {
-      "count": 3
+      "count": 2
     },
     "unicorn/no-useless-fallback-in-spread": {
       "count": 1
@@ -4433,9 +4430,6 @@
     }
   },
   "src/server/api/routers/oprec/index.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 1
-    },
     "no-await-in-loop": {
       "count": 3
     },

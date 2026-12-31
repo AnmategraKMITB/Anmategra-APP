@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, eq, inArray, isNull, notInArray } from 'drizzle-orm';
+import { assessmentLockReason } from '~/lib/oprec/setting-locks';
 import { type db as Db } from '~/server/db';
 import {
   application,
@@ -51,6 +52,22 @@ export function pgCode(error: unknown): string | undefined {
     current = (current as { cause?: unknown }).cause;
   }
   return undefined;
+}
+
+/**
+ * Kunci baris oprec sebelum mengubah kriteria atau tim penilai; ditolak bila
+ * penempatan sudah lewat `berjalan`.
+ */
+export async function lockAssessmentRules(tx: Tx, recruitmentId: string) {
+  const [rec] = await tx
+    .select()
+    .from(recruitment)
+    .where(eq(recruitment.id, recruitmentId))
+    .for('update');
+  if (!rec) notFound('Oprec tidak ditemukan.');
+  const locked = assessmentLockReason(rec);
+  if (locked) conflict(locked);
+  return rec;
 }
 
 export async function countApplications(

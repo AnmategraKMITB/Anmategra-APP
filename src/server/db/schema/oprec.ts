@@ -227,8 +227,7 @@ export const recruitment = createTable(
 
 /**
  * Draf wizard setup sebelum oprec ada: satu draf per (periode, pengguna).
- * `saveSetup` butuh `recruitment` yang sudah ada, jadi draf tahap awal
- * disimpan di sini dan dihapus saat `createFromSetup` berhasil.
+ * Oprec baru dibuat di akhir wizard, jadi jawabannya disimpan di sini dan dihapus saat `createFromSetup` berhasil.
  */
 export const recruitmentSetupDraft = createTable(
   'recruitment_setup_draft',
