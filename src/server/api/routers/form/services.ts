@@ -12,7 +12,6 @@ import {
 } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { randomBytes } from 'node:crypto';
-import { richTextToPlain } from '~/app/_components/forms/rich-text';
 import {
   type CondField,
   type ConditionIssue,
@@ -20,6 +19,7 @@ import {
   validateConditions,
 } from '~/lib/forms/conditions';
 import { isWithinDeadline } from '~/lib/forms/grace';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { type createTRPCContext } from '~/server/api/trpc';
 import {
   type FormFieldType,

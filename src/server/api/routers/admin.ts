@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { eq, ilike, inArray } from 'drizzle-orm';
+import { eq, ilike, inArray, ne } from 'drizzle-orm';
 import { and, desc, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { supportLifecycle } from '~/lib/lifecycle/support';
@@ -15,6 +15,10 @@ import {
 } from '~/server/api/types/admin.type';
 import { adminAudit, alumniPending, mahasiswa } from '~/server/db/schema';
 import { support } from '~/server/db/schema';
+import { lockAlumniImport } from '~/server/mahasiswa-record';
+
+/** Batas baris per INSERT; Postgres membatasi jumlah parameter satu query. */
+const PENDING_BATCH = 1000;
 
 export const adminRouter = createTRPCRouter({
   getAllReportsAdmin: adminPermissionProcedure('reports.read')
@@ -27,7 +31,8 @@ export const adminRouter = createTRPCRouter({
           .from(support)
           .where(
             and(
-              inArray(support.status, ['In Progress', 'Resolved', 'Reported']), // Only include non-draft reports
+              // Draf milik pelapor; status lama ikut supaya tidak hilang.
+              ne(support.status, 'Draft'),
               input.status ? eq(support.status, input.status) : undefined,
               input.search
                 ? or(
@@ -98,55 +103,58 @@ export const adminRouter = createTRPCRouter({
     .input(UploadAlumniCsvInputSchema)
     .output(UploadAlumniCsvOutputSchema)
     .mutation(async ({ ctx, input }) => {
-      const existingMahasiswa = await ctx.db.query.mahasiswa.findMany({
-        where: inArray(mahasiswa.nim, input.nims),
-        columns: { nim: true },
-      });
-      const registeredNims = new Set(existingMahasiswa.map((m) => m.nim));
-      const pendingNims = input.nims.filter((nim) => !registeredNims.has(nim));
-
-      if (registeredNims.size > 0) {
-        await ctx.db
+      const nims = [...new Set(input.nims)];
+      const wisudaBatch = input.wisudaBatch ?? null;
+      const uploadedBy = ctx.session.user.id;
+      const result = await ctx.db.transaction(async (tx) => {
+        // Akun baru menunggu impor selesai, jadi tidak ada NIM yang terlewat.
+        await lockAlumniImport(tx, 'impor');
+        const updated = await tx
           .update(mahasiswa)
           .set({ status: 'alumni' })
-          .where(inArray(mahasiswa.nim, Array.from(registeredNims)));
-      }
+          .where(inArray(mahasiswa.nim, nims))
+          .returning({ nim: mahasiswa.nim });
+        const registered = new Set(updated.map((row) => row.nim));
+        if (registered.size > 0) {
+          await tx
+            .delete(alumniPending)
+            .where(inArray(alumniPending.nim, [...registered]));
+        }
 
-      for (const nim of pendingNims) {
-        await ctx.db
-          .insert(alumniPending)
-          .values({
-            nim,
-            wisudaBatch: input.wisudaBatch,
-            uploadedBy: ctx.session.user.id,
-          })
-          .onConflictDoUpdate({
-            target: alumniPending.nim,
-            set: {
-              wisudaBatch: input.wisudaBatch,
-              uploadedBy: ctx.session.user.id,
-            },
-          });
-      }
+        const pending = nims.filter((nim) => !registered.has(nim));
+        for (let i = 0; i < pending.length; i += PENDING_BATCH) {
+          // eslint-disable-next-line no-await-in-loop
+          await tx
+            .insert(alumniPending)
+            .values(
+              pending
+                .slice(i, i + PENDING_BATCH)
+                .map((nim) => ({ nim, wisudaBatch, uploadedBy })),
+            )
+            .onConflictDoUpdate({
+              target: alumniPending.nim,
+              set: { wisudaBatch, uploadedBy },
+            });
+        }
 
-      await ctx.db.insert(adminAudit).values({
-        actorId: ctx.session.user.id,
-        action: 'alumni_import',
-        entityType: 'mahasiswa',
-        entityId: null,
-        summary: `Impor alumni${input.wisudaBatch ? ` ${input.wisudaBatch}` : ''}: ${registeredNims.size} diperbarui, ${pendingNims.length} menunggu`,
-        metadata: {
-          total: input.nims.length,
-          updated: registeredNims.size,
-          pending: pendingNims.length,
-          wisudaBatch: input.wisudaBatch ?? null,
-        },
+        await tx.insert(adminAudit).values({
+          actorId: uploadedBy,
+          action: 'alumni_import',
+          entityType: 'mahasiswa',
+          entityId: null,
+          summary: `Impor alumni${wisudaBatch ? ` ${wisudaBatch}` : ''}: ${registered.size} diperbarui, ${pending.length} menunggu`,
+          metadata: {
+            total: nims.length,
+            updated: registered.size,
+            pending: pending.length,
+            wisudaBatch,
+          },
+        });
+        return {
+          updatedCount: registered.size,
+          pendingCount: pending.length,
+        };
       });
-
-      return {
-        success: true,
-        updatedCount: registeredNims.size,
-        pendingCount: pendingNims.length,
-      };
+      return { success: true, ...result };
     }),
 });

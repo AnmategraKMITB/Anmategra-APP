@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { api } from '~/trpc/react';
 
 import { ErrorNote, Loading, Modal } from './shared';
+import { VacancyNote } from './vacancy-note';
 
 /** Dialog "Isi dari penilaian": pratinjau lalu terapkan keputusan. */
 export function AutofillDialog({
@@ -37,6 +38,15 @@ export function AutofillDialog({
   });
 
   const totals = preview.data?.totals;
+  const vacancies = useMemo(
+    () =>
+      (preview.data?.divisions ?? []).map((row) => ({
+        id: row.divisionId,
+        label: row.label,
+        remaining: row.empty,
+      })),
+    [preview.data],
+  );
 
   return (
     <Modal
@@ -78,6 +88,7 @@ export function AutofillDialog({
                   <th className="px-3 py-2">Tolak</th>
                   <th className="px-3 py-2">Dilewati</th>
                   <th className="px-3 py-2">Sisa kuota</th>
+                  <th className="px-3 py-2">Tetap kosong</th>
                 </tr>
               </thead>
               <tbody>
@@ -95,6 +106,9 @@ export function AutofillDialog({
                     <td className="px-3 py-2">
                       {row.remaining ?? 'Tanpa batas'}
                     </td>
+                    <td className="px-3 py-2">
+                      {row.empty === null ? '' : Math.max(0, row.empty)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -105,6 +119,12 @@ export function AutofillDialog({
             Total: {totals?.terima ?? 0} terima, {totals?.tolak ?? 0} tolak,{' '}
             {totals?.dilewati ?? 0} dilewati.
           </p>
+
+          <VacancyNote
+            rows={vacancies}
+            intro="Setelah diterapkan masih ada kursi kosong"
+            outro="Isi dari panel kursi kosong di tiap divisi."
+          />
 
           {(totals?.over ?? 0) > 0 ? (
             <fieldset className="grid gap-2 rounded-xl bg-warning-light p-3">

@@ -617,23 +617,6 @@ export function StepAksesHasil({ s, update, c }: StepProps) {
   );
 }
 
-export function StepRilis({ s, update }: StepProps) {
-  return (
-    <Choice
-      title="Hasil ditampilkan ke pendaftar di Anmategra?"
-      hint="Pendaftar hanya melihat “diterima” atau “tidak diterima”, tanpa nilai maupun alasan."
-      art={<InboxArt />}
-      label="Rilis hasil"
-      value={s.releaseToApplicants ? 'ya' : 'tidak'}
-      onChange={(v) => update({ releaseToApplicants: v === 'ya' })}
-      options={[
-        { value: 'ya', label: 'Ya, saat admin merilis' },
-        { value: 'tidak', label: 'Tidak, diumumkan sendiri' },
-      ]}
-    />
-  );
-}
-
 export function StepCloserec({ s, update }: StepProps) {
   return (
     <Choice

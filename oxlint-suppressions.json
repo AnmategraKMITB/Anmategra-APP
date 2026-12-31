@@ -200,19 +200,16 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 22
+      "count": 4
     },
     "typescript/consistent-return": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 21
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
@@ -223,19 +220,16 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 31
+      "count": 4
     },
     "typescript/consistent-return": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 18
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 1
@@ -373,13 +367,13 @@
   },
   "src/app/_components/admin/lembaga-detail.tsx": {
     "no-use-before-define": {
-      "count": 23
+      "count": 21
     },
     "react-perf/jsx-no-jsx-as-prop": {
       "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 28
+      "count": 27
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -446,11 +440,6 @@
     },
     "typescript/no-useless-default-assignment": {
       "count": 2
-    }
-  },
-  "src/app/_components/card/kegiatan-card.tsx": {
-    "typescript/no-useless-default-assignment": {
-      "count": 8
     }
   },
   "src/app/_components/card/kepanitiaan-card.tsx": {
@@ -531,16 +520,6 @@
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
-    }
-  },
-  "src/app/_components/form/edit-anggota-dialog.tsx": {
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 2
-    }
-  },
-  "src/app/_components/form/edit-anggota-kegiatan-form.tsx": {
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 4
     }
   },
   "src/app/_components/form/form-nilai-profil.tsx": {
@@ -1038,9 +1017,6 @@
     "react/no-array-index-key": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 2
     }
@@ -1075,6 +1051,16 @@
       "count": 2
     },
     "typescript/no-unsafe-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/app/_components/histori/histori-breadcrumb.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "src/app/_components/histori/histori-page.tsx": {
+    "react-perf/jsx-no-jsx-as-prop": {
       "count": 1
     }
   },
@@ -1137,19 +1123,6 @@
   "src/app/_components/landing/kepanitiaan-section.tsx": {
     "typescript/no-unnecessary-condition": {
       "count": 2
-    }
-  },
-  "src/app/_components/laporan/board/column-type.ts": {
-    "typescript/no-unsafe-type-assertion": {
-      "count": 2
-    },
-    "unicorn/prefer-set-has": {
-      "count": 1
-    }
-  },
-  "src/app/_components/laporan/board/draggable.tsx": {
-    "react-perf/jsx-no-new-object-as-prop": {
-      "count": 1
     }
   },
   "src/app/_components/laporan/board/droppable.tsx": {
@@ -1288,11 +1261,6 @@
   },
   "src/app/_components/laporan/list/list-display.tsx": {
     "react/no-array-index-key": {
-      "count": 1
-    }
-  },
-  "src/app/_components/layout/divider.tsx": {
-    "typescript/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -2136,7 +2104,7 @@
       "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 35
+      "count": 25
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -2340,9 +2308,6 @@
     }
   },
   "src/app/_components/oprec/settings/model.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 1
     },
@@ -2362,17 +2327,14 @@
     "jsx-a11y/label-has-associated-control": {
       "count": 1
     },
-    "no-use-before-define": {
-      "count": 8
-    },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 10
+      "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 17
+      "count": 9
     },
     "react-perf/jsx-no-new-object-as-prop": {
-      "count": 8
+      "count": 1
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2395,18 +2357,12 @@
     }
   },
   "src/app/_components/oprec/wizard/model.test.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/consistent-function-scoping": {
       "count": 2
     }
   },
   "src/app/_components/oprec/wizard/model.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unsafe-type-assertion": {
@@ -2466,13 +2422,13 @@
       "count": 1
     },
     "react-perf/jsx-no-jsx-as-prop": {
-      "count": 16
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
       "count": 15
     },
+    "react-perf/jsx-no-new-array-as-prop": {
+      "count": 14
+    },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 25
+      "count": 24
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2507,10 +2463,7 @@
   },
   "src/app/_components/oprec/wizard/wizard.tsx": {
     "jsx-a11y/prefer-tag-over-role": {
-      "count": 5
-    },
-    "no-use-before-define": {
-      "count": 1
+      "count": 4
     },
     "react-perf/jsx-no-new-function-as-prop": {
       "count": 8
@@ -2519,10 +2472,7 @@
       "count": 2
     },
     "typescript/no-unsafe-type-assertion": {
-      "count": 3
-    },
-    "unicorn/no-useless-fallback-in-spread": {
-      "count": 1
+      "count": 2
     }
   },
   "src/app/_components/organogram/chart-layout.ts": {
@@ -2827,11 +2777,6 @@
       "count": 7
     }
   },
-  "src/app/_components/profile-mahasiswa/profil-mahasiswa-comp.tsx": {
-    "typescript/no-useless-default-assignment": {
-      "count": 5
-    }
-  },
   "src/app/_components/profile-mahasiswa/profile-content.tsx": {
     "react-perf/jsx-no-new-array-as-prop": {
       "count": 1
@@ -3002,9 +2947,6 @@
   },
   "src/app/admin/[laporanId]/page.tsx": {
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
       "count": 1
     }
   },
@@ -3439,22 +3381,6 @@
       "count": 1
     }
   },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/histori/page.tsx": {
-    "react-perf/jsx-no-jsx-as-prop": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/kelola-admin/page.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/page.tsx": {
     "no-unused-vars": {
       "count": 2
@@ -3463,24 +3389,13 @@
       "count": 2
     },
     "react/error-boundaries": {
-      "count": 27
+      "count": 19
     },
     "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
       "count": 25
-    }
-  },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
     }
   },
   "src/app/lembaga/profile-kegiatan/_components/ajuan-asosiasi-form.tsx": {
@@ -3491,22 +3406,6 @@
       "count": 8
     },
     "react/set-state-in-effect": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 4
-    }
-  },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/histori/_components/histori-breadcrumb.tsx": {
-    "react/no-array-index-key": {
-      "count": 1
-    }
-  },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/histori/page.tsx": {
-    "react-perf/jsx-no-jsx-as-prop": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
@@ -3528,25 +3427,8 @@
     "react-perf/jsx-no-new-array-as-prop": {
       "count": 2
     },
-    "typescript/no-unsafe-argument": {
-      "count": 2
-    },
-    "typescript/no-unsafe-call": {
-      "count": 1
-    },
     "typescript/no-unsafe-member-access": {
-      "count": 16
-    }
-  },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
+      "count": 9
     }
   },
   "src/app/lembaga/profile-lembaga/_components/edit-profil-lembaga.tsx": {
@@ -3641,59 +3523,27 @@
       "count": 1
     }
   },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/histori/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    }
-  },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/kelola-admin/page.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/page.tsx": {
     "no-unused-vars": {
       "count": 2
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 3
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 34
+      "count": 6
     },
     "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 38
+      "count": 15
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 1
-    }
-  },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
-    }
-  },
-  "src/app/mahasiswa/profile-lembaga/[lembagaId]/histori/page.tsx": {
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 4
     }
   },
   "src/app/mahasiswa/profile-lembaga/[lembagaId]/page.tsx": {
@@ -3701,33 +3551,22 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 3
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 41
+      "count": 5
     },
     "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 30
+      "count": 11
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
-    }
-  },
-  "src/app/mahasiswa/profile-lembaga/[lembagaId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
     }
   },
   "src/app/mahasiswa/profile-mahasiswa/[mahasiswaId]/page.tsx": {
@@ -3805,26 +3644,6 @@
       "count": 1
     }
   },
-  "src/app/prototype/oprec/_components/wizard.tsx": {
-    "jsx-a11y/prefer-tag-over-role": {
-      "count": 1
-    },
-    "no-use-before-define": {
-      "count": 2
-    },
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 4
-    },
-    "react-perf/jsx-no-new-object-as-prop": {
-      "count": 2
-    },
-    "react/exhaustive-effect-dependencies": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
-      "count": 1
-    }
-  },
   "src/app/sitemap.ts": {
     "no-await-in-loop": {
       "count": 1
@@ -3835,7 +3654,7 @@
   },
   "src/env.js": {
     "no-undef": {
-      "count": 27
+      "count": 24
     }
   },
   "src/hooks/use-toast.ts": {
@@ -3876,14 +3695,6 @@
     },
     "typescript/no-unsafe-type-assertion": {
       "count": 3
-    }
-  },
-  "src/lib/forms/onedrive.ts": {
-    "typescript/no-misused-spread": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
-      "count": 2
     }
   },
   "src/lib/lifecycle/define.ts": {
@@ -3978,7 +3789,7 @@
   },
   "src/lib/oprec/scoring.test.ts": {
     "unicorn/consistent-function-scoping": {
-      "count": 2
+      "count": 1
     },
     "vitest/warn-todo": {
       "count": 1
@@ -4042,11 +3853,8 @@
     "no-await-in-loop": {
       "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/consistent-function-scoping": {
       "count": 1
@@ -4188,18 +3996,15 @@
   },
   "src/server/api/routers/admin-console.ts": {
     "drizzle/enforce-update-with-where": {
-      "count": 7
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 15
+      "count": 5
     },
     "typescript/no-unsafe-type-assertion": {
-      "count": 23
+      "count": 5
     }
   },
   "src/server/api/routers/admin-grant.ts": {
     "drizzle/enforce-update-with-where": {
-      "count": 4
+      "count": 2
     },
     "no-await-in-loop": {
       "count": 4
@@ -4221,11 +4026,8 @@
     "no-underscore-dangle": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 5
+      "count": 4
     },
     "unicorn/consistent-function-scoping": {
       "count": 4
@@ -4240,21 +4042,12 @@
     }
   },
   "src/server/api/routers/admin.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 1
-    },
-    "no-await-in-loop": {
-      "count": 1
-    },
     "no-unused-vars": {
       "count": 2
     }
   },
   "src/server/api/routers/alt-login.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "unicorn/prefer-set-has": {
       "count": 1
     }
   },
@@ -4317,9 +4110,6 @@
     },
     "typescript/consistent-return": {
       "count": 7
-    },
-    "unicorn/prefer-set-has": {
-      "count": 1
     }
   },
   "src/server/api/routers/form/responses-delete.test.ts": {
@@ -4396,9 +4186,6 @@
   "src/server/api/routers/kegiatan.ts": {
     "typescript/no-unnecessary-condition": {
       "count": 2
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/server/api/routers/landing.ts": {
@@ -4449,26 +4236,55 @@
       "count": 2
     }
   },
-  "src/server/api/routers/lembaga.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 5
-    },
+  "src/server/api/routers/lembaga/anggota.ts": {
     "no-shadow": {
-      "count": 15
+      "count": 1
     },
     "no-unused-vars": {
-      "count": 4
+      "count": 2
     },
     "typescript/no-unnecessary-condition": {
-      "count": 31
+      "count": 10
+    }
+  },
+  "src/server/api/routers/lembaga/asosiasi.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
+    "no-shadow": {
       "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 7
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 3
     },
     "typescript/no-unsafe-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/lembaga/best-staff.ts": {
+    "no-shadow": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 14
+    }
+  },
+  "src/server/api/routers/lembaga/profil.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 2
+    },
+    "no-shadow": {
+      "count": 7
+    }
+  },
+  "src/server/api/routers/lembaga/rapor.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 1
+    },
+    "no-unused-vars": {
       "count": 1
     }
   },
@@ -4518,16 +4334,8 @@
     "no-use-before-define": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/no-array-sort": {
       "count": 3
-    }
-  },
-  "src/server/api/routers/oprec/application.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/server/api/routers/oprec/assess.ts": {
@@ -4547,11 +4355,8 @@
     "typescript/no-unnecessary-condition": {
       "count": 5
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/no-array-sort": {
       "count": 1
@@ -4569,9 +4374,6 @@
     }
   },
   "src/server/api/routers/oprec/index.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 1
-    },
     "no-await-in-loop": {
       "count": 3
     },
@@ -4634,29 +4436,31 @@
       "count": 3
     }
   },
-  "src/server/api/routers/oprec/placement.ts": {
+  "src/server/api/routers/oprec/placement/autofill.ts": {
     "no-await-in-loop": {
-      "count": 4
-    },
-    "no-shadow": {
       "count": 1
-    },
-    "no-use-before-define": {
-      "count": 16
-    },
-    "oxc/no-map-spread": {
-      "count": 2
-    },
+    }
+  },
+  "src/server/api/routers/oprec/placement/closerec.ts": {
     "typescript/consistent-return": {
       "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 7
+    }
+  },
+  "src/server/api/routers/oprec/placement/overview.ts": {
+    "oxc/no-map-spread": {
+      "count": 1
     },
     "unicorn/no-array-sort": {
       "count": 1
-    },
-    "unicorn/no-useless-fallback-in-spread": {
+    }
+  },
+  "src/server/api/routers/oprec/placement/state.ts": {
+    "no-await-in-loop": {
+      "count": 3
+    }
+  },
+  "src/server/api/routers/oprec/placement/transfers.ts": {
+    "oxc/no-map-spread": {
       "count": 1
     }
   },
@@ -4719,9 +4523,6 @@
     },
     "oxc/no-map-spread": {
       "count": 2
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     },
     "unicorn/no-array-sort": {
       "count": 1
@@ -4795,11 +4596,8 @@
     "no-await-in-loop": {
       "count": 4
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 3
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 12
+      "count": 9
     },
     "unicorn/consistent-function-scoping": {
       "count": 1
@@ -4931,9 +4729,6 @@
     "typescript/no-unnecessary-condition": {
       "count": 3
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
     }
@@ -5043,14 +4838,8 @@
     "typescript/no-unnecessary-condition": {
       "count": 9
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 2
-    },
-    "typescript/prefer-optional-chain": {
-      "count": 1
     }
   },
   "src/server/db/index.ts": {
@@ -5058,14 +4847,14 @@
       "count": 1
     }
   },
-  "src/server/db/schema.ts": {
+  "src/server/db/schema/akun.ts": {
     "no-use-before-define": {
-      "count": 36
+      "count": 4
     }
   },
-  "src/server/db/seed.ts": {
-    "import/no-unassigned-import": {
-      "count": 1
+  "src/server/db/schema/lembaga.ts": {
+    "no-use-before-define": {
+      "count": 2
     }
   },
   "src/server/db/seeding/backfill-lembaga-descriptions.ts": {
@@ -5161,9 +4950,6 @@
       "count": 3
     },
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {

@@ -14,6 +14,7 @@ import {
   formAnswer,
   formSubmission,
   mahasiswa,
+  recruitment,
 } from '~/server/db/schema';
 
 import {
@@ -686,6 +687,14 @@ export const formSubmissionRouter = createTRPCRouter({
         const quotaAtStart = pre.maxResponses !== null;
 
         return await ctx.db.transaction(async (tx) => {
+          // Oprec dikunci lebih dulu, urutan yang sama dengan setStatus, supaya
+          // batas pilihan tidak berubah di tengah pengiriman. Kunci bersama:
+          // pengisi tidak saling menunggu.
+          await tx
+            .select({ id: recruitment.id })
+            .from(recruitment)
+            .where(eq(recruitment.formId, input.formId))
+            .for('share');
           // Tanpa kuota, pengisi tidak saling menunggu. Dengan kuota, kunci
           // eksklusif membuat pengiriman serentak tidak melewati batas.
           const current = quotaAtStart

@@ -31,8 +31,6 @@ export const env = createEnv({
     APP_ENV: z
       .enum(['development', 'demo', 'production'])
       .default('development'),
-    /** Kata sandi statis untuk /prototype; kosong = hanya superadmin/operator. */
-    PROTOTYPE_PASSWORD: z.string().optional(),
     /** Email yang otomatis mendapat role admin setelah login SSO. */
     SUPERADMIN_EMAILS: z
       .string()
@@ -66,9 +64,6 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_ID: z.string().optional(),
     /** Token dari Google Search Console untuk verifikasi lewat meta tag. */
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().optional(),
-    /** Aplikasi Microsoft (SPA) untuk unggah berkas OneDrive di Forms; kosong = unggah dinonaktifkan. */
-    NEXT_PUBLIC_AZURE_CLIENT_ID: z.string().optional(),
-    NEXT_PUBLIC_AZURE_TENANT_ID: z.string().optional(),
     /** Provider jawaban berkas Forms: uploadthing (default) atau google-drive. */
     NEXT_PUBLIC_FORM_FILE_PROVIDER: z
       .enum(['uploadthing', 'google-drive'])
@@ -95,7 +90,6 @@ export const env = createEnv({
     AZURE_AD_CLIENT_SECRET: process.env.AZURE_AD_CLIENT_SECRET,
     AZURE_AD_TENANT_ID: process.env.AZURE_AD_TENANT_ID,
     APP_ENV: process.env.APP_ENV,
-    PROTOTYPE_PASSWORD: process.env.PROTOTYPE_PASSWORD,
     SUPERADMIN_EMAILS: process.env.SUPERADMIN_EMAILS,
     DEMO_PASSWORD_HASH: process.env.DEMO_PASSWORD_HASH,
     ADMIN_HOST: process.env.ADMIN_HOST,
@@ -105,8 +99,6 @@ export const env = createEnv({
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID,
     NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:
       process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    NEXT_PUBLIC_AZURE_CLIENT_ID: process.env.NEXT_PUBLIC_AZURE_CLIENT_ID,
-    NEXT_PUBLIC_AZURE_TENANT_ID: process.env.NEXT_PUBLIC_AZURE_TENANT_ID,
     NEXT_PUBLIC_FORM_FILE_PROVIDER: process.env.NEXT_PUBLIC_FORM_FILE_PROVIDER,
     NEXT_PUBLIC_GOOGLE_DRIVE_CLIENT_ID:
       process.env.NEXT_PUBLIC_GOOGLE_DRIVE_CLIENT_ID,

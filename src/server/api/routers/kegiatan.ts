@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { type comboboxDataType } from '~/app/_components/form/tambah-anggota-kegiatan-form';
+import { type comboboxDataType } from '~/lib/combobox';
 import {
   createTRPCRouter,
   lembagaScopedProcedure,
@@ -60,7 +60,7 @@ export const kegiatanRouter = createTRPCRouter({
       });
       // Sama seperti event.getByID: tipe relasi `with` dari Drizzle terlalu lebar,
       // bentuk aslinya dijaga `.output()` saat runtime.
-      return kegiatan as z.infer<typeof GetKegiatanByIdPublicOutputSchema>;
+      return kegiatan;
     }),
 
   // lembaga procedure

@@ -69,7 +69,7 @@ yang sudah diisi.
 | **Penilaian**            | Rubrik umum atau per divisi, dinilai dengan skor atau langsung diputuskan, siapa penilainya, kriteria.  |
 | **Keputusan dan akses**  | Apakah keputusan akhir ada di ketua divisi, dan siapa saja pengelola oprec.                             |
 | **Penempatan**           | Dikerjakan bertahap per pilihan atau sekaligus, dan apakah divisi boleh melihat penerimaan divisi lain. |
-| **Hasil**                | Siapa yang bisa membuka menu Hasil dan apakah hasil ditampilkan ke pendaftar.                           |
+| **Hasil**                | Siapa yang bisa membuka menu Hasil.                                                                     |
 | **Closerec**             | Apakah ada jalur mengajak anggota langsung tanpa mendaftar.                                             |
 
 Beberapa hal yang sering ditanyakan:

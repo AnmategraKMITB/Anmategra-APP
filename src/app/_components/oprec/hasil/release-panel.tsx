@@ -5,6 +5,7 @@ import { Button } from '~/components/ui/button';
 import { type RouterOutputs, api } from '~/trpc/react';
 
 import { Chip, Field, Modal, textareaClass, when } from '../placement/shared';
+import { VacancyNote } from '../placement/vacancy-note';
 
 type Overview = RouterOutputs['oprec']['resultsOverview'];
 
@@ -184,6 +185,12 @@ export function ReleasePanel({
             tetap bisa dirilis, tetapi keputusan itu akan tampil sebagai belum
             diputuskan di data pengelola dan belum diterima bagi pendaftar.
           </p>
+        ) : null}
+        {overview.method === 'manual' ? (
+          <VacancyNote
+            rows={overview.divisions}
+            outro="Hasil tetap bisa dirilis."
+          />
         ) : null}
         <Field label="Waktu tayang (opsional, kosong berarti tayang langsung)">
           <input

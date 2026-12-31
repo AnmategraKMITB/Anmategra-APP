@@ -19,6 +19,7 @@ export const GetMahasiswaOutputSchema = z.object({
       description: z.string().nullable(),
       image: z.string().url().nullable(),
       memberCount: z.number().nullable(),
+      officialMemberCount: z.number().nullable(),
       type: z.string().nullable(),
       position: z.string(),
       division: z.string(),

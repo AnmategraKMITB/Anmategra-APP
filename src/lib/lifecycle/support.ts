@@ -19,22 +19,33 @@ const STATES: readonly SupportStatus[] = [
   'Reported',
 ];
 
-/**
- * Urutan papan laporan; status hanya boleh maju, boleh melompat. Status lama
- * di luar urutan (Open, Closed, Backlog) tidak dibatasi ke arah mana pun,
- * sama dengan perilaku sebelum siklus hidup ini dideklarasikan.
- */
-const RANK: Partial<Record<SupportStatus, number>> = {
-  Draft: 0,
-  Reported: 1,
-  'In Progress': 2,
-  Resolved: 3,
-};
+/** Status yang punya kolom di papan laporan, berurutan. */
+export const BOARD_STATUSES = [
+  'Draft',
+  'Reported',
+  'In Progress',
+  'Resolved',
+] as const satisfies readonly SupportStatus[];
 
+export type BoardStatus = (typeof BOARD_STATUSES)[number];
+
+/**
+ * Kolom tempat sebuah laporan ditampilkan. Status lama tidak punya kolom:
+ * Closed sudah selesai, jadi masuk Resolved; Open dan Backlog masuk Reported
+ * supaya tetap terlihat dan bisa dipindahkan maju oleh admin.
+ */
+export function boardStatusOf(status: string): BoardStatus {
+  if (status === 'Closed') return 'Resolved';
+  return BOARD_STATUSES.find((known) => known === status) ?? 'Reported';
+}
+
+/**
+ * Status di papan hanya boleh maju, boleh melompat. Status lama boleh pindah
+ * ke mana pun di papan, tetapi tidak ada yang boleh pindah ke status lama.
+ */
 function forward(from: SupportStatus, to: SupportStatus) {
-  const a = RANK[from];
-  const b = RANK[to];
-  return a === undefined || b === undefined || b >= a;
+  const order: readonly SupportStatus[] = BOARD_STATUSES;
+  return order.includes(to) && order.indexOf(to) >= order.indexOf(from);
 }
 
 export const supportLifecycle = defineLifecycle<SupportStatus>({
@@ -53,6 +64,8 @@ export const supportLifecycle = defineLifecycle<SupportStatus>({
   ) as Record<SupportStatus, Partial<Record<SupportStatus, Move<void>>>>,
   illegal: (from, to) => ({
     code: 'BAD_REQUEST',
-    message: `Tidak dapat mengubah status laporan mundur dari ${from} ke ${to}`,
+    message: (BOARD_STATUSES as readonly SupportStatus[]).includes(to)
+      ? `Tidak dapat mengubah status laporan mundur dari ${from} ke ${to}`
+      : `Status laporan ${to} sudah tidak dipakai`,
   }),
 });

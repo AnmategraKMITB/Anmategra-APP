@@ -5,6 +5,7 @@ import { Button } from '~/components/ui/button';
 import { type RouterOutputs, api } from '~/trpc/react';
 
 import { Chip, Modal } from './shared';
+import { VacancyNote } from './vacancy-note';
 
 type Overview = RouterOutputs['oprec']['placementOverview'];
 type State = Overview['state'];
@@ -218,6 +219,12 @@ export function StateBar({
         <p className="text-sm text-neutral-700">
           Keadaan sekarang: <strong>{LABEL[state]}</strong>.
         </p>
+        {!prioritas && (ask === 'final' || ask === 'masa_banding') ? (
+          <VacancyNote
+            rows={overview.divisions}
+            outro="Anda tetap dapat melanjutkan."
+          />
+        ) : null}
       </Modal>
 
       <Modal

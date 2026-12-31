@@ -1,4 +1,5 @@
 import { RaporBreadcrumb } from '~/app/_components/breadcrumb';
+import { toColumnType } from '~/app/_components/laporan/board/column-type';
 import {
   LaporanCard,
   type LaporanDetailProps,
@@ -37,7 +38,7 @@ export default async function ReportDetail(props: {
     date: formatDate(report.created_at),
     category: report.urgent,
     content: report.description,
-    status: report.status as LaporanDetailProps['status'],
+    status: toColumnType(report.status),
     attachment: report.attachment ? [{ name: report.attachment }] : [],
   };
 

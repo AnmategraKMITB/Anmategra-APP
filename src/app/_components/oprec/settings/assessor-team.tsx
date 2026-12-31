@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { api } from '~/trpc/react';
 
-import { Labeled, fieldClass } from '../wizard/ui';
+import { Labeled, Note, fieldClass } from '../wizard/ui';
 import { type OprecDetail } from './model';
 
 /**
@@ -16,11 +16,14 @@ export function AssessorTeam({
   recruitmentId,
   divisions,
   headsAssess,
+  lockReason,
 }: {
   recruitmentId: string;
   divisions: OprecDetail['divisions'];
   /** false bila "Siapa yang menilai" = penilai umum saja (ketua tidak menilai). */
   headsAssess: boolean;
+  /** Alasan penilai tambahan tidak bisa diubah sekarang, atau null. */
+  lockReason: string | null;
 }) {
   const utils = api.useUtils();
   const list = api.oprec.assessorList.useQuery({ recruitmentId });
@@ -91,6 +94,7 @@ export function AssessorTeam({
         <h3 className="text-lg font-semibold text-neutral-1000">
           Penilai tambahan
         </h3>
+        {lockReason ? <Note>{lockReason}</Note> : null}
         {extras.length === 0 ? (
           <p className="mt-1 text-sm text-neutral-700">
             {list.isLoading ? 'Memuat…' : 'Belum ada penilai tambahan.'}
@@ -115,7 +119,7 @@ export function AssessorTeam({
                   variant="ghost"
                   size="icon"
                   aria-label={`Hapus ${a.name ?? a.email} dari penilai`}
-                  disabled={remove.isPending}
+                  disabled={remove.isPending || lockReason !== null}
                   onClick={() =>
                     remove.mutate({ recruitmentId, assessorId: a.id })
                   }
@@ -170,7 +174,9 @@ export function AssessorTeam({
           <Button
             type="submit"
             variant="dark_blue_outline"
-            disabled={add.isPending || !identifier.trim()}
+            disabled={
+              add.isPending || !identifier.trim() || lockReason !== null
+            }
           >
             <Plus /> {add.isPending ? 'Menambah…' : 'Tambah penilai'}
           </Button>

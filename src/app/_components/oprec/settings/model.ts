@@ -1,7 +1,6 @@
 import { type RouterInputs, type RouterOutputs } from '~/trpc/react';
 
 import {
-  type RuleDraft,
   type StepId,
   type WizardCtx,
   type WizardState,
@@ -69,8 +68,8 @@ export function draftFromDetail(d: OprecDetail): SettingsDraft {
       enabled: d.eligibilityRules.length > 0,
       match: d.eligibilityMatch,
       rules: d.eligibilityRules.map((r) => ({
-        attribute: r.attribute as RuleDraft['attribute'],
-        op: r.op as RuleDraft['op'],
+        attribute: r.attribute,
+        op: r.op,
         value: ruleText(r.value),
       })),
     },
@@ -87,7 +86,6 @@ export function draftFromDetail(d: OprecDetail): SettingsDraft {
     staged: d.stagedPlacement,
     visibility: d.visibilityDefault ? 'ya' : 'tidak',
     resultsAccess: d.resultsAccess,
-    releaseToApplicants: d.resultsVisibleToApplicants,
     closerec: d.closerecEnabled,
   };
   return {
@@ -117,7 +115,6 @@ function settingsOf({ s, x }: SettingsDraft): Required<SettingsPatch> {
     blind: x.blind,
     allowEarlyAssessment: x.allowEarlyAssessment,
     visibilityDefault: s.visibility === 'ya',
-    resultsVisibleToApplicants: s.releaseToApplicants,
     assessorMode: s.assessors,
     hasGugur: s.hasGugur,
     headDecides: s.veto,

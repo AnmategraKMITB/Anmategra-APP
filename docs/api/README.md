@@ -1,7 +1,7 @@
 # Dokumentasi API & Database
 
 Dokumentasi di folder ini **di-generate dari kode**, bukan ditulis ulang manual. Selama
-kamu menjalankan `npm run docs` setelah mengubah router atau schema, dokumentasinya tidak
+kamu menjalankan `bun run docs` setelah mengubah router atau schema, dokumentasinya tidak
 bisa basi — dan CI akan menolak PR yang lupa melakukannya.
 
 Ada tiga artefak:
@@ -9,7 +9,7 @@ Ada tiga artefak:
 | Artefak                             | Isi                                                                                            | Dilihat lewat                                          |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `openapi.json`                      | Procedure tRPC + Endpoint REST                                                                 | Scalar di `http://localhost:3000/api/docs`             |
-| `schema.dbml`                       | Tabel Drizzle beserta relasinya                                                                | dbdocs.io (`npm run docs:db:publish`)                  |
+| `schema.dbml`                       | Tabel Drizzle beserta relasinya                                                                | dbdocs.io (`bun run docs:db:publish`)                  |
 | `lifecycles.md` / `lifecycles.json` | Perpindahan status yang sah (form, oprec, penempatan, rilis hasil, permintaan pindah, laporan) | Diagram Mermaid di GitHub; JSON untuk agen dan tooling |
 
 ---
@@ -19,7 +19,7 @@ Ada tiga artefak:
 ### API (Scalar)
 
 ```bash
-npm run dev
+bun run dev
 # buka http://localhost:3000/api/docs
 ```
 
@@ -41,8 +41,8 @@ diunggah apa adanya ke Scalar Registry, Bump.sh, atau Redocly.
 ### Database (dbdocs)
 
 ```bash
-npx dbdocs login          # sekali per mesin
-npm run docs:db:publish   # push schema.dbml ke dbdocs.io
+bunx dbdocs login         # sekali per mesin
+bun run docs:db:publish   # push schema.dbml ke dbdocs.io
 ```
 
 Di CI, `dbdocs` memakai env `DBDOCS_TOKEN` sebagai ganti `login`.
@@ -95,7 +95,7 @@ envelope superjson.
    `src/server/api/types/<router>.type.ts` mengikuti pola yang sudah ada.
 3. Pakai `z.object({ ... })`, bukan `z.custom<T>()`. `z.custom` tidak punya padanan JSON
    Schema, jadi hasilnya schema kosong di dokumentasi.
-4. `npm run docs`, lalu commit `docs/api/` bersama perubahan kodenya.
+4. `bun run docs`, lalu commit `docs/api/` bersama perubahan kodenya.
 
 ### Mau menambah procedure builder baru (level akses baru)
 
@@ -110,14 +110,14 @@ export const contohProcedure = protectedProcedure
   });
 ```
 
-Kalau lupa, `npm run docs:api` sengaja gagal dan menyebut procedure mana saja yang bolong.
+Kalau lupa, `bun run docs:api` sengaja gagal dan menyebut procedure mana saja yang bolong.
 Ini disengaja: salah label akses lebih berbahaya daripada dokumentasi yang gagal
 di-generate — endpoint privat bisa terdokumentasi sebagai publik.
 
 ### Mau mengubah tabel database
 
-1. Ubah `src/server/db/schema.ts`, jalankan `npm run db:generate` seperti biasa.
-2. `npm run docs:db` supaya `schema.dbml` ikut terbarui.
+1. Ubah berkas domainnya di `src/server/db/schema/`, jalankan `bun run db:generate` seperti biasa.
+2. `bun run docs:db` supaya `schema.dbml` ikut terbarui.
 3. Tabel baru? Tambahkan penjelasannya di `schema-notes.json` (lihat bagian berikutnya).
 
 ### Mau mengubah status (Draft/Published, draft/open/closed, berjalan/masa_banding/final, ...)
@@ -125,7 +125,7 @@ di-generate — endpoint privat bisa terdokumentasi sebagai publik.
 1. Aturan perpindahannya ada di `src/lib/lifecycle/<nama>.ts`; lihat dulu `lifecycles.md`.
 2. Tulis status lewat `transition()` dari `src/server/api/lifecycle.ts`, bukan `.update().set({ status })`
    langsung. `src/server/api/lifecycle-writes.test.ts` gagal untuk penulisan langsung yang tidak tercatat.
-3. Syarat baru? Tambahkan `guard` beserta `when` (kalimat pendeknya), lalu `npm run docs:lifecycle`.
+3. Syarat baru? Tambahkan `guard` beserta `when` (kalimat pendeknya), lalu `bun run docs:lifecycle`.
 
 ### Mau memahami domain yang belum kamu sentuh
 
@@ -178,7 +178,7 @@ disimpan di file terpisah supaya **tidak pernah tertimpa** saat regenerate:
 - **Endpoint REST non-tRPC** (`src/app/api/**`) → `rest-openapi.json`, fragmen OpenAPI biasa
   yang di-merge apa adanya ke `paths` dan `components.schemas`.
 
-Setelah mengedit salah satunya, jalankan `npm run docs`.
+Setelah mengedit salah satunya, jalankan `bun run docs`.
 
 **Ini bagian yang paling butuh kontribusi tim.** Kalau kamu baru saja mengerjakan satu
 domain dan paham seluk-beluknya, tulis satu-dua kalimat di `api-notes.json` /
@@ -189,16 +189,16 @@ domain dan paham seluk-beluknya, tulis satu-dua kalimat di `api-notes.json` /
 ## 5. Perintah
 
 ```bash
-npm run docs        # generate semuanya
-npm run docs:api    # hanya openapi.json
-npm run docs:db     # hanya schema.dbml
-npm run docs:lifecycle  # hanya lifecycles.{md,json}
-npm run docs:check  # gagal kalau hasil generate beda dari yang di-commit (dipakai CI)
-npm run docs:db:publish   # push schema.dbml ke dbdocs.io
+bun run docs        # generate semuanya
+bun run docs:api    # hanya openapi.json
+bun run docs:db     # hanya schema.dbml
+bun run docs:lifecycle  # hanya lifecycles.{md,json}
+bun run docs:check  # gagal kalau hasil generate beda dari yang di-commit (dipakai CI)
+bun run docs:db:publish   # push schema.dbml ke dbdocs.io
 ```
 
-CI menjalankan `npm run docs:check` sebelum build, jadi PR yang mengubah router atau schema
-tanpa regenerate docs akan gagal. Perbaikannya selalu sama: `npm run docs`, lalu commit.
+CI menjalankan `bun run docs:check` sebelum build, jadi PR yang mengubah router atau schema
+tanpa regenerate docs akan gagal. Perbaikannya selalu sama: `bun run docs`, lalu commit.
 
 ---
 
@@ -222,7 +222,7 @@ tanpa regenerate docs akan gagal. Perbaikannya selalu sama: `npm run docs`, lalu
 
 - Level akses di spec berasal dari meta `access` pada procedure builder di
   `src/server/api/trpc.ts`. Procedure builder baru **wajib** diberi `.meta({ access })`;
-  kalau tidak, `npm run docs:api` sengaja gagal dan menyebut procedure mana saja yang
+  kalau tidak, `bun run docs:api` sengaja gagal dan menyebut procedure mana saja yang
   bolong — daripada diam-diam melabeli endpoint privat sebagai publik.
 - Tiga endpoint masih memakai `z.custom<T>()` untuk output-nya (`event.create`,
   `event.update`, `users.editProfilMahasiswa`), sehingga schema-nya tampil kosong di Scalar.

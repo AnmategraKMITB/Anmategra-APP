@@ -19,7 +19,12 @@ import {
   users,
 } from '~/server/db/schema';
 
-const KTM_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+const KTM_MIMES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+]);
 const KTM_MAX_BYTES = 10 * 1024 * 1024;
 
 const KtmSchema = z.object({
@@ -29,7 +34,7 @@ const KtmSchema = z.object({
   size: z.number().int().positive().max(KTM_MAX_BYTES),
   mime: z
     .string()
-    .refine((m) => KTM_MIMES.includes(m), 'Format KTM tidak didukung.'),
+    .refine((m) => KTM_MIMES.has(m), 'Format KTM tidak didukung.'),
   url: z.string().url().refine(isAllowedFileHost, 'Tautan berkas tidak valid.'),
   scope: z.enum(['anyone', 'organization']),
   provider: z.enum(['uploadthing', 'google-drive', 'onedrive']).optional(),
@@ -198,16 +203,22 @@ export const altLoginRouter = createTRPCRouter({
           message: 'Klaim tidak ditemukan.',
         });
       }
-      if (claim.revokedAt) return { success: true };
       await ctx.db.transaction(async (tx) => {
-        await tx
+        const revoked = await tx
           .update(altLoginClaim)
           .set({
             revokedAt: new Date(),
             revokedReason: 'admin',
             revokedBy: ctx.session.user.id,
           })
-          .where(eq(altLoginClaim.id, claim.id));
+          .where(
+            and(
+              eq(altLoginClaim.id, claim.id),
+              isNull(altLoginClaim.revokedAt),
+            ),
+          )
+          .returning({ id: altLoginClaim.id });
+        if (revoked.length === 0) return;
         await tx.insert(adminAudit).values({
           actorId: ctx.session.user.id,
           action: 'alt_login_revoke',

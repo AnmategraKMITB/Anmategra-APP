@@ -32,6 +32,11 @@ oprec, di sebelah tombol **Formulir**.
 Menutup dan membuka lagi pendaftaran meminta konfirmasi lebih dulu. Oprec yang
 sudah punya pendaftar tidak bisa kembali ke **Draf**.
 
+Pendaftaran hanya bisa dibuka lagi selama penempatan masih **Berjalan**. Jika
+penempatan sudah masuk **Masa banding** atau **Final**, tarik rilis hasil bila
+sudah dirilis, lalu kembalikan penempatan ke **Berjalan**. Kegiatan yang
+berstatus **Ended** tidak menerima pendaftaran.
+
 ## Kapan berkas bisa dinilai
 
 Bagian **Nilai** baru bisa diisi setelah:
@@ -63,7 +68,17 @@ Pengaturan dikelompokkan menjadi:
 - **Tim penilai** — ketua divisi dari organogram dan penilai tambahan.
 - **Penempatan dan hasil** — metode penempatan (**Manual** atau **Prioritas**,
   langsung tersimpan), penempatan bertahap, visibilitas antar divisi,
-  akses menu Hasil, rilis hasil ke pendaftar, dan closerec.
+  akses menu Hasil, dan closerec.
+
+Sebagian isian terkunci mengikuti keadaan oprec:
+
+| Isian                                                       | Terkunci sejak           |
+| ----------------------------------------------------------- | ------------------------ |
+| Jumlah pilihan                                              | Ada pendaftar            |
+| Cara penilaian, kriteria, tim penilai, dan tahap penempatan | Penempatan masuk banding |
+| Closerec                                                    | Penempatan final         |
+
+Untuk membuka kunci penilaian, kembalikan penempatan ke **Berjalan**.
 
 > [!WARNING]
 > Mengubah cara status ditentukan (metode, nilai minimum, sumber nilai, bobot,
@@ -94,3 +109,23 @@ Untuk menambah penilai lain:
 
 Penilai masuk dengan akunnya sendiri, sehingga setiap skor tercatat atas
 namanya. Nilai yang sudah diisi tetap tersimpan meski penilainya dihapus.
+
+## Pengaturan divisi untuk pengurus divisi
+
+Pengurus divisi (pemegang jabatan di atas Staf yang membawahi divisi itu di
+organogram, apa pun nama jabatannya) tidak bisa membuka Pengaturan penuh. Mereka melihat
+tab **Pengaturan divisi** yang hanya memuat divisi yang mereka pegang:
+
+- **Kriteria divisi** — tambah, ubah, urutkan, dan hapus. Kriteria boleh diubah
+  sampai masa banding dibuka, termasuk saat penilaian sudah berjalan. Bila sudah ada pendaftar
+  yang dinilai, muncul peringatan: skor dan status mereka dihitung ulang, dan
+  kriteria baru perlu dinilai dulu sebelum nilainya lengkap.
+- **Penilai tambahan divisi** — tambah dan hapus, juga sampai masa banding
+  dibuka.
+- **Kuota, status otomatis, dan metode penempatan** — hanya terlihat, diubah
+  oleh pengelola oprec.
+
+Kriteria umum dan penilai umum tetap hanya bisa diubah pengelola oprec. Tab ini
+tidak muncul bila oprec hanya memakai penilai umum, dan tertutup setelah
+penempatan ditetapkan **Final**. Setiap perubahan oleh pengurus tercatat atas
+namanya.

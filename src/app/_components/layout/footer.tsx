@@ -3,7 +3,6 @@
 // Library Import
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import InstagramLogo from 'public/icons/instagram-icon.png';
 import LineLogo from 'public/icons/line-icon.png';
 import XLogo from 'public/icons/x-icon.svg';
@@ -15,13 +14,6 @@ import PSDMLogo from 'public/images/logo/logo-psdm.svg';
 import React from 'react';
 
 const Footer = () => {
-  const pathname = usePathname();
-
-  // Purwarupa memakai layout layar penuh sendiri.
-  if (pathname.startsWith('/prototype')) {
-    return null;
-  }
-
   return (
     <div className="mt-auto flex h-full w-full flex-col items-center justify-start border-t-2 border-slate-100 bg-white px-4 py-6 sm:px-8 md:px-12 md:py-8 lg:px-16">
       <div className="flex h-full w-full flex-col items-start justify-between gap-6 md:flex-row md:gap-x-8">

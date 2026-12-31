@@ -1,3 +1,5 @@
+import process from 'node:process';
+
 /**
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
  * for Docker builds.
@@ -6,6 +8,8 @@ await import('./src/env.js');
 
 /** @type {import("next").NextConfig} */
 const config = {
+  // `next dev` tidak menulis blok petunjuknya ke AGENTS.md; isinya dirawat manual.
+  agentRules: false,
   // Tipe dicek terpisah oleh `bun run check` (`bun check`, job "Typecheck" di
   // CI), termasuk .next/types dari `next typegen`. Pengecekan bawaan `next
   // build` hanya mengulang pekerjaan yang sama.
@@ -13,6 +17,9 @@ const config = {
     ignoreBuildErrors: true,
   },
   experimental: {
+    // Runner CI selalu mulai dingin. Menulis cache Turbopack ke disk lalu
+    // mengunggahnya (~200 MB) lebih lama daripada waktu yang dihemat.
+    turbopackFileSystemCacheForBuild: !process.env.GITHUB_ACTIONS,
     optimizeCss: true,
   },
   images: {

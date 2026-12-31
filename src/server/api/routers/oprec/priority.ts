@@ -47,7 +47,10 @@ import { type Tx } from '../form/services';
 import { loadApplicantAnswers } from './applicant-answers';
 import { type AssessAccess, canRankDivision } from './assess-access';
 import { logAction } from './log';
-import { type PlacementDivision, loadPlacementDivisions } from './placement';
+import {
+  type PlacementDivision,
+  loadPlacementDivisions,
+} from './placement/shared';
 import { recomputeDivisions } from './recompute';
 import { type Queryable, conflict, notFound, pgCode } from './services';
 
@@ -1023,10 +1026,11 @@ export const priorityProcedures = {
             label: labelOf.get(s.divisionId) ?? '',
             choiceRank: s.choiceRank,
             priorityRank: s.priorityRank,
-            outcome: (s.outcome === 'tidak_diprioritaskan' &&
-            statusOf.get(s.divisionId) === 'tidak_lolos'
-              ? 'tidak_lolos'
-              : s.outcome) as PreviewOutcome,
+            outcome:
+              s.outcome === 'tidak_diprioritaskan' &&
+              statusOf.get(s.divisionId) === 'tidak_lolos'
+                ? 'tidak_lolos'
+                : s.outcome,
           }));
           const accepted = steps.find((s) => s.outcome === 'diterima');
           return {

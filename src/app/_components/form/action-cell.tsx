@@ -3,9 +3,7 @@
 // Library Import
 import { type Session } from 'next-auth';
 import * as React from 'react';
-import TambahEditAnggotaForm, {
-  type comboboxDataType,
-} from '~/app/_components/form/tambah-edit-anggota-form';
+import TambahEditAnggotaForm from '~/app/_components/form/tambah-edit-anggota-form';
 import { Button } from '~/components/ui/button';
 import {
   Dialog,
@@ -16,6 +14,7 @@ import {
   DialogTrigger,
 } from '~/components/ui/dialog';
 import { toast } from '~/hooks/use-toast';
+import { type comboboxDataType } from '~/lib/combobox';
 // TRPC Import
 import { api } from '~/trpc/react';
 

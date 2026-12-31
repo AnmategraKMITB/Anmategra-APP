@@ -347,7 +347,10 @@ export function BerkasView({
                         <span className="text-sm text-neutral-700">
                           {first.label}
                         </span>
-                        <StatusBadge status={first.status} />
+                        <StatusBadge
+                          status={first.status}
+                          reason={first.statusReason}
+                        />
                       </span>
                     ) : null}
                   </button>
@@ -506,7 +509,10 @@ export function BerkasView({
                             perlu ditinjau ulang
                           </span>
                         ) : null}
-                        <StatusBadge status={choice.effectiveStatus} />
+                        <StatusBadge
+                          status={choice.effectiveStatus}
+                          reason={choice.override ? null : choice.statusReason}
+                        />
                       </div>
                     </div>
                     <p className="mt-1 text-sm text-neutral-700">

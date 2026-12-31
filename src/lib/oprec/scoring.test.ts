@@ -278,10 +278,20 @@ describe('preStatus', () => {
         manualGates: ['ditinjau'],
         score: ready,
       }),
-    ).toEqual({ kind: 'final', status: 'tidak_lolos', score: 70 });
+    ).toEqual({
+      kind: 'final',
+      status: 'tidak_lolos',
+      reason: 'gugur',
+      score: 70,
+    });
     expect(
       preStatus({ autoTriggered: [], manualGates: ['tidak'], score: ready }),
-    ).toEqual({ kind: 'final', status: 'tidak_lolos', score: 70 });
+    ).toEqual({
+      kind: 'final',
+      status: 'tidak_lolos',
+      reason: 'gugur',
+      score: 70,
+    });
   });
 
   it('gate "ditinjau" didahulukan atas kelengkapan', () => {
@@ -320,7 +330,37 @@ describe('preStatus', () => {
 
 describe('rankCandidates', () => {
   const c = (id: string, score: number | null) => ({ id, score });
-  const statuses = (m: Map<string, string>) => Object.fromEntries(m);
+  type Ranked = ReturnType<typeof rankCandidates>;
+  const statuses = (m: Ranked) =>
+    Object.fromEntries([...m].map(([id, r]) => [id, r.status]));
+  const reasons = (m: Ranked) =>
+    Object.fromEntries([...m].map(([id, r]) => [id, r.reason]));
+
+  it('alasan membedakan nilai minimum, di luar kuota, dan seri (#588)', () => {
+    expect(
+      reasons(
+        rankCandidates(
+          [c('a', 95), c('b', 85), c('c', 55)],
+          'peringkat_kuota_minimum',
+          60,
+          1,
+        ),
+      ),
+    ).toEqual({ a: null, b: 'di_luar_kuota', c: 'nilai_minimum' });
+    expect(
+      reasons(
+        rankCandidates(
+          [c('a', 90), c('b', 80), c('c', 80)],
+          'peringkat_kuota',
+          0,
+          2,
+        ),
+      ),
+    ).toEqual({ a: null, b: 'seri_di_batas', c: 'seri_di_batas' });
+    expect(
+      reasons(rankCandidates([c('a', 60), c('b', 10)], 'ambang', 60, 1)),
+    ).toEqual({ a: null, b: 'nilai_minimum' });
+  });
 
   it('ambang: nilai sama dengan ambang lolos', () => {
     const r = rankCandidates([c('a', 60), c('b', 59.9)], 'ambang', 60, 1);

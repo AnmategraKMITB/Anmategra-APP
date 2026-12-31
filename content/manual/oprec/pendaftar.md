@@ -37,7 +37,7 @@ Gunakan baris **Saringan pendaftar**:
 
 - **Cari nama atau NIM** untuk menemukan satu orang;
 - **Tujuan** untuk satu divisi;
-- **Status pilihan** untuk **Lolos**, **Tidak lolos**, **Perlu ditinjau**,
+- **Status pilihan** untuk **Lolos**, **Cadangan**, **Tidak lolos**, **Perlu ditinjau**,
   **Belum lengkap**, atau **Gugur**;
 - **Syarat umum** untuk melihat siapa yang memenuhi kriteria gugur;
 - **Flag** untuk label yang diberikan penilai;
@@ -59,7 +59,8 @@ Gunakan baris **Saringan pendaftar**:
 | ------------------ | ------------------------------------------------------------------------------------------------- |
 | **Belum lengkap**  | Belum cukup penilai yang memberi skor.                                                            |
 | **Lolos**          | Nilainya memenuhi metode status oprec, misalnya masuk peringkat kuota.                            |
-| **Tidak lolos**    | Nilainya tidak memenuhi metode status.                                                            |
+| **Tidak lolos**    | Gugur, atau nilainya di bawah batas minimum.                                                      |
+| **Cadangan**       | Layak, tetapi kalah peringkat karena kuota terbatas.                                              |
 | **Perlu ditinjau** | Ada kriteria yang ditandai perlu ditinjau, atau nilainya berubah setelah statusnya diubah manual. |
 | **Gugur**          | Tidak memenuhi kriteria gugur.                                                                    |
 

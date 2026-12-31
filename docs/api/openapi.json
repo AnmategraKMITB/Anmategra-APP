@@ -18786,7 +18786,7 @@
           "oprec"
         ],
         "summary": "oprec.assessorAdd",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -18846,7 +18846,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19033,7 +19033,7 @@
           "oprec"
         ],
         "summary": "oprec.assessorList",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -19093,7 +19093,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -19159,7 +19159,7 @@
           "oprec"
         ],
         "summary": "oprec.assessorRemove",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -19219,7 +19219,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21004,7 +21004,7 @@
           "oprec"
         ],
         "summary": "oprec.criteriaList",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -21064,7 +21064,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21130,7 +21130,7 @@
           "oprec"
         ],
         "summary": "oprec.criteriaReorder",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -21190,7 +21190,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21251,7 +21251,7 @@
           "oprec"
         ],
         "summary": "oprec.criterionDelete",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -21311,7 +21311,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21372,7 +21372,7 @@
           "oprec"
         ],
         "summary": "oprec.criterionSave",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -21432,7 +21432,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -21847,6 +21847,132 @@
             }
           }
         }
+      }
+    },
+    "/api/trpc/oprec.divisionSettings": {
+      "get": {
+        "operationId": "oprec_divisionSettings",
+        "tags": [
+          "oprec"
+        ],
+        "summary": "oprec.divisionSettings",
+        "description": "**Akses:** Pengurus Divisi Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec (semua divisi dan Umum), atau pengurus divisi yang dibuka (pemegang jabatan di atas Staf di organogram) hanya untuk divisinya, selama pengurus ikut menilai dan penempatan belum final.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "json"
+                          ],
+                          "properties": {
+                            "json": {
+                              "description": "Procedure ini tidak mendeklarasikan `.output()`, jadi bentuk responsnya belum terdokumentasi."
+                            },
+                            "meta": {
+                              "type": "object",
+                              "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input gagal divalidasi Zod (`BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau sesi kedaluwarsa (`UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sudah login tapi tidak memenuhi akses Pengurus Divisi Oprec (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource yang dirujuk tidak ditemukan (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error tRPC lain, termasuk `INTERNAL_SERVER_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "input",
+            "in": "query",
+            "required": true,
+            "description": "Input procedure, di-JSON-encode dengan envelope superjson.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "json"
+                  ],
+                  "properties": {
+                    "json": {
+                      "$ref": "#/components/schemas/oprec_divisionSettings_input"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "/api/trpc/oprec.exportAnswers": {
@@ -28118,14 +28244,14 @@
         }
       }
     },
-    "/api/trpc/oprec.saveSetup": {
+    "/api/trpc/oprec.seatFill": {
       "post": {
-        "operationId": "oprec_saveSetup",
+        "operationId": "oprec_seatFill",
         "tags": [
           "oprec"
         ],
-        "summary": "oprec.saveSetup",
-        "description": "**Akses:** Pengelola Oprec — Butuh `recruitmentId` di input. Boleh diakses Owner/Admin periode oprec tersebut, atau orang yang diberi hibah fitur `oprec` untuk periode atau lembaga itu.",
+        "summary": "oprec.seatFill",
+        "description": "**Akses:** Penilai Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec, Kadiv divisi yang dibuka (diturunkan dari organogram), penilai umum, atau penilai tambahan; tiap prosedur membatasi lingkupnya.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
         "security": [
           {
             "sessionCookie": []
@@ -28149,7 +28275,7 @@
                           ],
                           "properties": {
                             "json": {
-                              "$ref": "#/components/schemas/oprec_saveSetup_output"
+                              "description": "Procedure ini tidak mendeklarasikan `.output()`, jadi bentuk responsnya belum terdokumentasi."
                             },
                             "meta": {
                               "type": "object",
@@ -28185,7 +28311,7 @@
             }
           },
           "403": {
-            "description": "Sudah login tapi tidak memenuhi akses Pengelola Oprec (`FORBIDDEN`).",
+            "description": "Sudah login tapi tidak memenuhi akses Penilai Oprec (`FORBIDDEN`).",
             "content": {
               "application/json": {
                 "schema": {
@@ -28226,7 +28352,128 @@
                 ],
                 "properties": {
                   "json": {
-                    "$ref": "#/components/schemas/oprec_saveSetup_input"
+                    "$ref": "#/components/schemas/oprec_seatFill_input"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trpc/oprec.seatReconsider": {
+      "post": {
+        "operationId": "oprec_seatReconsider",
+        "tags": [
+          "oprec"
+        ],
+        "summary": "oprec.seatReconsider",
+        "description": "**Akses:** Penilai Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec, Kadiv divisi yang dibuka (diturunkan dari organogram), penilai umum, atau penilai tambahan; tiap prosedur membatasi lingkupnya.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "json"
+                          ],
+                          "properties": {
+                            "json": {
+                              "description": "Procedure ini tidak mendeklarasikan `.output()`, jadi bentuk responsnya belum terdokumentasi."
+                            },
+                            "meta": {
+                              "type": "object",
+                              "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input gagal divalidasi Zod (`BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau sesi kedaluwarsa (`UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sudah login tapi tidak memenuhi akses Penilai Oprec (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource yang dirujuk tidak ditemukan (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error tRPC lain, termasuk `INTERNAL_SERVER_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "json"
+                ],
+                "properties": {
+                  "json": {
+                    "$ref": "#/components/schemas/oprec_seatReconsider_input"
                   },
                   "meta": {
                     "type": "object",
@@ -29946,6 +30193,132 @@
             }
           }
         }
+      }
+    },
+    "/api/trpc/oprec.vacantSeats": {
+      "get": {
+        "operationId": "oprec_vacantSeats",
+        "tags": [
+          "oprec"
+        ],
+        "summary": "oprec.vacantSeats",
+        "description": "**Akses:** Penilai Oprec — Butuh `recruitmentId` di input. Boleh diakses admin oprec, Kadiv divisi yang dibuka (diturunkan dari organogram), penilai umum, atau penilai tambahan; tiap prosedur membatasi lingkupnya.\n\n> Procedure ini belum punya `.output()` schema, jadi respons di bawah hanya perkiraan bentuk envelope-nya.",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "type": "object",
+                      "properties": {
+                        "data": {
+                          "type": "object",
+                          "required": [
+                            "json"
+                          ],
+                          "properties": {
+                            "json": {
+                              "description": "Procedure ini tidak mendeklarasikan `.output()`, jadi bentuk responsnya belum terdokumentasi."
+                            },
+                            "meta": {
+                              "type": "object",
+                              "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Input gagal divalidasi Zod (`BAD_REQUEST`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Belum login atau sesi kedaluwarsa (`UNAUTHORIZED`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sudah login tapi tidak memenuhi akses Penilai Oprec (`FORBIDDEN`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource yang dirujuk tidak ditemukan (`NOT_FOUND`).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error tRPC lain, termasuk `INTERNAL_SERVER_ERROR`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TRPCError"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "input",
+            "in": "query",
+            "required": true,
+            "description": "Input procedure, di-JSON-encode dengan envelope superjson.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "json"
+                  ],
+                  "properties": {
+                    "json": {
+                      "$ref": "#/components/schemas/oprec_vacantSeats_input"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Metadata superjson untuk tipe non-JSON (Date, Map, dst). Opsional."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "/api/trpc/oprec.visibilitySave": {
@@ -38892,13 +39265,10 @@
           "status": {
             "type": "string",
             "enum": [
-              "Open",
-              "In Progress",
-              "Resolved",
-              "Closed",
               "Draft",
-              "Backlog",
-              "Reported"
+              "Reported",
+              "In Progress",
+              "Resolved"
             ]
           }
         },
@@ -39585,12 +39955,6 @@
             "nullable": true,
             "type": "string",
             "maxLength": 255
-          },
-          "memberCount": {
-            "nullable": true,
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
           },
           "raporVisible": {
             "type": "boolean"
@@ -56467,7 +56831,8 @@
               "belum_lengkap",
               "perlu_ditinjau",
               "lolos",
-              "tidak_lolos"
+              "tidak_lolos",
+              "cadangan"
             ]
           },
           "syaratUmum": {
@@ -57219,9 +57584,6 @@
               "visibilityDefault": {
                 "type": "boolean"
               },
-              "resultsVisibleToApplicants": {
-                "type": "boolean"
-              },
               "assessorMode": {
                 "type": "string",
                 "enum": [
@@ -57673,6 +58035,18 @@
           "applicationId",
           "toDivisionId",
           "reason"
+        ]
+      },
+      "oprec_divisionSettings_input": {
+        "type": "object",
+        "properties": {
+          "recruitmentId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "recruitmentId"
         ]
       },
       "oprec_exportAnswers_input": {
@@ -59007,39 +59381,39 @@
           "reason"
         ]
       },
-      "oprec_saveSetup_input": {
+      "oprec_seatFill_input": {
         "type": "object",
         "properties": {
           "recruitmentId": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 255
+            "minLength": 1
           },
-          "answers": {
-            "type": "object",
-            "additionalProperties": {}
-          },
-          "complete": {
-            "default": false,
-            "type": "boolean"
+          "choiceId": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
           "recruitmentId",
-          "answers"
+          "choiceId"
         ]
       },
-      "oprec_saveSetup_output": {
+      "oprec_seatReconsider_input": {
         "type": "object",
         "properties": {
-          "success": {
-            "type": "boolean"
+          "recruitmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "choiceId": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "required": [
-          "success"
-        ],
-        "additionalProperties": false
+          "recruitmentId",
+          "choiceId"
+        ]
       },
       "oprec_sendApplicantNotification_input": {
         "type": "object",
@@ -59526,9 +59900,6 @@
               "visibilityDefault": {
                 "type": "boolean"
               },
-              "resultsVisibleToApplicants": {
-                "type": "boolean"
-              },
               "assessorMode": {
                 "type": "string",
                 "enum": [
@@ -59576,6 +59947,23 @@
           "success"
         ],
         "additionalProperties": false
+      },
+      "oprec_vacantSeats_input": {
+        "type": "object",
+        "properties": {
+          "recruitmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "divisionId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "recruitmentId",
+          "divisionId"
+        ]
       },
       "oprec_visibilitySave_input": {
         "type": "object",
@@ -59640,6 +60028,27 @@
           "fingerprint": {
             "type": "string",
             "minLength": 1
+          },
+          "reviewedAssessors": {
+            "maxItems": 5000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "positionKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                }
+              },
+              "required": [
+                "userId",
+                "positionKey"
+              ]
+            }
           },
           "units": {
             "maxItems": 2000,
@@ -59718,6 +60127,7 @@
         "required": [
           "periodId",
           "fingerprint",
+          "reviewedAssessors",
           "units",
           "positions"
         ]
@@ -59952,6 +60362,40 @@
             ],
             "additionalProperties": false
           },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "nim": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "nim"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aboveStaffRanks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
           "fingerprint": {
             "type": "string"
           }
@@ -59960,6 +60404,8 @@
           "sources",
           "blocked",
           "plan",
+          "people",
+          "aboveStaffRanks",
           "fingerprint"
         ],
         "additionalProperties": false
@@ -61656,6 +62102,10 @@
                   "nullable": true,
                   "type": "number"
                 },
+                "officialMemberCount": {
+                  "nullable": true,
+                  "type": "number"
+                },
                 "type": {
                   "nullable": true,
                   "type": "string"
@@ -61673,6 +62123,7 @@
                 "description",
                 "image",
                 "memberCount",
+                "officialMemberCount",
                 "type",
                 "position",
                 "division"

@@ -17,7 +17,12 @@ import {
 } from '~/lib/lifecycle/results-release';
 import { deriveChoiceStage } from '~/lib/oprec/allocation';
 import { fallbackReason, finalStatus, resultsMode } from '~/lib/oprec/results';
-import { aggregateCriterion, effectiveStatus } from '~/lib/oprec/scoring';
+import {
+  type StatusReason,
+  aggregateCriterion,
+  effectiveReason,
+  effectiveStatus,
+} from '~/lib/oprec/scoring';
 import { assertMove } from '~/server/api/lifecycle';
 import { oprecAssessProcedure, protectedProcedure } from '~/server/api/trpc';
 import {
@@ -49,7 +54,7 @@ import {
   canSeeSensitive,
 } from './assess-access';
 import { logAction } from './log';
-import { loadPlacementDivisions } from './placement';
+import { loadPlacementDivisions } from './placement/shared';
 import { notifyResultsReleased } from './result-notification';
 import { type Queryable, notFound } from './services';
 
@@ -95,6 +100,7 @@ type ChoiceRow = {
   rank: number | null;
   origin: string;
   computedStatus: Status | null;
+  statusReason: StatusReason | null;
   overrideStatus: 'lolos' | 'tidak_lolos' | null;
   overrideReason: string | null;
   overrideSensitive: boolean | null;
@@ -122,6 +128,7 @@ async function loadChoiceRows(
       rank: applicationChoice.rank,
       origin: applicationChoice.origin,
       computedStatus: applicationChoice.computedStatus,
+      statusReason: applicationChoice.statusReason,
       overrideStatus: choiceStatusOverride.status,
       overrideReason: choiceStatusOverride.reason,
       overrideSensitive: choiceStatusOverride.isSensitive,
@@ -166,6 +173,11 @@ function statusOf(row: ChoiceRow) {
         },
   );
 }
+
+/** Layak tetapi kalah peringkat, jadi bukan "tidak lolos". */
+const isReserveChoice = (row: ChoiceRow) =>
+  effectiveReason(row.statusReason, row.overrideStatus !== null) ===
+  'di_luar_kuota';
 
 /** Nama kriteria gate yang gugur/ditinjau per pilihan, untuk alasan hasil. */
 async function gateReasonsFor(
@@ -331,6 +343,7 @@ export const resultsProcedures = {
       return {
         name: ctx.recruitment.name,
         maxChoices: ctx.recruitment.maxChoices,
+        method: ctx.recruitment.placementMethod,
         state,
         released,
         releasedAt: ctx.recruitment.resultsReleasedAt,
@@ -484,7 +497,9 @@ export const resultsProcedures = {
                 reason: visibleOverride
                   ? choice.overrideReason
                   : (gateReasons.get(choice.id) ??
-                    fallbackReason(statusOf(choice))),
+                    (isReserveChoice(choice)
+                      ? 'Cadangan, kalah peringkat karena kuota'
+                      : fallbackReason(statusOf(choice)))),
               };
             }),
           };
@@ -493,7 +508,7 @@ export const resultsProcedures = {
     }),
 
   /**
-   * Rilis hasil ke pendaftar; hanya admin, hanya bila S21 aktif, dan tidak
+   * Rilis hasil ke pendaftar; satu-satunya kendali tayang. Hanya admin, dan tidak
    * selagi penempatan berjalan. Rilis saat masa banding berarti hasil
    * sementara; menetapkan final kemudian mengirim notifikasi lagi.
    */

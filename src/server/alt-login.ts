@@ -9,13 +9,16 @@ import {
   lt,
   ne,
   or,
+  sql,
 } from 'drizzle-orm';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { db } from '~/server/db';
 import { altLoginClaim, mahasiswa, users } from '~/server/db/schema';
-import { insertMahasiswa, profileFromNim } from '~/server/mahasiswa-record';
-
-type Database = typeof db;
+import {
+  type Database,
+  insertMahasiswa,
+  profileFromNim,
+} from '~/server/mahasiswa-record';
 
 /**
  * Akses alternatif untuk mahasiswa yang akun ITB-nya bermasalah (mis.
@@ -217,19 +220,28 @@ export type CreateAltClaimInput = {
   ownClaimId?: string | null;
 };
 
-export async function createAltClaim(
-  input: CreateAltClaimInput,
-  database: Database = db,
+/**
+ * Antrekan transaksi yang memakai kunci yang sama sampai transaksi selesai,
+ * supaya hitungan dan pemeriksaan sesudahnya melihat hasil transaksi lain.
+ */
+async function lockAltClaim(
+  tx: Database,
+  scope: 'email' | 'ip' | 'nim',
+  value: string,
 ) {
-  const contactEmail = input.contactEmail.trim().toLowerCase();
-  if (!isValidNim(input.nim)) {
-    throw new AltClaimError('nim_invalid', 'NIM harus 8 digit angka.');
-  }
-  if (!input.ktm) {
-    throw new AltClaimError('ktm_missing', 'Unggah foto KTM terlebih dahulu.');
-  }
+  const key = `alt-claim:${scope}:${value}`;
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))`,
+  );
+}
 
-  await purgeExpiredKtm(database);
+/** Isi `createAltClaim` di dalam transaksi: batas laju, sengketa, lalu simpan. */
+async function insertAltClaim(input: CreateAltClaimInput, database: Database) {
+  const { contactEmail } = input;
+  // Urutan kunci tetap (email, IP, NIM) supaya dua pengajuan tidak saling tunggu.
+  await lockAltClaim(database, 'email', contactEmail);
+  if (input.ip) await lockAltClaim(database, 'ip', input.ip);
+  await lockAltClaim(database, 'nim', input.nim);
 
   const now = new Date();
   const [perEmail] = await database
@@ -332,6 +344,24 @@ export async function createAltClaim(
   return { claim, secret };
 }
 
+export async function createAltClaim(
+  input: CreateAltClaimInput,
+  database: Database = db,
+) {
+  const contactEmail = input.contactEmail.trim().toLowerCase();
+  if (!isValidNim(input.nim)) {
+    throw new AltClaimError('nim_invalid', 'NIM harus 8 digit angka.');
+  }
+  if (!input.ktm) {
+    throw new AltClaimError('ktm_missing', 'Unggah foto KTM terlebih dahulu.');
+  }
+
+  await purgeExpiredKtm(database);
+  return database.transaction((tx) =>
+    insertAltClaim({ ...input, contactEmail, ktm: input.ktm! }, tx),
+  );
+}
+
 /** Cabut semua klaim aktif milik satu user (dipakai saat login Microsoft sukses). */
 export async function revokeAltClaimsForUser(
   userId: string,
@@ -356,43 +386,51 @@ export async function approveAltClaim(
   adminId: string,
   database: Database = db,
 ) {
-  const now = new Date();
-  const [claim] = await database
-    .select()
-    .from(altLoginClaim)
-    .where(eq(altLoginClaim.id, claimId))
-    .limit(1);
-  if (
-    !claim ||
-    claim.revokedAt ||
-    claim.approvedAt ||
-    !claim.disputed ||
-    claim.expiresAt <= now
-  ) {
-    return null;
-  }
-  await database
-    .update(altLoginClaim)
-    .set({
-      approvedAt: now,
-      approvedBy: adminId,
-      expiresAt: new Date(now.getTime() + ALT_CLAIM_TTL_MS),
-    })
-    .where(eq(altLoginClaim.id, claim.id));
-  await database
-    .update(altLoginClaim)
-    .set({
-      revokedAt: now,
-      revokedReason: 'sengketa-kalah',
-      revokedBy: adminId,
-    })
-    .where(
-      and(
-        eq(altLoginClaim.nim, claim.nim),
-        ne(altLoginClaim.id, claim.id),
-        isNull(altLoginClaim.revokedAt),
-        isNull(altLoginClaim.approvedAt),
-      ),
-    );
-  return claim;
+  return database.transaction(async (tx) => {
+    const [found] = await tx
+      .select({ nim: altLoginClaim.nim })
+      .from(altLoginClaim)
+      .where(eq(altLoginClaim.id, claimId))
+      .limit(1);
+    if (!found) return null;
+    await lockAltClaim(tx, 'nim', String(found.nim));
+
+    // Syarat ikut di WHERE: pencabutan yang selesai lebih dulu membuat baris
+    // ini tidak cocok lagi.
+    const now = new Date();
+    const [claim] = await tx
+      .update(altLoginClaim)
+      .set({
+        approvedAt: now,
+        approvedBy: adminId,
+        expiresAt: new Date(now.getTime() + ALT_CLAIM_TTL_MS),
+      })
+      .where(
+        and(
+          eq(altLoginClaim.id, claimId),
+          eq(altLoginClaim.disputed, true),
+          isNull(altLoginClaim.revokedAt),
+          isNull(altLoginClaim.approvedAt),
+          gt(altLoginClaim.expiresAt, now),
+        ),
+      )
+      .returning();
+    if (!claim) return null;
+    await tx
+      .update(altLoginClaim)
+      .set({
+        revokedAt: now,
+        revokedReason: 'sengketa-kalah',
+        revokedBy: adminId,
+      })
+      .where(
+        and(
+          eq(altLoginClaim.nim, claim.nim),
+          ne(altLoginClaim.id, claim.id),
+          isNull(altLoginClaim.revokedAt),
+          isNull(altLoginClaim.approvedAt),
+        ),
+      );
+    return claim;
+  });
 }

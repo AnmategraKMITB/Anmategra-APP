@@ -123,9 +123,8 @@ export type WizardState = {
   /** S18, S19 */
   staged: boolean;
   visibility: 'tidak' | 'ya';
-  /** S20, S21, S22 */
+  /** S20, S22 */
   resultsAccess: 'admin' | 'admin_ketua' | 'semua';
-  releaseToApplicants: boolean;
   closerec: boolean;
   /** S23: 'umum' atau unitId → kriteria. */
   criteria: Record<string, CriterionDraft[]>;
@@ -175,7 +174,6 @@ export function defaultState(
     staged: true,
     visibility: 'tidak',
     resultsAccess: 'admin_ketua',
-    releaseToApplicants: true,
     closerec: true,
     criteria: {},
   };
@@ -222,7 +220,6 @@ export const STEP_IDS = [
   'S18',
   'S19',
   'S20',
-  'S21',
   'S22',
 ] as const;
 export type StepId = (typeof STEP_IDS)[number];
@@ -252,7 +249,6 @@ export const GROUP_OF: Record<StepId, string> = {
   S18: 'Penempatan',
   S19: 'Penempatan',
   S20: 'Hasil',
-  S21: 'Hasil',
   S22: 'Closerec',
 };
 
@@ -520,7 +516,30 @@ export function firstInvalidStep(
   return null;
 }
 
-/** Memulihkan state dari draf server di atas bawaan; kriteria dinormalkan. */
+export type WizardMove =
+  | { kind: 'step'; id: StepId }
+  | { kind: 'summary' }
+  /** Tetap atau kembali ke langkah ini, dan tampilkan masalahnya. */
+  | { kind: 'blocked'; id: StepId };
+
+/**
+ * Akibat menekan tombol maju. `lanjut` pindah satu langkah; `lewati` memakai
+ * bawaan untuk sisanya. Ringkasan hanya terbuka bila semua langkah lolos.
+ */
+export function wizardMove(
+  action: 'lanjut' | 'lewati',
+  steps: StepId[],
+  current: StepId,
+  s: WizardState,
+  c: WizardCtx,
+): WizardMove {
+  if (stepProblem(current, s, c)) return { kind: 'blocked', id: current };
+  const following = steps[steps.indexOf(current) + 1];
+  if (action === 'lanjut' && following) return { kind: 'step', id: following };
+  const bad = firstInvalidStep(steps, s, c);
+  return bad ? { kind: 'blocked', id: bad.id } : { kind: 'summary' };
+}
+
 /** Opsi pengelola yang belum berlaku di server; tidak boleh dipilih. */
 export const UNAVAILABLE_MANAGERS: readonly WizardState['managers'][] = [
   'level',
@@ -537,18 +556,32 @@ export function clampChoices(s: WizardState): WizardState {
     : { ...s, minChoices: min, maxChoices: max };
 }
 
+/** Memulihkan state dari draf server di atas bawaan; kriteria dinormalkan. */
 export function restoreState(
   base: WizardState,
   saved: Record<string, unknown>,
 ): { state: WizardState; remapped: number } {
   const { criteria, remapped } = normalizeCriteria(saved.criteria);
-  const merged = { ...base, ...(saved as Partial<WizardState>), criteria };
+  // Hanya jawaban yang masih ada; draf lama bisa memuat jawaban S21.
+  const answers = Object.fromEntries(
+    Object.entries(saved).filter(([key]) => key in base),
+  ) as Partial<WizardState>;
+  const merged = { ...base, ...answers, criteria };
   // Draf lama bisa memuat opsi yang kini tak berlaku.
   if (UNAVAILABLE_MANAGERS.includes(merged.managers)) merged.managers = 'saya';
   return {
     state: merged,
     remapped,
   };
+}
+
+/**
+ * Langkah draf yang dibuka lagi. S21 (rilis hasil) sudah dihapus, jadi draf
+ * yang berhenti di sana lanjut ke langkah sesudahnya.
+ */
+export function restoreStep(saved: string): StepId {
+  if (saved === 'S21') return 'S22';
+  return STEP_IDS.find((id) => id === saved) ?? 'S1';
 }
 
 export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
@@ -591,7 +624,7 @@ export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
     eligibility: {
       match: s.eligibility.match,
       rules,
-    } as CreateFromSetupInput['eligibility'],
+    },
     managers: s.managers === 'orang' ? s.managerIdentifiers : [],
     placementMethod: s.placementMethod,
     criteria: criteriaSlots(s).flatMap((scope) =>
@@ -612,7 +645,6 @@ export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
             ? 'divisi'
             : 'umum',
       visibilityDefault: s.visibility === 'ya',
-      resultsVisibleToApplicants: s.releaseToApplicants,
       assessorMode: s.assessors,
       hasGugur: s.hasGugur,
       headDecides: s.veto,

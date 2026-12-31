@@ -40,7 +40,7 @@ import {
 import { type Tx } from '../form/services';
 import { type AssessAccess } from './assess-access';
 import { logAction } from './log';
-import { loadPlacementDivisions } from './placement';
+import { loadPlacementDivisions } from './placement/shared';
 import { lockDivision } from './priority';
 import { type Queryable, conflict, notFound } from './services';
 

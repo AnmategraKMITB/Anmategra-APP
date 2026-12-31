@@ -2,17 +2,15 @@ import { count, eq } from 'drizzle-orm';
 import Link from 'next/link';
 import { nextMoves } from '~/lib/lifecycle/define';
 import { oprecLifecycle } from '~/lib/lifecycle/oprec';
+import { placementLockReason } from '~/lib/oprec/placement-lock';
 import { cn } from '~/lib/utils';
 import { oprecOpenProblems } from '~/server/api/routers/oprec/services';
 import { db } from '~/server/db';
 import { application, recruitment } from '~/server/db/schema';
 
+import { loadDivisionSettingsOprec } from './access';
 import { OprecManageBar } from './manage-bar';
-import {
-  type OprecBase,
-  placementLockReason,
-  priorityPlacementLockReason,
-} from './status';
+import { type OprecBase, priorityPlacementLockReason } from './status';
 
 const TABS = [
   ['pendaftar', 'Pendaftar'],
@@ -27,7 +25,8 @@ export type OprecTabId = (typeof TABS)[number][0];
 
 /**
  * Sub-navigasi satu oprec, urut alur kerja: nilai dulu, baru penempatan.
- * "Pendaftar" dan "Pengaturan" hanya untuk pengelola oprec (`manage`).
+ * "Pendaftar" hanya untuk pengelola oprec (`manage`). "Pengaturan" penuh untuk
+ * pengelola; pengurus divisi melihatnya sebagai "Pengaturan divisi".
  */
 export async function OprecTabs({
   basePath,
@@ -53,6 +52,7 @@ export async function OprecTabs({
     .select({
       id: recruitment.id,
       formId: recruitment.formId,
+      periodId: recruitment.periodId,
       setupCompletedAt: recruitment.setupCompletedAt,
       status: recruitment.status,
       placementMethod: recruitment.placementMethod,
@@ -63,6 +63,8 @@ export async function OprecTabs({
   // Metode prioritas menggantikan Nilai dengan Prioritas; metodenya diganti
   // di Pengaturan.
   const prioritas = row?.placementMethod === 'prioritas';
+  const divisionSettings =
+    !manage && (await loadDivisionSettingsOprec(recruitmentId)) !== null;
   const tabs = TABS.filter(
     ([id]) =>
       (id !== 'pendaftar' || showPendaftar) &&
@@ -70,7 +72,7 @@ export async function OprecTabs({
       (id !== 'penempatan' || showPenempatan) &&
       (id !== 'prioritas' || prioritas) &&
       (id !== 'hasil' || showHasil) &&
-      (id !== 'pengaturan' || !!manage),
+      (id !== 'pengaturan' || !!manage || divisionSettings),
   );
   const [applicants] = await db
     .select({ n: count() })
@@ -113,7 +115,7 @@ export async function OprecTabs({
                   : 'border-transparent text-neutral-700 hover:text-neutral-1000',
               )}
             >
-              {label}
+              {id === 'pengaturan' && !manage ? 'Pengaturan divisi' : label}
             </Link>
           ),
         )}
@@ -127,6 +129,7 @@ export async function OprecTabs({
           openProblems:
             row.status === 'open' ? [] : await oprecOpenProblems(db, row),
           applications: applicants?.n ?? 0,
+          placementState: row.placementState,
         })
       : [];
   return (

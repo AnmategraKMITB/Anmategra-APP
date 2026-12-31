@@ -1,4 +1,5 @@
 import { fileRuleProblem, isFileAnswerList } from '~/lib/forms/file-answer';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import {
   LINK_MAX_LENGTH,
   LONG_TEXT_MAX_LENGTH,
@@ -7,7 +8,6 @@ import {
 } from '~/server/api/types/form.constants';
 
 import type { FieldOut } from './model';
-import { richTextToPlain } from './rich-text';
 
 /** The part of a field the answer rules need. */
 export type RendererField = Pick<

@@ -28,27 +28,12 @@ beforeEach(() => {
   getToken.mockReset();
 });
 
-describe('/prototype/*', () => {
-  it.each(['/prototype', '/prototype/oprec', '/prototype/oprec/forms'])(
-    'tanpa login %s dilewatkan (gerbang ada di layout)',
-    async (path) => {
-      expect(await run(path, null)).toEqual({ kind: 'next' });
-    },
-  );
-
-  it('dengan login dilewatkan tanpa prefiks role', async () => {
-    expect(await run('/prototype/oprec', { role: 'mahasiswa' })).toEqual({
-      kind: 'next',
-    });
-  });
-
-  it('proxy berjalan untuk /prototype (tidak dikecualikan matcher)', () => {
-    const matcher = new RegExp(`^${config.matcher[0]}$`);
-    expect(matcher.test('/prototype/oprec')).toBe(true);
-  });
-});
-
 describe('/manual', () => {
+  it('proxy berjalan untuk /manual (tidak dikecualikan matcher)', () => {
+    const matcher = new RegExp(`^${config.matcher[0]}$`);
+    expect(matcher.test('/manual/forms')).toBe(true);
+  });
+
   it.each(['/manual', '/manual/forms', '/manual/oprec/daftar'])(
     'tanpa login %s terbuka',
     async (path) => {

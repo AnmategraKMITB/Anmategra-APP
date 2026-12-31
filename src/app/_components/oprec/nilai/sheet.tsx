@@ -294,7 +294,10 @@ export function SheetView({
                                 <span className="text-xs text-neutral-700">
                                   {choice.label}
                                 </span>
-                                <StatusBadge status={choice.status} />
+                                <StatusBadge
+                                  status={choice.status}
+                                  reason={choice.statusReason}
+                                />
                               </span>
                             ))}
                           </span>
@@ -308,7 +311,10 @@ export function SheetView({
                             : '—'}
                         </TableCell>
                         <TableCell>
-                          <StatusBadge status={first?.status} />
+                          <StatusBadge
+                            status={first?.status}
+                            reason={first?.statusReason}
+                          />
                         </TableCell>
                       </>
                     )}

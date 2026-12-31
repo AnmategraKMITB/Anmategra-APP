@@ -38,6 +38,7 @@ import {
   OPERATORS_BY_TYPE,
   readCondition,
 } from '~/lib/forms/conditions';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 import type { ConditionInput } from '~/server/api/types/form.type';
 
@@ -64,7 +65,6 @@ import {
   conditionSources,
   kindOf,
 } from './model';
-import { richTextToPlain } from './rich-text';
 
 /* Ukuran node dan jarak kolom/baris kanvas, mengikuti prototype. */
 const NW = 210;

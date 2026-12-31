@@ -32,8 +32,7 @@
     "src/components/ui/**",
     "docs/**",
     "drizzle/**",
-    "public/**",
-    "src/app/prototype/oprec/_components/*.jsx"
+    "public/**"
   ],
   "rules": {
     "@typescript-eslint/no-dupe-class-members": "error",
@@ -280,6 +279,24 @@
           "error",
           {
             "drizzleObjectName": ["db", "ctx.db"]
+          }
+        ]
+      }
+    },
+    {
+      // Server tidak boleh bergantung pada aplikasi. Zona `import/no-restricted-paths`
+      // tidak menangkap impor ini di versi bun yang dipatok, jadi dipakai pola impor.
+      "files": ["src/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["~/app/**", "**/../app/**"],
+                "message": "Pindahkan kode bersama ke modul netral, misalnya src/lib."
+              }
+            ]
           }
         ]
       }

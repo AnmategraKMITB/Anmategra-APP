@@ -176,7 +176,7 @@ async function createWith(
     ...baseInput(w),
     ...extra,
     settings,
-  } as never);
+  });
 }
 
 async function asRecruitmentRow(recruitmentId: string) {
@@ -374,7 +374,14 @@ describe('createFromSetup: veto, gugur, closerec, hasil (S15, S16, S20, S22)', (
     const target = await createUser(db, { email: 'calon@test.local' });
     const caller = callerFor(w.owner);
 
+    // Closerec baru dibuka setelah pendaftaran ditutup atau ada pendaftar.
+    const closeRegistration = async (recruitmentId: string) => {
+      await caller.oprec.setStatus({ recruitmentId, status: 'open' });
+      await caller.oprec.setStatus({ recruitmentId, status: 'closed' });
+    };
+
     const off = await createWith(w, {}, { closerecEnabled: false });
+    await closeRegistration(off.recruitmentId);
     const offDivision = (
       await db
         .select()
@@ -397,6 +404,7 @@ describe('createFromSetup: veto, gugur, closerec, hasil (S15, S16, S20, S22)', (
       { form: { mode: 'template', title: 'F2' } },
       { closerecEnabled: true },
     );
+    await closeRegistration(on.recruitmentId);
     const onDivision = (
       await db
         .select()
@@ -610,9 +618,7 @@ describe('createFromSetup: pengelola (S17)', () => {
     );
     expect(await db.select().from(recruitment)).toHaveLength(0);
     expect(
-      await codeOf(
-        caller.oprec.createFromSetup({ ...input, managers: [] } as never),
-      ),
+      await codeOf(caller.oprec.createFromSetup({ ...input, managers: [] })),
     ).toBe('OK');
   });
 });
@@ -626,7 +632,7 @@ describe('createFromSetup: opsi belum berlaku (#384)', () => {
           callerFor(w.owner).oprec.createFromSetup({
             ...baseInput(w),
             answers: { managers },
-          } as never),
+          }),
         ),
       ).toBe('BAD_REQUEST');
     }

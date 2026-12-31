@@ -26,6 +26,7 @@ import {
   OPERATORS_BY_TYPE,
   readCondition,
 } from '~/lib/forms/conditions';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import type { ConditionInput } from '~/server/api/types/form.type';
 
 import {
@@ -34,7 +35,6 @@ import {
   operatorIsSet,
   operatorNeedsValue,
 } from './condition-labels';
-import { richTextToPlain } from './rich-text';
 
 export type ConditionSource = {
   id: string;

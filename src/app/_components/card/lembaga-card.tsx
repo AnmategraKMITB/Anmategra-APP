@@ -13,7 +13,7 @@ interface LembagaCardProps {
   kategori: string;
   deskripsi: string;
   lembagaPicture: StaticImageData | string | null;
-  memberCount?: number | null;
+  memberLabel?: string;
   position?: string;
   division?: string;
   variant?: 'horizontal' | 'vertical';
@@ -24,7 +24,7 @@ const LembagaCard = ({
   kategori,
   deskripsi,
   lembagaPicture,
-  memberCount,
+  memberLabel,
   position,
   division,
   variant = 'horizontal',
@@ -45,17 +45,15 @@ const LembagaCard = ({
           <div className="flex w-fit items-center gap-2 rounded-full bg-primary-400 px-3 py-1 text-[0.7rem] text-white">
             <span className="line-clamp-1 font-semibold">{kategori}</span>
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="line-clamp-2 text-lg font-semibold leading-tight text-primary-400">
-              {nama}
-            </span>
-            {memberCount !== undefined && (
-              <div className="flex items-center gap-1 text-sm text-Regent-Gray">
-                <PersonIcon />
-                {memberCount && memberCount > 0 ? memberCount : '0'}
-              </div>
-            )}
-          </div>
+          <span className="line-clamp-2 text-lg font-semibold leading-tight text-primary-400">
+            {nama}
+          </span>
+          {memberLabel !== undefined && (
+            <div className="flex items-center gap-1 text-sm text-Regent-Gray">
+              <PersonIcon className="shrink-0" />
+              {memberLabel}
+            </div>
+          )}
           <p className="line-clamp-2 text-sm leading-tight xl:line-clamp-3">
             {deskripsi || 'Tidak ada deskripsi'}
           </p>
