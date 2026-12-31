@@ -16,7 +16,9 @@ import {
 import {
   type CriterionInput,
   type CriterionResult,
+  type StatusReason,
   aggregateCriterion,
+  effectiveReason,
   effectiveStatus,
   overrideNeedsReview,
 } from '~/lib/oprec/scoring';
@@ -176,6 +178,7 @@ async function choicesOf(db: Queryable, applicationIds: string[]) {
       label: organizationUnit.name,
       score: applicationChoice.score,
       computedStatus: applicationChoice.computedStatus,
+      statusReason: applicationChoice.statusReason,
     })
     .from(applicationChoice)
     .innerJoin(
@@ -221,6 +224,7 @@ function choiceView(
     label: string;
     score: string | null;
     computedStatus: CriterionStatus;
+    statusReason: StatusReason | null;
   },
   ov: typeof choiceStatusOverride.$inferSelect | null,
 ) {
@@ -241,6 +245,7 @@ function choiceView(
     label: c.label,
     score,
     status: effectiveStatus(c.computedStatus, active),
+    statusReason: effectiveReason(c.statusReason, ov !== null),
     overridden: ov !== null,
     needsReview: overrideNeedsReview(active, c.computedStatus, score),
     // Alasan yang sensitif tidak dikirim.
@@ -600,7 +605,7 @@ export const applicantProcedures = {
           ...r,
           choices: choices.get(r.id) ?? [],
           flags: flags.get(r.id) ?? [],
-          syaratUmum: syarat.get(r.id) ?? ('lolos' as GeneralGateStatus),
+          syaratUmum: syarat.get(r.id) ?? ('lolos'),
         }));
       };
       const ordered = [...groupOrder, ...sortOrder, asc(application.id)];

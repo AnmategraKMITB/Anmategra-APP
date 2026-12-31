@@ -1,20 +1,14 @@
 /** Pengisian keputusan otomatis dari skor. */
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Decision, planAutofill } from '~/lib/oprec/allocation';
-import { effectiveStatus } from '~/lib/oprec/scoring';
 import { oprecAssessProcedure } from '~/server/api/trpc';
-import {
-  application,
-  applicationChoice,
-  choiceStatusOverride,
-  placementDecision,
-  recruitmentDivision,
-} from '~/server/db/schema';
+import { application, applicationChoice } from '~/server/db/schema';
 
 import { type AssessAccess } from '../assess-access';
 import { logAction } from '../log';
 import { type Queryable } from '../services';
+import { loadSeatChoices } from './seats';
 import {
   type PlacementDivision,
   PlacementIdInput,
@@ -52,57 +46,9 @@ async function buildAutofillPlan(
   staged: boolean,
 ): Promise<AutofillData> {
   const divisions = await loadPlacementDivisions(db, recruitmentId);
-  const rows = await db
-    .select({
-      id: applicationChoice.id,
-      applicationId: applicationChoice.applicationId,
-      divisionId: applicationChoice.divisionId,
-      rank: applicationChoice.rank,
-      origin: applicationChoice.origin,
-      computedStatus: applicationChoice.computedStatus,
-      score: applicationChoice.score,
-      overrideStatus: choiceStatusOverride.status,
-      decision: placementDecision.decision,
-    })
-    .from(applicationChoice)
-    .innerJoin(
-      recruitmentDivision,
-      eq(recruitmentDivision.id, applicationChoice.divisionId),
-    )
-    .leftJoin(
-      choiceStatusOverride,
-      and(
-        eq(choiceStatusOverride.choiceId, applicationChoice.id),
-        isNull(choiceStatusOverride.clearedAt),
-      ),
-    )
-    .leftJoin(
-      placementDecision,
-      eq(placementDecision.choiceId, applicationChoice.id),
-    )
-    .where(eq(recruitmentDivision.recruitmentId, recruitmentId))
-    .orderBy(asc(applicationChoice.rank));
-
-  const choices = rows.map((row) => ({
-    id: row.id,
-    applicationId: row.applicationId,
-    divisionId: row.divisionId,
-    rank: row.rank,
-    status: effectiveStatus(
-      row.computedStatus,
-      row.overrideStatus === null
-        ? null
-        : {
-            status: row.overrideStatus,
-            computedStatusAtOverride: null,
-            scoreAtOverride: null,
-          },
-    ),
-    score: row.score === null ? null : Number(row.score),
-    decision: row.decision ?? null,
-  }));
+  const choices = await loadSeatChoices(db, recruitmentId);
   const existing = new Map<string, Decision>();
-  for (const row of rows) {
+  for (const row of choices) {
     if (row.decision) existing.set(row.id, row.decision);
   }
   const quotaByDivision = new Map(
@@ -168,6 +114,8 @@ export const autofillProcedures = {
             label: tolakPlan.labelOf(row.divisionId),
             quota: tolakPlan.quotaOf(row.divisionId),
             remaining: row.remaining,
+            /** Kursi yang tetap kosong setelah diterapkan; null = tanpa batas. */
+            empty: row.remaining === null ? null : row.remaining - row.terima,
             terima: row.terima,
             tolak: row.tolak,
             dilewati: row.dilewati,
@@ -243,6 +191,7 @@ export const autofillProcedures = {
         const divisionOf = new Map(divisions.map((row) => [row.id, row]));
         const acceptedMap = await acceptedByDivision(tx, ctx.recruitment.id);
         const terimaSet = new Set(plan.terima);
+        const quotaOnly = new Set(plan.melebihiKuota);
 
         for (const row of rows) {
           const division = divisionOf.get(row.divisionId);
@@ -260,6 +209,7 @@ export const autofillProcedures = {
             division,
             decision,
             actorId: ctx.session.user.id,
+            tag: quotaOnly.has(row.id) ? 'melebihi_kuota' : null,
             overQuotaConfirmed: over,
             siblingChoiceIds: siblingsOf.get(row.applicationId) ?? [row.id],
           });

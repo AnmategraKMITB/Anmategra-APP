@@ -331,6 +331,7 @@ export const resultsProcedures = {
       return {
         name: ctx.recruitment.name,
         maxChoices: ctx.recruitment.maxChoices,
+        method: ctx.recruitment.placementMethod,
         state,
         released,
         releasedAt: ctx.recruitment.resultsReleasedAt,
