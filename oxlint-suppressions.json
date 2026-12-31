@@ -1017,9 +1017,6 @@
     "react/no-array-index-key": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 2
     }
@@ -4189,9 +4186,6 @@
   "src/server/api/routers/kegiatan.ts": {
     "typescript/no-unnecessary-condition": {
       "count": 2
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/server/api/routers/landing.ts": {
@@ -4284,9 +4278,6 @@
     },
     "no-shadow": {
       "count": 7
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/server/api/routers/lembaga/rapor.ts": {
@@ -4533,9 +4524,6 @@
     "oxc/no-map-spread": {
       "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/no-array-sort": {
       "count": 1
     }
@@ -4740,9 +4728,6 @@
     },
     "typescript/no-unnecessary-condition": {
       "count": 3
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
