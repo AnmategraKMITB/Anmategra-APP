@@ -81,14 +81,48 @@ export function canonicalPositionTitle(title: string): string {
   return POSITION_SYNONYMS[foldKey(cleaned)] ?? cleaned;
 }
 
+// Rank di atas Staf memberi hak menilai dan memutuskan oprec, jadi daftar ini
+// hanya memuat jabatan pemimpin. Sekretaris dan Bendahara sengaja tetap Staf.
+const VICE_WORDS = new Set([
+  'wakil',
+  'deputy',
+  'vice',
+  'wk',
+  'waketum',
+  'waketua',
+  'wakadiv',
+  'wakabid',
+  'wakadep',
+]);
+const HEAD_WORDS = new Set([
+  'ketua',
+  'kepala',
+  'head',
+  'direktur',
+  'presiden',
+  'kadep',
+  'ketum',
+  'kadiv',
+  'kabid',
+  'kabiro',
+  'kadept',
+  'kahim',
+]);
+const COORDINATOR_WORDS = new Set([
+  'koordinator',
+  'coordinator',
+  'korlap',
+  'koor',
+  'korbid',
+  'kordiv',
+]);
+
 export function guessRank(title: string): OrganizationPositionRank {
   const words = foldKey(title).split(/[^a-z0-9]+/);
-  const has = (...names: string[]) => names.some((n) => words.includes(n));
-  if (has('wakil', 'deputy', 'vice', 'wk')) return 'vice';
-  if (has('ketua', 'kepala', 'head', 'direktur', 'presiden', 'kadep')) {
-    return 'head';
-  }
-  if (has('koordinator', 'coordinator', 'korlap', 'koor')) return 'coordinator';
+  // Wakil diperiksa lebih dulu supaya "Wakil Ketua" tidak menjadi ketua.
+  if (words.some((word) => VICE_WORDS.has(word))) return 'vice';
+  if (words.some((word) => HEAD_WORDS.has(word))) return 'head';
+  if (words.some((word) => COORDINATOR_WORDS.has(word))) return 'coordinator';
   return 'staff';
 }
 
