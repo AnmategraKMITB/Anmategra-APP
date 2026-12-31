@@ -117,7 +117,7 @@ async function loadChoiceForDecision(
             scoreAtOverride: null,
           },
     ),
-    decision: (sibling.decision) ?? null,
+    decision: sibling.decision ?? null,
   }));
   const found = siblings.find((sibling) => sibling.id === choiceId);
 

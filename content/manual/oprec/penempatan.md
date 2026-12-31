@@ -86,7 +86,8 @@ Penempatan bergerak melalui tiga keadaan:
 | **Masa banding** | Pendaftar yang ditolak bisa diterima lewat banding, dan divisi bisa meminta pindah. |
 | **Final**        | Semua perubahan dikunci.                                                            |
 
-1. Klik **Masuk masa banding** setelah keputusan awal selesai.
+1. Tutup pendaftaran, lalu klik **Masuk masa banding** setelah keputusan awal
+   selesai.
 2. Tangani banding dan permintaan pindah.
 3. Klik **Tetapkan final**, lalu **Lanjutkan**.
 

@@ -262,6 +262,7 @@ export const oprecRouter = createTRPCRouter({
               input.status === 'draft'
                 ? await countApplications(tx, current.id)
                 : 0,
+            placementState: current.placementState,
           },
         });
         await syncFormToOprec(tx, current.formId, input.status);

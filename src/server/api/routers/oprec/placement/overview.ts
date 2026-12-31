@@ -15,7 +15,7 @@ import {
 import { z } from 'zod';
 import { nextMoves } from '~/lib/lifecycle/define';
 import { placementLifecycle } from '~/lib/lifecycle/placement';
-import { type Decision, deriveChoiceStage } from '~/lib/oprec/allocation';
+import { deriveChoiceStage } from '~/lib/oprec/allocation';
 import { effectiveStatus } from '~/lib/oprec/scoring';
 import { oprecAssessProcedure } from '~/server/api/trpc';
 import {
@@ -36,7 +36,6 @@ import { type Queryable, notFound } from '../services';
 import {
   type ChoiceRow,
   PlacementIdInput,
-  type Status,
   acceptedByDivision,
   assertDecider,
   displayName,
@@ -165,7 +164,7 @@ export const overviewProcedures = {
             id: row.id,
             rank: row.rank,
             status: effectiveStatus(
-              row.status as Status,
+              row.status,
               row.overrideStatus === null
                 ? null
                 : {
@@ -174,7 +173,7 @@ export const overviewProcedures = {
                     scoreAtOverride: null,
                   },
             ),
-            decision: (row.decision as Decision | null) ?? null,
+            decision: row.decision ?? null,
           })),
           { staged: ctx.recruitment.stagedPlacement },
         );
@@ -221,6 +220,7 @@ export const overviewProcedures = {
         /** Perpindahan keadaan dari sini, dengan alasan bila belum boleh. */
         moves: nextMoves(placementLifecycle, state, {
           resultsReleased: ctx.recruitment.resultsReleasedAt !== null,
+          oprecStatus: ctx.recruitment.status,
         }),
         canFinalize:
           access.isAdmin && state === 'masa_banding' && blockers.length === 0,
@@ -509,7 +509,7 @@ export const overviewProcedures = {
         .orderBy(desc(recruitmentLog.created_at))
         .limit(200);
       return rows.map((row) => {
-        const detail = { ...(row.detail ?? {}) };
+        const detail = { ...row.detail };
         if (detail.sensitive === true) {
           delete detail.reason;
           delete detail.note;

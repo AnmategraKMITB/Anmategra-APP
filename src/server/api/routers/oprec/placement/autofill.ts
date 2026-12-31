@@ -99,7 +99,7 @@ async function buildAutofillPlan(
           },
     ),
     score: row.score === null ? null : Number(row.score),
-    decision: (row.decision) ?? null,
+    decision: row.decision ?? null,
   }));
   const existing = new Map<string, Decision>();
   for (const row of rows) {

@@ -32,6 +32,11 @@ oprec, di sebelah tombol **Formulir**.
 Menutup dan membuka lagi pendaftaran meminta konfirmasi lebih dulu. Oprec yang
 sudah punya pendaftar tidak bisa kembali ke **Draf**.
 
+Pendaftaran hanya bisa dibuka lagi selama penempatan masih **Berjalan**. Jika
+penempatan sudah masuk **Masa banding** atau **Final**, tarik rilis hasil bila
+sudah dirilis, lalu kembalikan penempatan ke **Berjalan**. Kegiatan yang
+berstatus **Ended** tidak menerima pendaftaran.
+
 ## Kapan berkas bisa dinilai
 
 Bagian **Nilai** baru bisa diisi setelah:

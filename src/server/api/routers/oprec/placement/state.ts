@@ -18,7 +18,11 @@ import {
   loadPlacementDivisions,
   openTransferRows,
 } from './shared';
-import { lockPlacement, moveAcceptance } from './writes';
+import {
+  assertPlacementUnlocked,
+  lockPlacement,
+  moveAcceptance,
+} from './writes';
 
 export const stateProcedures = {
   setPlacementState: oprecAssessProcedure
@@ -34,12 +38,14 @@ export const stateProcedures = {
       assertAdmin(ctx.assess);
       return ctx.db.transaction(async (tx) => {
         const rec = await lockPlacement(tx, ctx.recruitment.id);
+        await assertPlacementUnlocked(tx, rec);
         const current = rec.placementState;
         if (current === input.state) {
           return { success: true, state: current } as const;
         }
         const lifecycleCtx = {
           resultsReleased: rec.resultsReleasedAt !== null,
+          oprecStatus: rec.status,
         };
         assertMove(placementLifecycle, current, input.state, lifecycleCtx);
 

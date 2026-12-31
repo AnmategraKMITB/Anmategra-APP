@@ -2,6 +2,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { type Decision } from '~/lib/oprec/allocation';
+import { placementLockReason } from '~/lib/oprec/placement-lock';
 import {
   type DecisionTag,
   application,
@@ -13,7 +14,7 @@ import {
 } from '~/server/db/schema';
 
 import { type Tx } from '../../form/services';
-import { conflict, notFound, pgCode } from '../services';
+import { conflict, countApplications, notFound, pgCode } from '../services';
 import { NOT_FINAL, type PlacementDivision } from './shared';
 
 /**
@@ -32,12 +33,28 @@ export async function lockPlacement(tx: Tx, recruitmentId: string) {
   return rec;
 }
 
-/** `lockPlacement` untuk mutasi yang tertutup setelah penempatan final. */
+/** Tolak selama pendaftaran belum ditutup dan belum ada pendaftar (#346). */
+export async function assertPlacementUnlocked(
+  tx: Tx,
+  rec: Pick<typeof recruitment.$inferSelect, 'id' | 'status'>,
+) {
+  const reason = placementLockReason(
+    rec.status,
+    await countApplications(tx, rec.id),
+  );
+  if (reason) throw new TRPCError({ code: 'FORBIDDEN', message: reason });
+}
+
+/**
+ * `lockPlacement` untuk mutasi yang butuh penempatan sudah terbuka dan belum
+ * final.
+ */
 export async function lockUnfinishedPlacement(tx: Tx, recruitmentId: string) {
   const rec = await lockPlacement(tx, recruitmentId);
   if (rec.placementState === 'final') {
     throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
   }
+  await assertPlacementUnlocked(tx, rec);
   return rec;
 }
 

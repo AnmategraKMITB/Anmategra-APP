@@ -25,12 +25,11 @@ Keadaan: `draft`, `open`, `closed`.
 
 ```mermaid
 stateDiagram-v2
-  draft --> open: pengaturan lengkap
-  draft --> closed
-  open --> draft: belum ada pendaftar
+  draft --> open: penempatan berjalan dan pengaturan lengkap
+  open --> draft: belum ada pendaftar dan penempatan berjalan
   open --> closed
-  closed --> open: pengaturan lengkap
-  closed --> draft: belum ada pendaftar
+  closed --> open: penempatan berjalan dan pengaturan lengkap
+  closed --> draft: belum ada pendaftar dan penempatan berjalan
 ```
 
 ## penempatan
@@ -39,7 +38,7 @@ Keadaan: `berjalan`, `masa_banding`, `final`.
 
 ```mermaid
 stateDiagram-v2
-  berjalan --> masa_banding
+  berjalan --> masa_banding: pendaftaran sudah ditutup
   masa_banding --> berjalan: hasil belum dirilis
   masa_banding --> final
   final --> masa_banding

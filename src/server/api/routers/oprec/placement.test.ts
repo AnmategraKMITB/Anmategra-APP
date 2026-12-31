@@ -865,6 +865,7 @@ describe('closerecList dan closerecRemove', () => {
 
   it('hanya untuk admin, dan pencabutan tertutup setelah final', async () => {
     const s = await setup();
+    await applyToOprec(db, s.fx, ['Acara']);
     const closerec = await addCloserec(s);
     const input = { recruitmentId: s.recruitmentId };
     const remove = { ...input, choiceId: closerec.choiceId };

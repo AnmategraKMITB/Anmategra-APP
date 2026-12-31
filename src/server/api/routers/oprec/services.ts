@@ -426,6 +426,18 @@ export async function applySectionBinding(
 
 type RecruitmentRow = typeof recruitment.$inferSelect;
 
+export const PERIOD_ENDED =
+  'Kegiatan ini sudah selesai, jadi tidak menerima pendaftaran.';
+
+/** Apakah kegiatan pemilik oprec sudah berstatus Ended. */
+export async function isPeriodEnded(db: Queryable, periodId: string) {
+  const [row] = await db
+    .select({ status: events.status })
+    .from(events)
+    .where(eq(events.id, periodId));
+  return row?.status === 'Ended';
+}
+
 /**
  * Syarat yang masih kurang agar oprec boleh dibuka. Kosong = siap. Dipakai
  * `oprec.setStatus` dan `form.setStatus` supaya keduanya menolak hal yang sama,
@@ -433,9 +445,10 @@ type RecruitmentRow = typeof recruitment.$inferSelect;
  */
 export async function oprecOpenProblems(
   tx: Queryable,
-  rec: Pick<RecruitmentRow, 'id' | 'formId' | 'setupCompletedAt'>,
+  rec: Pick<RecruitmentRow, 'id' | 'periodId' | 'formId' | 'setupCompletedAt'>,
 ): Promise<string[]> {
   const problems: string[] = [];
+  if (await isPeriodEnded(tx, rec.periodId)) problems.push(PERIOD_ENDED);
   if (!rec.setupCompletedAt) {
     problems.push('Selesaikan pengaturan oprec sebelum membukanya.');
   }

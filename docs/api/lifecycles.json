@@ -45,17 +45,13 @@
         "from": "draft",
         "to": "open",
         "guarded": true,
-        "when": "pengaturan lengkap"
-      },
-      {
-        "from": "draft",
-        "to": "closed"
+        "when": "penempatan berjalan dan pengaturan lengkap"
       },
       {
         "from": "open",
         "to": "draft",
         "guarded": true,
-        "when": "belum ada pendaftar"
+        "when": "belum ada pendaftar dan penempatan berjalan"
       },
       {
         "from": "open",
@@ -65,13 +61,13 @@
         "from": "closed",
         "to": "open",
         "guarded": true,
-        "when": "pengaturan lengkap"
+        "when": "penempatan berjalan dan pengaturan lengkap"
       },
       {
         "from": "closed",
         "to": "draft",
         "guarded": true,
-        "when": "belum ada pendaftar"
+        "when": "belum ada pendaftar dan penempatan berjalan"
       }
     ]
   },
@@ -85,7 +81,9 @@
     "moves": [
       {
         "from": "berjalan",
-        "to": "masa_banding"
+        "to": "masa_banding",
+        "guarded": true,
+        "when": "pendaftaran sudah ditutup"
       },
       {
         "from": "masa_banding",

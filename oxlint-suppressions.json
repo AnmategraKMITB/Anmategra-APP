@@ -4532,19 +4532,11 @@
   "src/server/api/routers/oprec/placement/autofill.ts": {
     "no-await-in-loop": {
       "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
     }
   },
   "src/server/api/routers/oprec/placement/closerec.ts": {
     "typescript/consistent-return": {
       "count": 1
-    }
-  },
-  "src/server/api/routers/oprec/placement/decisions.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
     }
   },
   "src/server/api/routers/oprec/placement/overview.ts": {
