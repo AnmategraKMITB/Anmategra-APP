@@ -69,7 +69,8 @@ type ApplicantsFilter = {
   divisionId?: string;
   angkatan?: number;
   prodi?: string;
-  status?: 'belum_lengkap' | 'perlu_ditinjau' | 'lolos' | 'tidak_lolos';
+  status?:
+    'belum_lengkap' | 'perlu_ditinjau' | 'lolos' | 'tidak_lolos' | 'cadangan';
   flagLabelId?: string;
 };
 
@@ -103,18 +104,21 @@ function whereOf(recruitmentId: string, f: ApplicantsFilter): SQL {
     );
   }
   if (f.status) {
-    // Status efektif: override aktif menggantikan computed_status.
+    // Status efektif: override aktif menggantikan status hitungan. Yang kalah
+    // peringkat disaring sebagai cadangan, sama dengan label di antarmuka.
+    const override = sql`(select ${choiceStatusOverride.status} from ${choiceStatusOverride}
+      where ${choiceStatusOverride.choiceId} = ${applicationChoice.id}
+        and ${choiceStatusOverride.clearedAt} is null
+      limit 1)`;
+    const computed = sql`case
+      when ${applicationChoice.computedStatus} = 'tidak_lolos'
+        and ${applicationChoice.statusReason} = 'di_luar_kuota' then 'cadangan'
+      else ${applicationChoice.computedStatus} end`;
     parts.push(
       exists(
         sql`(select 1 from ${applicationChoice}
           where ${applicationChoice.applicationId} = ${application.id}
-            and coalesce(
-              (select ${choiceStatusOverride.status} from ${choiceStatusOverride}
-                where ${choiceStatusOverride.choiceId} = ${applicationChoice.id}
-                  and ${choiceStatusOverride.clearedAt} is null
-                limit 1),
-              ${applicationChoice.computedStatus}
-            ) = ${f.status})`,
+            and coalesce(${override}, ${computed}) = ${f.status})`,
       ),
     );
   }

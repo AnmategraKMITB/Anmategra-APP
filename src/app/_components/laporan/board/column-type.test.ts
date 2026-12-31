@@ -25,10 +25,10 @@ describe('canDropReport', () => {
 });
 
 describe('toColumnType', () => {
-  it('status lama tampil di Reported, status papan apa adanya', () => {
+  it('status lama masuk kolom yang sepadan, status papan apa adanya', () => {
     expect(['Open', 'Closed', 'Backlog'].map(toColumnType)).toEqual([
       'Reported',
-      'Reported',
+      'Resolved',
       'Reported',
     ]);
     expect(toColumnType('Draft')).toBe('Draft');

@@ -5,6 +5,7 @@ import { z } from 'zod';
 import {
   type SeatChoice,
   type SeatRefusal,
+  canReconsider,
   planSeats,
   seatRefusal,
 } from '~/lib/oprec/allocation';
@@ -108,6 +109,15 @@ const REFUSAL_MESSAGE: Record<SeatRefusal, string> = {
     'Pilihan ini masih menunggu pilihan sebelumnya diputuskan.',
 };
 
+function assertManualMethod(method: string) {
+  if (method !== 'manual') {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Pengisian kursi hanya untuk penempatan manual.',
+    });
+  }
+}
+
 export const seatProcedures = {
   /**
    * Kursi kosong satu divisi beserta cadangannya. Null bila panel tidak
@@ -145,6 +155,7 @@ export const seatProcedures = {
           undecided: 0,
           notReady: 0,
           candidates: [],
+          rejected: [],
         };
       }
 
@@ -153,12 +164,14 @@ export const seatProcedures = {
       });
       const seats = plan.get(division.id) ?? {
         candidates: [],
+        rejected: [],
         undecided: 0,
         notReady: 0,
       };
-      const applicationIds = seats.candidates.map(
-        ({ choice }) => choice.applicationId,
-      );
+      const applicationIds = [
+        ...seats.candidates.map(({ choice }) => choice.applicationId),
+        ...seats.rejected.map((choice) => choice.applicationId),
+      ];
       const people = applicationIds.length
         ? await ctx.db
             .select({
@@ -191,6 +204,14 @@ export const seatProcedures = {
         suggests: true,
         undecided: seats.undecided,
         notReady: seats.notReady,
+        /** Pernah ditolak, tetapi masih memenuhi syarat menjadi cadangan. */
+        rejected: seats.rejected.map((choice) => ({
+          choiceId: choice.id,
+          name: personOf.get(choice.applicationId)?.name ?? null,
+          nim: personOf.get(choice.applicationId)?.nim ?? null,
+          score: choice.score,
+          rank: choice.rank,
+        })),
         candidates: seats.candidates.map(({ choice, position, tied }) => ({
           choiceId: choice.id,
           name: personOf.get(choice.applicationId)?.name ?? null,
@@ -209,18 +230,49 @@ export const seatProcedures = {
       };
     }),
 
+  /**
+   * Jadikan lagi cadangan seorang pendaftar yang pernah ditolak. Keputusannya
+   * tetap tolak; penandanya saja yang berubah, jadi ia belum diterima.
+   */
+  seatReconsider: oprecAssessProcedure
+    .input(z.object({ recruitmentId: id, choiceId: id }))
+    .mutation(({ ctx, input }) =>
+      ctx.db.transaction(async (tx) => {
+        const rec = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
+        assertManualMethod(rec.placementMethod);
+        const choices = await loadSeatChoices(tx, rec.id);
+        const choice = choices.find((row) => row.id === input.choiceId);
+        if (!choice) notFound('Pilihan itu bukan milik oprec ini.');
+        assertDecider(ctx.assess, choice.divisionId);
+        const siblings = choices.filter(
+          (row) => row.applicationId === choice.applicationId,
+        );
+        if (!canReconsider(choice, siblings, { staged: rec.stagedPlacement })) {
+          conflict('Pendaftar ini tidak dapat dipertimbangkan lagi.');
+        }
+        await tx
+          .update(placementDecision)
+          .set({ tag: 'melebihi_kuota' })
+          .where(eq(placementDecision.choiceId, choice.id));
+        await logAction(tx, {
+          recruitmentId: rec.id,
+          actorId: ctx.session.user.id,
+          action: 'dipertimbangkan_lagi',
+          entityType: 'application',
+          entityId: choice.applicationId,
+          detail: { choiceId: choice.id, divisionId: choice.divisionId },
+        });
+        return { success: true } as const;
+      }),
+    ),
+
   /** Terima satu cadangan untuk mengisi kursi kosong; tidak bisa melewati kuota. */
   seatFill: oprecAssessProcedure
     .input(z.object({ recruitmentId: id, choiceId: id }))
     .mutation(({ ctx, input }) =>
       ctx.db.transaction(async (tx) => {
         const rec = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
-        if (rec.placementMethod !== 'manual') {
-          throw new TRPCError({
-            code: 'FORBIDDEN',
-            message: 'Pengisian kursi hanya untuk penempatan manual.',
-          });
-        }
+        assertManualMethod(rec.placementMethod);
         const choices = await loadSeatChoices(tx, rec.id);
         const choice = choices.find((row) => row.id === input.choiceId);
         if (!choice) notFound('Pilihan itu bukan milik oprec ini.');

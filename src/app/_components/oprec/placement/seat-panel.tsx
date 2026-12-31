@@ -8,6 +8,10 @@ import { Chip } from './shared';
 
 type Seats = NonNullable<RouterOutputs['oprec']['vacantSeats']>;
 type Candidate = Seats['candidates'][number];
+type Rejected = Seats['rejected'][number];
+
+const formatScore = (score: number | null) =>
+  score === null ? 'Tanpa nilai' : `Nilai ${Math.round(score * 100) / 100}`;
 
 function CandidateRow({
   candidate,
@@ -34,10 +38,8 @@ function CandidateRow({
           ) : null}
         </p>
         <p className="text-neutral-700">
-          {candidate.score === null
-            ? 'Tanpa nilai'
-            : `Nilai ${Math.round(candidate.score * 100) / 100}`}
-          , pilihan {candidate.rank}, belum diterima di divisi lain.
+          {formatScore(candidate.score)}, pilihan {candidate.rank}, belum
+          diterima di divisi lain.
         </p>
         {candidate.higherReserves.length > 0 ? (
           <p className="text-neutral-1000">
@@ -53,6 +55,38 @@ function CandidateRow({
         onClick={accept}
       >
         Terima
+      </Button>
+    </li>
+  );
+}
+
+function RejectedRow({
+  row,
+  pending,
+  onReconsider,
+}: {
+  row: Rejected;
+  pending: boolean;
+  onReconsider: (row: Rejected) => void;
+}) {
+  const name = row.name ?? 'Tanpa nama';
+  const reconsider = useCallback(() => onReconsider(row), [onReconsider, row]);
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-400 bg-neutral-50 px-3 py-2 text-sm">
+      <span className="min-w-0">
+        <span className="font-semibold text-neutral-1000">{name}</span>{' '}
+        <span className="text-neutral-700">
+          {row.nim}, {formatScore(row.score)}, pilihan {row.rank}
+        </span>
+      </span>
+      <Button
+        size="sm"
+        variant="dark_blue_outline"
+        disabled={pending}
+        aria-label={`Pertimbangkan lagi ${name}`}
+        onClick={reconsider}
+      >
+        Pertimbangkan lagi
       </Button>
     </li>
   );
@@ -79,6 +113,22 @@ export function SeatPanel({
     onSettled: onChanged,
   });
 
+  const reconsider = api.oprec.seatReconsider.useMutation({
+    onError: (error) => onError(error.message),
+    onSettled: onChanged,
+  });
+  const { mutate: restore } = reconsider;
+  const reconsiderRow = useCallback(
+    (row: Rejected) =>
+      restore(
+        { recruitmentId, choiceId: row.choiceId },
+        {
+          onSuccess: () =>
+            announce(`${row.name ?? 'Pendaftar'} menjadi kandidat lagi.`),
+        },
+      ),
+    [restore, recruitmentId, announce],
+  );
   const { mutate } = fill;
   const data = seats.data;
   const label = data?.label ?? '';
@@ -119,7 +169,9 @@ export function SeatPanel({
         </p>
       ) : data.candidates.length === 0 ? (
         <p className="text-sm text-neutral-1000">
-          Tidak ada kandidat lagi. Isi kursi lewat pemindahan atau closerec.
+          {data.rejected.length > 0
+            ? 'Belum ada kandidat. Pertimbangkan lagi pendaftar di bawah, atau isi lewat pemindahan atau closerec.'
+            : 'Tidak ada kandidat lagi. Isi kursi lewat pemindahan atau closerec.'}
         </p>
       ) : (
         <>
@@ -150,6 +202,24 @@ export function SeatPanel({
           ) : null}
         </>
       )}
+      {data.undecided === 0 && data.rejected.length > 0 ? (
+        <details open={data.candidates.length === 0}>
+          <summary className="cursor-pointer text-sm font-semibold text-neutral-1000 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
+            Pernah ditolak, tetapi masih memenuhi syarat ({data.rejected.length}
+            )
+          </summary>
+          <ul className="mt-2 grid gap-2">
+            {data.rejected.map((row) => (
+              <RejectedRow
+                key={row.choiceId}
+                row={row}
+                pending={reconsider.isPending || seats.isFetching}
+                onReconsider={reconsiderRow}
+              />
+            ))}
+          </ul>
+        </details>
+      ) : null}
       {data.notReady > 0 ? (
         <p className="text-sm text-neutral-1000">
           {data.notReady} pendaftar belum selesai dinilai atau diputuskan, jadi

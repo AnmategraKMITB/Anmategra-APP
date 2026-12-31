@@ -348,6 +348,23 @@ export function seatRefusal(
   return null;
 }
 
+/**
+ * Pilihan yang ditolak pengurus tetapi sebenarnya memenuhi syarat cadangan.
+ * Termasuk penolakan otomatis sebelum penanda `melebihi_kuota` ada, yang tidak
+ * bisa dibedakan dari penolakan orang.
+ */
+export function canReconsider(
+  choice: SeatChoice,
+  siblings: readonly SeatChoice[],
+  options: { staged: boolean },
+): boolean {
+  return (
+    seatRefusal(choice, siblings, options) === 'ditolak_pengurus' &&
+    seatRefusal({ ...choice, tag: 'melebihi_kuota' }, siblings, options) ===
+      null
+  );
+}
+
 export type SeatCandidate = {
   choice: SeatChoice;
   /** Nomor cadangan di divisinya, mulai dari 1. */
@@ -358,6 +375,8 @@ export type SeatCandidate = {
 
 export type DivisionSeats = {
   candidates: SeatCandidate[];
+  /** Ditolak pengurus, tetapi masih memenuhi syarat; bisa dipertimbangkan lagi. */
+  rejected: SeatChoice[];
   /** Pilihan lolos yang aktif dan belum diputuskan; didahulukan dari cadangan. */
   undecided: number;
   /** Belum selesai dinilai, perlu ditinjau, atau menunggu pilihan sebelumnya. */
@@ -384,6 +403,7 @@ export function planSeats(
     for (const choice of siblings) {
       const seats = result.get(choice.divisionId) ?? {
         candidates: [],
+        rejected: [],
         undecided: 0,
         notReady: 0,
       };
@@ -392,6 +412,8 @@ export function planSeats(
         const list = reserves.get(choice.divisionId);
         if (list) list.push(choice);
         else reserves.set(choice.divisionId, [choice]);
+      } else if (canReconsider(choice, siblings, options)) {
+        seats.rejected.push(choice);
       } else if (
         !accepted &&
         choice.origin === 'dipilih' &&
@@ -405,6 +427,9 @@ export function planSeats(
     }
   }
 
+  for (const seats of result.values()) {
+    seats.rejected.sort(byPriority);
+  }
   for (const [divisionId, list] of reserves) {
     const scoreCount = new Map<number | null, number>();
     for (const row of list) {

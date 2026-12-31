@@ -398,6 +398,87 @@ describe('kandidat dan urutannya', () => {
   });
 });
 
+describe('mempertimbangkan lagi yang pernah ditolak', () => {
+  it('penolakan otomatis lama tanpa penanda dapat dikembalikan menjadi kandidat', async () => {
+    const { s, ani, citra, dedi } = await story();
+    await s.autofill();
+    // Keadaan sebelum penanda `melebihi_kuota` ada.
+    // eslint-disable-next-line drizzle/enforce-update-with-where
+    await db
+      .update(schema.placementDecision)
+      .set({ tag: null })
+      .where(eq(schema.placementDecision.decision, 'tolak'));
+    const before = await s.seats();
+    expect(before!.candidates).toEqual([]);
+    expect(before!.rejected).toMatchObject([
+      { choiceId: ani.choice('Media'), score: 75, rank: 2 },
+    ]);
+
+    const { recruitmentId } = s.fx;
+    const reconsider = (choiceId: string) =>
+      s.oprec.seatReconsider({ recruitmentId, choiceId });
+    expect([
+      await codeOf(reconsider(citra.choice('Media'))),
+      await codeOf(reconsider(dedi.choice('Media'))),
+    ]).toEqual(['CONFLICT', 'CONFLICT']);
+
+    await reconsider(ani.choice('Media'));
+    expect(await decisionOf(ani.choice('Media'))).toEqual({
+      decision: 'tolak',
+      tag: 'melebihi_kuota',
+    });
+    const after = await s.seats();
+    expect(after!.rejected).toEqual([]);
+    expect(after!.candidates).toHaveLength(1);
+    expect(await codeOf(s.fill(ani.choice('Media')))).toBe('OK');
+  });
+
+  it('hanya pengambil keputusan divisi itu, dan tertutup setelah final', async () => {
+    const s = await setup();
+    const { others } = await mediaVacant(s, [4]);
+    const choiceId = others[0]!.choice('Media');
+    await db.insert(schema.placementDecision).values({
+      choiceId,
+      decision: 'tolak',
+      decidedBy: s.fx.owner.id,
+    });
+    const input = { recruitmentId: s.fx.recruitmentId, choiceId };
+    const acaraHead = callerFor(db, s.acara.kadiv).oprec;
+    expect(await codeOf(acaraHead.seatReconsider(input))).toBe('FORBIDDEN');
+    await setPlacement(s.fx, 'final');
+    expect(await codeOf(s.oprec.seatReconsider(input))).toBe('FORBIDDEN');
+    await setPlacement(s.fx, 'masa_banding');
+    expect(await codeOf(s.oprec.seatReconsider(input))).toBe('OK');
+  });
+});
+
+describe('saringan Status pilihan', () => {
+  it('memisahkan Cadangan dari Tidak lolos', async () => {
+    const { s, budi, ani, citra, dedi } = await story();
+    const find = async (status: 'cadangan' | 'tidak_lolos' | 'lolos') => {
+      const { rows } = await s.oprec.applicants({
+        recruitmentId: s.fx.recruitmentId,
+        status,
+      });
+      return new Set(rows.map((row) => row.id));
+    };
+    expect(await find('cadangan')).toEqual(new Set([ani.applicationId]));
+    expect(await find('tidak_lolos')).toEqual(
+      new Set([citra.applicationId, dedi.applicationId]),
+    );
+    expect(await find('lolos')).toEqual(new Set([budi.applicationId]));
+
+    // Status yang diubah manual mengalahkan alasan hitungan.
+    await s.oprec.overrideSet({
+      recruitmentId: s.fx.recruitmentId,
+      choiceId: ani.choice('Media'),
+      status: 'tidak_lolos',
+      reason: 'Mengundurkan diri.',
+    });
+    expect(await find('tidak_lolos')).toContain(ani.applicationId);
+  });
+});
+
 describe('kapan panel berlaku', () => {
   it('tetap dapat dipakai saat masa banding, tertutup setelah final', async () => {
     const s = await setup();

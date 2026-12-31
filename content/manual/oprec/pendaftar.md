@@ -37,7 +37,7 @@ Gunakan baris **Saringan pendaftar**:
 
 - **Cari nama atau NIM** untuk menemukan satu orang;
 - **Tujuan** untuk satu divisi;
-- **Status pilihan** untuk **Lolos**, **Tidak lolos**, **Perlu ditinjau**,
+- **Status pilihan** untuk **Lolos**, **Cadangan**, **Tidak lolos**, **Perlu ditinjau**,
   **Belum lengkap**, atau **Gugur**;
 - **Syarat umum** untuk melihat siapa yang memenuhi kriteria gugur;
 - **Flag** untuk label yang diberikan penilai;

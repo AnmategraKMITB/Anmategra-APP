@@ -69,6 +69,9 @@ yang sama ditandai **seri**. Label **Tidak lolos** hanya dipakai untuk yang gugu
 atau di bawah nilai minimum, dan mereka tidak disarankan. Begitu pula pendaftar
 yang sudah Anda tolak sendiri.
 
+Pendaftar yang pernah ditolak tetapi masih memenuhi syarat tampil di bagian
+**Pernah ditolak**. Klik **Pertimbangkan lagi** untuk menjadikannya kandidat.
+
 Panel ini tetap tersedia selama masa banding dan tidak bisa melewati kuota.
 Pendaftar tidak diberi tahu bahwa ia cadangan. Bila hasil sementara sudah
 tayang, penerimaan dari panel langsung terlihat oleh pendaftar.

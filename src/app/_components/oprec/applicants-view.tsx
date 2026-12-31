@@ -37,6 +37,7 @@ type Group = (typeof GROUPS)[number][0];
 
 const STATUS_OPTIONS = [
   ['lolos', 'Lolos'],
+  ['cadangan', 'Cadangan'],
   ['tidak_lolos', 'Tidak lolos'],
   ['perlu_ditinjau', 'Perlu ditinjau'],
   ['belum_lengkap', 'Belum lengkap'],
