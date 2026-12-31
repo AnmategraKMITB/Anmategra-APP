@@ -390,6 +390,21 @@ describe('kursi kosong (#588)', () => {
     ]);
   });
 
+  it('yang ditolak tetapi masih layak bisa dipertimbangkan lagi', () => {
+    const plan = planSeats(
+      [
+        seat('a', { decision: 'tolak', score: 70 }),
+        seat('b', { decision: 'tolak', score: 80 }),
+        seat('c', { decision: 'tolak', statusReason: 'gugur' }),
+        seat('d', { decision: 'tolak', statusReason: 'nilai_minimum' }),
+        seat('e', { decision: 'tolak', tag: 'melebihi_kuota' }),
+      ],
+      staged,
+    ).get('M')!;
+    expect(plan.rejected.map((row) => row.id)).toEqual(['b', 'a']);
+    expect(plan.candidates.map((row) => row.choice.id)).toEqual(['e']);
+  });
+
   it('pilihan lolos yang aktif dan yang belum siap dihitung terpisah', () => {
     const plan = planSeats(
       [
@@ -402,6 +417,7 @@ describe('kursi kosong (#588)', () => {
     );
     expect(plan.get('M')).toEqual({
       candidates: [],
+      rejected: [],
       undecided: 1,
       notReady: 2,
     });
