@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, eq, inArray, isNull, notInArray } from 'drizzle-orm';
+import { assessmentLockReason } from '~/lib/oprec/setting-locks';
 import { type db as Db } from '~/server/db';
 import {
   application,
@@ -51,6 +52,22 @@ export function pgCode(error: unknown): string | undefined {
     current = (current as { cause?: unknown }).cause;
   }
   return undefined;
+}
+
+/**
+ * Kunci baris oprec sebelum mengubah kriteria atau tim penilai; ditolak bila
+ * penempatan sudah lewat `berjalan`.
+ */
+export async function lockAssessmentRules(tx: Tx, recruitmentId: string) {
+  const [rec] = await tx
+    .select()
+    .from(recruitment)
+    .where(eq(recruitment.id, recruitmentId))
+    .for('update');
+  if (!rec) notFound('Oprec tidak ditemukan.');
+  const locked = assessmentLockReason(rec);
+  if (locked) conflict(locked);
+  return rec;
 }
 
 export async function countApplications(
@@ -426,6 +443,18 @@ export async function applySectionBinding(
 
 type RecruitmentRow = typeof recruitment.$inferSelect;
 
+export const PERIOD_ENDED =
+  'Kegiatan ini sudah selesai, jadi tidak menerima pendaftaran.';
+
+/** Apakah kegiatan pemilik oprec sudah berstatus Ended. */
+export async function isPeriodEnded(db: Queryable, periodId: string) {
+  const [row] = await db
+    .select({ status: events.status })
+    .from(events)
+    .where(eq(events.id, periodId));
+  return row?.status === 'Ended';
+}
+
 /**
  * Syarat yang masih kurang agar oprec boleh dibuka. Kosong = siap. Dipakai
  * `oprec.setStatus` dan `form.setStatus` supaya keduanya menolak hal yang sama,
@@ -433,9 +462,10 @@ type RecruitmentRow = typeof recruitment.$inferSelect;
  */
 export async function oprecOpenProblems(
   tx: Queryable,
-  rec: Pick<RecruitmentRow, 'id' | 'formId' | 'setupCompletedAt'>,
+  rec: Pick<RecruitmentRow, 'id' | 'periodId' | 'formId' | 'setupCompletedAt'>,
 ): Promise<string[]> {
   const problems: string[] = [];
+  if (await isPeriodEnded(tx, rec.periodId)) problems.push(PERIOD_ENDED);
   if (!rec.setupCompletedAt) {
     problems.push('Selesaikan pengaturan oprec sebelum membukanya.');
   }

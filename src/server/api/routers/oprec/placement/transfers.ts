@@ -18,7 +18,12 @@ import {
   loadPlacementDivisions,
   openTransferRows,
 } from './shared';
-import { lockApplication, moveAcceptance } from './writes';
+import {
+  lockAppealPlacement,
+  lockApplication,
+  lockPlacement,
+  moveAcceptance,
+} from './writes';
 
 export const transferProcedures = {
   transferRequest: oprecAssessProcedure
@@ -31,13 +36,12 @@ export const transferProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.recruitment.placementState !== 'masa_banding') {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Permintaan pindah hanya dibuka selama masa banding.',
-        });
-      }
       return ctx.db.transaction(async (tx) => {
+        await lockAppealPlacement(
+          tx,
+          ctx.recruitment.id,
+          'Permintaan pindah hanya dibuka selama masa banding.',
+        );
         await lockApplication(tx, ctx.recruitment.id, input.applicationId);
         const choices =
           (await loadChoices(tx, [input.applicationId], true)).get(
@@ -116,6 +120,7 @@ export const transferProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       return ctx.db.transaction(async (tx) => {
+        await lockPlacement(tx, ctx.recruitment.id);
         const [request] = await tx
           .select()
           .from(transferRequest)
@@ -225,6 +230,7 @@ export const transferProcedures = {
     .input(z.object({ recruitmentId: id, requestId: id }))
     .mutation(async ({ ctx, input }) => {
       return ctx.db.transaction(async (tx) => {
+        await lockPlacement(tx, ctx.recruitment.id);
         const [request] = await tx
           .select()
           .from(transferRequest)

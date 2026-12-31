@@ -106,6 +106,7 @@ async function syncOprecToForm(
     ctx: {
       openProblems,
       applications: next === 'draft' ? await countApplications(tx, rec.id) : 0,
+      placementState: rec.placementState,
     },
   });
 }
@@ -370,16 +371,18 @@ export const formFormRouter = createTRPCRouter({
               .map((url) => keyFromUploadUrl(url))
               .filter((key): key is string => key !== null);
             const afterUrls = readThemeImages(input.theme);
-            const afterKeys = afterUrls
-              .map((url) => keyFromUploadUrl(url))
-              .filter((key): key is string => key !== null);
+            const afterKeys = new Set(
+              afterUrls
+                .map((url) => keyFromUploadUrl(url))
+                .filter((key): key is string => key !== null),
+            );
             for (const url of afterUrls) {
               const key = keyFromUploadUrl(url);
               if (key && !beforeKeys.includes(key)) {
                 await assertOwnedImageUrl(tx, current.id, url);
               }
             }
-            droppedKeys = beforeKeys.filter((key) => !afterKeys.includes(key));
+            droppedKeys = beforeKeys.filter((key) => !afterKeys.has(key));
           }
           return updated!;
         });

@@ -123,9 +123,8 @@ export type WizardState = {
   /** S18, S19 */
   staged: boolean;
   visibility: 'tidak' | 'ya';
-  /** S20, S21, S22 */
+  /** S20, S22 */
   resultsAccess: 'admin' | 'admin_ketua' | 'semua';
-  releaseToApplicants: boolean;
   closerec: boolean;
   /** S23: 'umum' atau unitId → kriteria. */
   criteria: Record<string, CriterionDraft[]>;
@@ -175,7 +174,6 @@ export function defaultState(
     staged: true,
     visibility: 'tidak',
     resultsAccess: 'admin_ketua',
-    releaseToApplicants: true,
     closerec: true,
     criteria: {},
   };
@@ -222,7 +220,6 @@ export const STEP_IDS = [
   'S18',
   'S19',
   'S20',
-  'S21',
   'S22',
 ] as const;
 export type StepId = (typeof STEP_IDS)[number];
@@ -252,7 +249,6 @@ export const GROUP_OF: Record<StepId, string> = {
   S18: 'Penempatan',
   S19: 'Penempatan',
   S20: 'Hasil',
-  S21: 'Hasil',
   S22: 'Closerec',
 };
 
@@ -542,13 +538,26 @@ export function restoreState(
   saved: Record<string, unknown>,
 ): { state: WizardState; remapped: number } {
   const { criteria, remapped } = normalizeCriteria(saved.criteria);
-  const merged = { ...base, ...(saved as Partial<WizardState>), criteria };
+  // Hanya jawaban yang masih ada; draf lama bisa memuat jawaban S21.
+  const answers = Object.fromEntries(
+    Object.entries(saved).filter(([key]) => key in base),
+  ) as Partial<WizardState>;
+  const merged = { ...base, ...answers, criteria };
   // Draf lama bisa memuat opsi yang kini tak berlaku.
   if (UNAVAILABLE_MANAGERS.includes(merged.managers)) merged.managers = 'saya';
   return {
     state: merged,
     remapped,
   };
+}
+
+/**
+ * Langkah draf yang dibuka lagi. S21 (rilis hasil) sudah dihapus, jadi draf
+ * yang berhenti di sana lanjut ke langkah sesudahnya.
+ */
+export function restoreStep(saved: string): StepId {
+  if (saved === 'S21') return 'S22';
+  return STEP_IDS.find((id) => id === saved) ?? 'S1';
 }
 
 export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
@@ -591,7 +600,7 @@ export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
     eligibility: {
       match: s.eligibility.match,
       rules,
-    } as CreateFromSetupInput['eligibility'],
+    },
     managers: s.managers === 'orang' ? s.managerIdentifiers : [],
     placementMethod: s.placementMethod,
     criteria: criteriaSlots(s).flatMap((scope) =>
@@ -612,7 +621,6 @@ export function buildInput(s: WizardState, c: WizardCtx): CreateFromSetupInput {
             ? 'divisi'
             : 'umum',
       visibilityDefault: s.visibility === 'ya',
-      resultsVisibleToApplicants: s.releaseToApplicants,
       assessorMode: s.assessors,
       hasGugur: s.hasGugur,
       headDecides: s.veto,

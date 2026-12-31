@@ -12,7 +12,7 @@ import {
 
 import { logAction } from './log';
 import { loadDivisionPengurus } from './pengurus';
-import { conflict, notFound, pgCode } from './services';
+import { conflict, lockAssessmentRules, notFound, pgCode } from './services';
 
 const AssessorAddInput = z.object({
   recruitmentId: z.string().min(1),
@@ -117,6 +117,7 @@ export const assessorProcedures = {
 
       try {
         return await ctx.db.transaction(async (tx) => {
+          await lockAssessmentRules(tx, input.recruitmentId);
           const [duplicate] = await tx
             .select({ id: recruitmentAssessor.id })
             .from(recruitmentAssessor)
@@ -161,6 +162,7 @@ export const assessorProcedures = {
     .input(AssessorRemoveInput)
     .mutation(async ({ ctx, input }) => {
       return ctx.db.transaction(async (tx) => {
+        await lockAssessmentRules(tx, input.recruitmentId);
         const [row] = await tx
           .select({
             id: recruitmentAssessor.id,

@@ -4,7 +4,11 @@ import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { type Decision } from '~/lib/oprec/allocation';
-import { effectiveStatus } from '~/lib/oprec/scoring';
+import {
+  type StatusReason,
+  effectiveReason,
+  effectiveStatus,
+} from '~/lib/oprec/scoring';
 import {
   application,
   applicationChoice,
@@ -120,6 +124,7 @@ export type ChoiceRow = {
   divisionLabel: string;
   score: number | null;
   status: Status;
+  statusReason: StatusReason | null;
   overridden: boolean;
   overrideReason: string | null;
   decision: Decision | null;
@@ -146,6 +151,7 @@ export async function loadChoices(
       divisionLabel: organizationUnit.name,
       score: applicationChoice.score,
       computedStatus: applicationChoice.computedStatus,
+      statusReason: applicationChoice.statusReason,
     })
     .from(applicationChoice)
     .innerJoin(
@@ -207,12 +213,13 @@ export async function loadChoices(
               }
             : null,
         ),
+        statusReason: effectiveReason(row.statusReason, override !== null),
         overridden: override !== null,
         overrideReason:
           override && (!override.isSensitive || canSeeSensitive)
             ? override.reason
             : null,
-        decision: (decision?.decision as Decision | undefined) ?? null,
+        decision: decision?.decision ?? null,
         tag: decision?.tag ?? null,
         decisionReason: decision?.reason ?? null,
         overQuotaConfirmed: decision?.overQuotaConfirmed ?? false,

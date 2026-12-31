@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type AutofillChoice,
+  type SeatChoice,
   type StageInput,
   acceptedChoiceId,
   acceptedCount,
   deriveChoiceStage,
   planAutofill,
+  planSeats,
   remainingQuota,
+  seatRefusal,
 } from './allocation';
 
 const choice = (
@@ -305,5 +308,118 @@ describe('deriveChoiceStage (S18)', () => {
     expect(
       stages(choices([{}, { decision: 'terima' }]), { staged: false }),
     ).toEqual({ c1: 'tertutup', c2: 'aktif', c3: 'tertutup' });
+  });
+});
+
+const seat = (id: string, opts: Partial<SeatChoice> = {}): SeatChoice => ({
+  id,
+  applicationId: id,
+  divisionId: 'M',
+  rank: 1,
+  origin: 'dipilih',
+  status: 'tidak_lolos',
+  statusReason: 'di_luar_kuota',
+  score: 70,
+  decision: null,
+  tag: null,
+  ...opts,
+});
+
+describe('kursi kosong (#588)', () => {
+  const staged = { staged: true };
+  const refusalOf = (row: SeatChoice) => seatRefusal(row, [row], staged);
+
+  it('kalah peringkat dan seri di batas boleh mengisi kursi', () => {
+    expect(refusalOf(seat('a'))).toBeNull();
+    expect(
+      refusalOf(
+        seat('b', { status: 'perlu_ditinjau', statusReason: 'seri_di_batas' }),
+      ),
+    ).toBeNull();
+    expect(
+      refusalOf(seat('c', { decision: 'tolak', tag: 'melebihi_kuota' })),
+    ).toBeNull();
+    expect(
+      refusalOf(
+        seat('d', {
+          status: 'lolos',
+          statusReason: null,
+          decision: 'tolak',
+          tag: 'melebihi_kuota',
+        }),
+      ),
+    ).toBeNull();
+  });
+
+  it('yang tidak layak, ditolak orang, atau tanpa alasan ditolak', () => {
+    expect(refusalOf(seat('a', { statusReason: 'gugur', score: 99 }))).toBe(
+      'tidak_layak',
+    );
+    expect(refusalOf(seat('b', { statusReason: 'nilai_minimum' }))).toBe(
+      'tidak_layak',
+    );
+    expect(refusalOf(seat('c', { statusReason: null }))).toBe('tidak_layak');
+    expect(refusalOf(seat('d', { decision: 'tolak' }))).toBe(
+      'ditolak_pengurus',
+    );
+    expect(refusalOf(seat('e', { origin: 'closerec' }))).toBe(
+      'bukan_pendaftar',
+    );
+    expect(refusalOf(seat('f', { decision: 'terima' }))).toBe('sudah_diterima');
+  });
+
+  it('urutannya nilai, lalu urutan pilihan, lalu id; nilai sama ditandai seri', () => {
+    const plan = planSeats(
+      [
+        seat('z', { score: 80, rank: 1 }),
+        seat('b', { score: 80, rank: 2 }),
+        seat('a', { score: 80, rank: 2 }),
+        seat('top', { score: 90, rank: 3 }),
+      ],
+      { staged: false },
+    );
+    expect(
+      plan
+        .get('M')!
+        .candidates.map((row) => [row.choice.id, row.position, row.tied]),
+    ).toEqual([
+      ['top', 1, false],
+      ['z', 2, true],
+      ['a', 3, true],
+      ['b', 4, true],
+    ]);
+  });
+
+  it('yang ditolak tetapi masih layak bisa dipertimbangkan lagi', () => {
+    const plan = planSeats(
+      [
+        seat('a', { decision: 'tolak', score: 70 }),
+        seat('b', { decision: 'tolak', score: 80 }),
+        seat('c', { decision: 'tolak', statusReason: 'gugur' }),
+        seat('d', { decision: 'tolak', statusReason: 'nilai_minimum' }),
+        seat('e', { decision: 'tolak', tag: 'melebihi_kuota' }),
+      ],
+      staged,
+    ).get('M')!;
+    expect(plan.rejected.map((row) => row.id)).toEqual(['b', 'a']);
+    expect(plan.candidates.map((row) => row.choice.id)).toEqual(['e']);
+  });
+
+  it('pilihan lolos yang aktif dan yang belum siap dihitung terpisah', () => {
+    const plan = planSeats(
+      [
+        seat('a', { status: 'lolos', statusReason: null }),
+        seat('b', { status: 'belum_lengkap', statusReason: null }),
+        seat('c', { status: 'perlu_ditinjau', statusReason: null }),
+        seat('d', { statusReason: 'gugur' }),
+      ],
+      staged,
+    );
+    expect(plan.get('M')).toEqual({
+      candidates: [],
+      rejected: [],
+      undecided: 1,
+      notReady: 2,
+    });
   });
 });

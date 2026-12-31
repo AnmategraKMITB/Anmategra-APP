@@ -93,9 +93,15 @@ export function OverridePanel({
     <div className="mt-3 rounded-xl border border-neutral-400 bg-neutral-50 p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-neutral-700">Hitungan</span>
-        <StatusBadge status={choice.computedStatus} />
+        <StatusBadge
+          status={choice.computedStatus}
+          reason={choice.statusReason}
+        />
         <span className="text-neutral-700">Efektif</span>
-        <StatusBadge status={choice.effectiveStatus} />
+        <StatusBadge
+          status={choice.effectiveStatus}
+          reason={override ? null : choice.statusReason}
+        />
       </div>
 
       {override ? (

@@ -1,24 +1,15 @@
 /** Pengisian keputusan otomatis dari skor. */
-import { TRPCError } from '@trpc/server';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Decision, planAutofill } from '~/lib/oprec/allocation';
-import { effectiveStatus } from '~/lib/oprec/scoring';
 import { oprecAssessProcedure } from '~/server/api/trpc';
-import {
-  application,
-  applicationChoice,
-  choiceStatusOverride,
-  placementDecision,
-  recruitment,
-  recruitmentDivision,
-} from '~/server/db/schema';
+import { application, applicationChoice } from '~/server/db/schema';
 
 import { type AssessAccess } from '../assess-access';
 import { logAction } from '../log';
-import { type Queryable, notFound } from '../services';
+import { type Queryable } from '../services';
+import { loadSeatChoices } from './seats';
 import {
-  NOT_FINAL,
   type PlacementDivision,
   PlacementIdInput,
   acceptedByDivision,
@@ -26,7 +17,7 @@ import {
   id,
   loadPlacementDivisions,
 } from './shared';
-import { writeDecision } from './writes';
+import { lockUnfinishedPlacement, writeDecision } from './writes';
 
 function allowedDivisions(
   access: AssessAccess,
@@ -55,58 +46,10 @@ async function buildAutofillPlan(
   staged: boolean,
 ): Promise<AutofillData> {
   const divisions = await loadPlacementDivisions(db, recruitmentId);
-  const rows = await db
-    .select({
-      id: applicationChoice.id,
-      applicationId: applicationChoice.applicationId,
-      divisionId: applicationChoice.divisionId,
-      rank: applicationChoice.rank,
-      origin: applicationChoice.origin,
-      computedStatus: applicationChoice.computedStatus,
-      score: applicationChoice.score,
-      overrideStatus: choiceStatusOverride.status,
-      decision: placementDecision.decision,
-    })
-    .from(applicationChoice)
-    .innerJoin(
-      recruitmentDivision,
-      eq(recruitmentDivision.id, applicationChoice.divisionId),
-    )
-    .leftJoin(
-      choiceStatusOverride,
-      and(
-        eq(choiceStatusOverride.choiceId, applicationChoice.id),
-        isNull(choiceStatusOverride.clearedAt),
-      ),
-    )
-    .leftJoin(
-      placementDecision,
-      eq(placementDecision.choiceId, applicationChoice.id),
-    )
-    .where(eq(recruitmentDivision.recruitmentId, recruitmentId))
-    .orderBy(asc(applicationChoice.rank));
-
-  const choices = rows.map((row) => ({
-    id: row.id,
-    applicationId: row.applicationId,
-    divisionId: row.divisionId,
-    rank: row.rank,
-    status: effectiveStatus(
-      row.computedStatus,
-      row.overrideStatus === null
-        ? null
-        : {
-            status: row.overrideStatus,
-            computedStatusAtOverride: null,
-            scoreAtOverride: null,
-          },
-    ),
-    score: row.score === null ? null : Number(row.score),
-    decision: (row.decision as Decision | null) ?? null,
-  }));
+  const choices = await loadSeatChoices(db, recruitmentId);
   const existing = new Map<string, Decision>();
-  for (const row of rows) {
-    if (row.decision) existing.set(row.id, row.decision as Decision);
+  for (const row of choices) {
+    if (row.decision) existing.set(row.id, row.decision);
   }
   const quotaByDivision = new Map(
     divisions.map((division) => [division.id, division.quota]),
@@ -171,6 +114,8 @@ export const autofillProcedures = {
             label: tolakPlan.labelOf(row.divisionId),
             quota: tolakPlan.quotaOf(row.divisionId),
             remaining: row.remaining,
+            /** Kursi yang tetap kosong setelah diterapkan; null = tanpa batas. */
+            empty: row.remaining === null ? null : row.remaining - row.terima,
             terima: row.terima,
             tolak: row.tolak,
             dilewati: row.dilewati,
@@ -196,20 +141,8 @@ export const autofillProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
       return ctx.db.transaction(async (tx) => {
-        const [locked] = await tx
-          .select({
-            id: recruitment.id,
-            placementMethod: recruitment.placementMethod,
-            placementState: recruitment.placementState,
-          })
-          .from(recruitment)
-          .where(eq(recruitment.id, ctx.recruitment.id))
-          .for('update');
-        if (!locked) notFound('Oprec tidak ditemukan.');
+        const locked = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
         assertManualPlacement(locked);
 
         const divisions = await loadPlacementDivisions(tx, ctx.recruitment.id);
@@ -218,7 +151,7 @@ export const autofillProcedures = {
           tx,
           ctx.recruitment.id,
           input.overQuota,
-          ctx.recruitment.stagedPlacement,
+          locked.stagedPlacement,
         );
         const targets = [...plan.terima, ...plan.tolak].filter((choiceId) =>
           allowed.has(plan.divisionOf(choiceId)),
@@ -258,6 +191,7 @@ export const autofillProcedures = {
         const divisionOf = new Map(divisions.map((row) => [row.id, row]));
         const acceptedMap = await acceptedByDivision(tx, ctx.recruitment.id);
         const terimaSet = new Set(plan.terima);
+        const quotaOnly = new Set(plan.melebihiKuota);
 
         for (const row of rows) {
           const division = divisionOf.get(row.divisionId);
@@ -275,6 +209,7 @@ export const autofillProcedures = {
             division,
             decision,
             actorId: ctx.session.user.id,
+            tag: quotaOnly.has(row.id) ? 'melebihi_kuota' : null,
             overQuotaConfirmed: over,
             siblingChoiceIds: siblingsOf.get(row.applicationId) ?? [row.id],
           });

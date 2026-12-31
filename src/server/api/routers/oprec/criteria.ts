@@ -17,7 +17,13 @@ import {
 import { type Tx } from '../form/services';
 import { logAction } from './log';
 import { recomputeDivisions } from './recompute';
-import { type Database, conflict, notFound, pgCode } from './services';
+import {
+  type Database,
+  conflict,
+  lockAssessmentRules,
+  notFound,
+  pgCode,
+} from './services';
 
 type Q = Tx | Database;
 
@@ -340,8 +346,8 @@ async function loadExistingCriteria(
     map.set(row.name.trim().toLowerCase(), {
       id: row.id,
       name: row.name,
-      kind: row.kind as CriterionKind,
-      gateRule: row.gateRule as unknown as GateRuleValue | null,
+      kind: row.kind,
+      gateRule: row.gateRule,
       sortOrder: row.sortOrder,
     });
     bySlot.set(key, map);
@@ -633,15 +639,16 @@ export const criteriaProcedures = {
       const formId = ctx.recruitment.formId;
       const name = input.name.trim();
       const divisionId = input.scope === 'umum' ? null : input.scope;
-      if (input.kind !== 'skor' && !ctx.recruitment.hasGugur) {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message:
-            'Oprec ini tidak memakai syarat gugur, jadi kriteria gugur tidak bisa ditambahkan.',
-        });
-      }
       try {
         return await ctx.db.transaction(async (tx) => {
+          const rec = await lockAssessmentRules(tx, recruitmentId);
+          if (input.kind !== 'skor' && !rec.hasGugur) {
+            throw new TRPCError({
+              code: 'BAD_REQUEST',
+              message:
+                'Oprec ini tidak memakai syarat gugur, jadi kriteria gugur tidak bisa ditambahkan.',
+            });
+          }
           if (divisionId !== null) {
             const [division] = await tx
               .select({ id: recruitmentDivision.id })
@@ -828,6 +835,7 @@ export const criteriaProcedures = {
     .input(CriterionDeleteInput)
     .mutation(async ({ ctx, input }) => {
       return ctx.db.transaction(async (tx) => {
+        await lockAssessmentRules(tx, input.recruitmentId);
         const [row] = await tx
           .select({ id: criterion.id })
           .from(criterion)
@@ -1000,6 +1008,7 @@ export const criteriaProcedures = {
     .mutation(async ({ ctx, input }) => {
       const recruitmentId = input.recruitmentId;
       return ctx.db.transaction(async (tx) => {
+        const rec = await lockAssessmentRules(tx, recruitmentId);
         const slots = await loadSlotSet(
           tx,
           recruitmentId,
@@ -1010,7 +1019,7 @@ export const criteriaProcedures = {
           rows: input.rows,
           slots,
           existingBySlot,
-          hasGugur: ctx.recruitment.hasGugur,
+          hasGugur: rec.hasGugur,
         });
         if (parsed.rows.length === 0) {
           return { applied: 0, problems: parsed.problems };

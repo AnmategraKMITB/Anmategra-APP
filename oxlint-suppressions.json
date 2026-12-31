@@ -1128,14 +1128,6 @@
       "count": 2
     }
   },
-  "src/app/_components/laporan/board/column-type.ts": {
-    "typescript/no-unsafe-type-assertion": {
-      "count": 2
-    },
-    "unicorn/prefer-set-has": {
-      "count": 1
-    }
-  },
   "src/app/_components/laporan/board/droppable.tsx": {
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -2115,7 +2107,7 @@
       "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 35
+      "count": 25
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -2319,9 +2311,6 @@
     }
   },
   "src/app/_components/oprec/settings/model.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 1
     },
@@ -2341,17 +2330,14 @@
     "jsx-a11y/label-has-associated-control": {
       "count": 1
     },
-    "no-use-before-define": {
-      "count": 8
-    },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 10
+      "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 17
+      "count": 9
     },
     "react-perf/jsx-no-new-object-as-prop": {
-      "count": 8
+      "count": 1
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2374,18 +2360,12 @@
     }
   },
   "src/app/_components/oprec/wizard/model.test.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/consistent-function-scoping": {
       "count": 2
     }
   },
   "src/app/_components/oprec/wizard/model.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unsafe-type-assertion": {
@@ -2445,13 +2425,13 @@
       "count": 1
     },
     "react-perf/jsx-no-jsx-as-prop": {
-      "count": 16
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
       "count": 15
     },
+    "react-perf/jsx-no-new-array-as-prop": {
+      "count": 14
+    },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 25
+      "count": 24
     },
     "react/no-array-index-key": {
       "count": 1
@@ -2498,10 +2478,7 @@
       "count": 2
     },
     "typescript/no-unsafe-type-assertion": {
-      "count": 3
-    },
-    "unicorn/no-useless-fallback-in-spread": {
-      "count": 1
+      "count": 2
     }
   },
   "src/app/_components/organogram/chart-layout.ts": {
@@ -2976,9 +2953,6 @@
   },
   "src/app/admin/[laporanId]/page.tsx": {
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
       "count": 1
     }
   },
@@ -3841,7 +3815,7 @@
   },
   "src/lib/oprec/scoring.test.ts": {
     "unicorn/consistent-function-scoping": {
-      "count": 2
+      "count": 1
     },
     "vitest/warn-todo": {
       "count": 1
@@ -3905,11 +3879,8 @@
     "no-await-in-loop": {
       "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/consistent-function-scoping": {
       "count": 1
@@ -4051,18 +4022,15 @@
   },
   "src/server/api/routers/admin-console.ts": {
     "drizzle/enforce-update-with-where": {
-      "count": 7
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 15
+      "count": 5
     },
     "typescript/no-unsafe-type-assertion": {
-      "count": 23
+      "count": 5
     }
   },
   "src/server/api/routers/admin-grant.ts": {
     "drizzle/enforce-update-with-where": {
-      "count": 4
+      "count": 2
     },
     "no-await-in-loop": {
       "count": 4
@@ -4084,11 +4052,8 @@
     "no-underscore-dangle": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 5
+      "count": 4
     },
     "unicorn/consistent-function-scoping": {
       "count": 4
@@ -4115,9 +4080,6 @@
   },
   "src/server/api/routers/alt-login.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "unicorn/prefer-set-has": {
       "count": 1
     }
   },
@@ -4180,9 +4142,6 @@
     },
     "typescript/consistent-return": {
       "count": 7
-    },
-    "unicorn/prefer-set-has": {
-      "count": 1
     }
   },
   "src/server/api/routers/form/responses-delete.test.ts": {
@@ -4413,16 +4372,8 @@
     "no-use-before-define": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/no-array-sort": {
       "count": 3
-    }
-  },
-  "src/server/api/routers/oprec/application.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/server/api/routers/oprec/assess.ts": {
@@ -4442,11 +4393,8 @@
     "typescript/no-unnecessary-condition": {
       "count": 5
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/no-array-sort": {
       "count": 1
@@ -4464,9 +4412,6 @@
     }
   },
   "src/server/api/routers/oprec/index.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 1
-    },
     "no-await-in-loop": {
       "count": 3
     },
@@ -4532,9 +4477,6 @@
   "src/server/api/routers/oprec/placement/autofill.ts": {
     "no-await-in-loop": {
       "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
     }
   },
   "src/server/api/routers/oprec/placement/closerec.ts": {
@@ -4542,27 +4484,11 @@
       "count": 1
     }
   },
-  "src/server/api/routers/oprec/placement/decisions.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
   "src/server/api/routers/oprec/placement/overview.ts": {
     "oxc/no-map-spread": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "unicorn/no-array-sort": {
-      "count": 1
-    },
-    "unicorn/no-useless-fallback-in-spread": {
-      "count": 1
-    }
-  },
-  "src/server/api/routers/oprec/placement/shared.ts": {
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -4711,11 +4637,8 @@
     "no-await-in-loop": {
       "count": 4
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 3
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 12
+      "count": 9
     },
     "unicorn/consistent-function-scoping": {
       "count": 1
@@ -5077,9 +5000,6 @@
       "count": 3
     },
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {

@@ -7,6 +7,7 @@
  * (0 = tanpa batas) dan tidak pernah memblokir; menerima melewati kuota cukup
  * dikonfirmasi.
  */
+import { type StatusReason } from './scoring';
 
 export type ChoiceStage = 'aktif' | 'menunggu' | 'tertutup';
 
@@ -36,7 +37,7 @@ export type StageResult = {
 };
 
 /** Rank kosong (dialihkan/closerec) diletakkan setelah pilihan bernomor. */
-function ordered(choices: readonly StageInput[]): StageInput[] {
+function ordered<T extends StageInput>(choices: readonly T[]): T[] {
   return [...choices].sort((a, b) => {
     if (a.rank === null && b.rank === null) return a.id.localeCompare(b.id);
     if (a.rank === null) return 1;
@@ -130,7 +131,22 @@ export type AutofillChoice = StageInput & {
   applicationId: string;
   divisionId: string;
   score: number | null;
+  /** Alasan hitungan; null bila statusnya diubah manual. */
+  statusReason?: StatusReason | null;
 };
+
+type Rankable = Pick<AutofillChoice, 'id' | 'rank' | 'score'>;
+
+/** Urutan mengisi kuota: nilai tertinggi, lalu urutan pilihan, lalu id. */
+function byPriority(a: Rankable, b: Rankable): number {
+  const scoreA = a.score ?? Number.NEGATIVE_INFINITY;
+  const scoreB = b.score ?? Number.NEGATIVE_INFINITY;
+  if (scoreA !== scoreB) return scoreB - scoreA;
+  const rankA = a.rank ?? Number.POSITIVE_INFINITY;
+  const rankB = b.rank ?? Number.POSITIVE_INFINITY;
+  if (rankA !== rankB) return rankA - rankB;
+  return a.id.localeCompare(b.id);
+}
 
 export type AutofillDivision = {
   divisionId: string;
@@ -144,6 +160,8 @@ export type AutofillPlan = {
   terima: string[];
   tolak: string[];
   dilewati: string[];
+  /** Bagian dari `tolak` yang ditolak hanya karena kuota, jadi cadangan. */
+  melebihiKuota: string[];
   overQuotaApplied: number;
   perDivision: AutofillDivision[];
 };
@@ -222,15 +240,7 @@ export function planAutofill(input: {
       continue;
     }
 
-    const ranked = [...candidates].sort((a, b) => {
-      const scoreA = a.score ?? Number.NEGATIVE_INFINITY;
-      const scoreB = b.score ?? Number.NEGATIVE_INFINITY;
-      if (scoreA !== scoreB) return scoreB - scoreA;
-      const rankA = a.rank ?? Number.POSITIVE_INFINITY;
-      const rankB = b.rank ?? Number.POSITIVE_INFINITY;
-      if (rankA !== rankB) return rankA - rankB;
-      return a.id.localeCompare(b.id);
-    });
+    const ranked = [...candidates].sort(byPriority);
     byDivision.set(
       divisionId,
       Number.isFinite(available) ? ranked.slice(0, available) : ranked,
@@ -249,11 +259,18 @@ export function planAutofill(input: {
 
   const terimaIds: string[] = [];
   const tolakIds: string[] = [];
+  const melebihiKuota: string[] = [];
   for (const choice of terima) {
     if (finalTerima.has(choice.id)) terimaIds.push(choice.id);
-    else tolakIds.push(choice.id);
+    else {
+      tolakIds.push(choice.id);
+      melebihiKuota.push(choice.id);
+    }
   }
-  for (const choice of tolak) tolakIds.push(choice.id);
+  for (const choice of tolak) {
+    tolakIds.push(choice.id);
+    if (choice.statusReason === 'di_luar_kuota') melebihiKuota.push(choice.id);
+  }
   const dilewatiIds = dilewati.map((choice) => choice.id);
 
   const countIn = (ids: string[], divisionId: string) =>
@@ -277,7 +294,154 @@ export function planAutofill(input: {
     terima: terimaIds,
     tolak: tolakIds,
     dilewati: dilewatiIds,
+    melebihiKuota,
     overQuotaApplied,
     perDivision,
   };
+}
+
+export type SeatChoice = AutofillChoice & {
+  origin: string;
+  statusReason: StatusReason | null;
+  /** Penanda keputusan; `melebihi_kuota` berarti ditolak karena kuota saja. */
+  tag: string | null;
+};
+
+export type SeatRefusal =
+  | 'bukan_pendaftar'
+  | 'sudah_diterima'
+  | 'ditolak_pengurus'
+  | 'tidak_layak'
+  | 'menunggu_pilihan_sebelumnya';
+
+/**
+ * Mengapa sebuah pilihan tidak boleh mengisi kursi kosong, atau null bila boleh
+ * (ia cadangan divisinya). `siblings` = semua pilihan pendaftar yang sama,
+ * termasuk pilihan itu sendiri.
+ */
+export function seatRefusal(
+  choice: SeatChoice,
+  siblings: readonly SeatChoice[],
+  options: { staged: boolean },
+): SeatRefusal | null {
+  if (choice.origin !== 'dipilih') return 'bukan_pendaftar';
+  if (siblings.some((row) => row.decision === 'terima')) {
+    return 'sudah_diterima';
+  }
+  if (choice.decision === 'tolak' && choice.tag !== 'melebihi_kuota') {
+    return 'ditolak_pengurus';
+  }
+  const lostByRank =
+    choice.statusReason === 'di_luar_kuota' ||
+    choice.statusReason === 'seri_di_batas';
+  const passedButFull =
+    choice.status === 'lolos' && choice.decision === 'tolak';
+  if (!lostByRank && !passedButFull) return 'tidak_layak';
+  if (options.staged) {
+    for (const row of ordered(siblings)) {
+      if (row.id === choice.id) break;
+      if (row.decision !== 'tolak' && row.status !== 'tidak_lolos') {
+        return 'menunggu_pilihan_sebelumnya';
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Pilihan yang ditolak pengurus tetapi sebenarnya memenuhi syarat cadangan.
+ * Termasuk penolakan otomatis sebelum penanda `melebihi_kuota` ada, yang tidak
+ * bisa dibedakan dari penolakan orang.
+ */
+export function canReconsider(
+  choice: SeatChoice,
+  siblings: readonly SeatChoice[],
+  options: { staged: boolean },
+): boolean {
+  return (
+    seatRefusal(choice, siblings, options) === 'ditolak_pengurus' &&
+    seatRefusal({ ...choice, tag: 'melebihi_kuota' }, siblings, options) ===
+      null
+  );
+}
+
+export type SeatCandidate = {
+  choice: SeatChoice;
+  /** Nomor cadangan di divisinya, mulai dari 1. */
+  position: number;
+  /** Nilainya sama dengan kandidat lain, jadi urutannya bukan pembeda nilai. */
+  tied: boolean;
+};
+
+export type DivisionSeats = {
+  candidates: SeatCandidate[];
+  /** Ditolak pengurus, tetapi masih memenuhi syarat; bisa dipertimbangkan lagi. */
+  rejected: SeatChoice[];
+  /** Pilihan lolos yang aktif dan belum diputuskan; didahulukan dari cadangan. */
+  undecided: number;
+  /** Belum selesai dinilai, perlu ditinjau, atau menunggu pilihan sebelumnya. */
+  notReady: number;
+};
+
+/** Cadangan dan sisa pekerjaan tiap divisi, dari semua pilihan satu oprec. */
+export function planSeats(
+  choices: readonly SeatChoice[],
+  options: { staged: boolean },
+): Map<string, DivisionSeats> {
+  const byApplication = new Map<string, SeatChoice[]>();
+  for (const choice of choices) {
+    const own = byApplication.get(choice.applicationId);
+    if (own) own.push(choice);
+    else byApplication.set(choice.applicationId, [choice]);
+  }
+
+  const reserves = new Map<string, SeatChoice[]>();
+  const result = new Map<string, DivisionSeats>();
+  for (const siblings of byApplication.values()) {
+    const accepted = siblings.some((row) => row.decision === 'terima');
+    const stages = deriveChoiceStage(siblings, options);
+    for (const choice of siblings) {
+      const seats = result.get(choice.divisionId) ?? {
+        candidates: [],
+        rejected: [],
+        undecided: 0,
+        notReady: 0,
+      };
+      result.set(choice.divisionId, seats);
+      if (seatRefusal(choice, siblings, options) === null) {
+        const list = reserves.get(choice.divisionId);
+        if (list) list.push(choice);
+        else reserves.set(choice.divisionId, [choice]);
+      } else if (canReconsider(choice, siblings, options)) {
+        seats.rejected.push(choice);
+      } else if (
+        !accepted &&
+        choice.origin === 'dipilih' &&
+        choice.decision === null &&
+        choice.status !== 'tidak_lolos'
+      ) {
+        const active = stages.get(choice.id)?.stage === 'aktif';
+        if (active && choice.status === 'lolos') seats.undecided += 1;
+        else seats.notReady += 1;
+      }
+    }
+  }
+
+  for (const seats of result.values()) {
+    seats.rejected.sort(byPriority);
+  }
+  for (const [divisionId, list] of reserves) {
+    const scoreCount = new Map<number | null, number>();
+    for (const row of list) {
+      scoreCount.set(row.score, (scoreCount.get(row.score) ?? 0) + 1);
+    }
+    // eslint-disable-next-line unicorn/no-array-sort
+    const ranked = [...list].sort(byPriority);
+    result.get(divisionId)!.candidates = ranked.map((choice, index) => ({
+      choice,
+      position: index + 1,
+      tied: (scoreCount.get(choice.score) ?? 0) > 1,
+    }));
+  }
+  return result;
 }

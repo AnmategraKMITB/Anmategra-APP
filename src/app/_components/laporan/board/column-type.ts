@@ -1,25 +1,13 @@
 import { check } from '~/lib/lifecycle/define';
-import { supportLifecycle } from '~/lib/lifecycle/support';
+import {
+  type BoardStatus,
+  boardStatusOf,
+  supportLifecycle,
+} from '~/lib/lifecycle/support';
 
-export type ColumnType = 'Draft' | 'Reported' | 'In Progress' | 'Resolved';
+export type ColumnType = BoardStatus;
 
-const ACTIVE_COLUMN_TYPES: readonly ColumnType[] = [
-  'Draft',
-  'Reported',
-  'In Progress',
-  'Resolved',
-];
-
-/**
- * Legacy report statuses ('Open', 'Closed', 'Backlog') exist in the DB enum
- * but predate the current 4-stage kanban lifecycle. Fall back to 'Draft' so
- * display code never silently drops an unhandled status.
- */
-export function toColumnType(status: string): ColumnType {
-  return ACTIVE_COLUMN_TYPES.includes(status as ColumnType)
-    ? (status as ColumnType)
-    : 'Draft';
-}
+export { boardStatusOf as toColumnType };
 
 /**
  * Whether a card may be dropped from `source` into `dest`. Reporters can only

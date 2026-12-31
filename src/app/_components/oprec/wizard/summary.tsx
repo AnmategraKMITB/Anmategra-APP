@@ -43,7 +43,6 @@ const TITLES: Record<StepId, (c: WizardCtx) => string> = {
   S18: () => 'Tahap penempatan',
   S19: () => 'Visibilitas antar tujuan',
   S20: () => 'Akses menu Hasil',
-  S21: () => 'Rilis ke pendaftar',
   S22: () => 'Closerec',
   S23: () => 'Kriteria penilaian',
 };
@@ -168,8 +167,6 @@ export function describe(id: StepId, s: WizardState, c: WizardCtx): string {
         admin_ketua: `Admin dan pengurus ${l2}`,
         semua: 'Semua pengelola',
       }[s.resultsAccess];
-    case 'S21':
-      return s.releaseToApplicants ? 'Ya, saat admin merilis' : 'Tidak';
     case 'S22':
       return YES(s.closerec);
     case 'S23': {

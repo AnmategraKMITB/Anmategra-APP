@@ -4,6 +4,7 @@ import {
   type ComputedStatus,
   type CriterionInput,
   type CriterionResult,
+  type StatusReason,
   aggregateCriterion,
   autoGateTriggered,
   choiceScore,
@@ -33,6 +34,7 @@ export type ChoiceComputation = {
   divisionId: string;
   score: number | null;
   status: ComputedStatus | null;
+  reason: StatusReason | null;
 };
 
 /**
@@ -85,6 +87,7 @@ export async function recomputeDivisions(
       formSubmissionId: application.formSubmissionId,
       score: applicationChoice.score,
       computedStatus: applicationChoice.computedStatus,
+      statusReason: applicationChoice.statusReason,
     })
     .from(applicationChoice)
     .innerJoin(application, eq(application.id, applicationChoice.applicationId))
@@ -102,6 +105,7 @@ export async function recomputeDivisions(
         divisionId: c.divisionId,
         score: null,
         status: null,
+        reason: null,
       })),
     );
   }
@@ -237,15 +241,20 @@ export async function recomputeDivisions(
       quotaOf.get(divisionId) ?? 0,
     );
     for (const p of list) {
+      const { status, reason } =
+        p.pre.kind === 'final'
+          ? p.pre
+          : (ranked.get(p.choice.id) ?? {
+              status: 'belum_lengkap' as const,
+              reason: null,
+            });
       results.push({
         choiceId: p.choice.id,
         applicationId: p.choice.applicationId,
         divisionId,
         score: p.pre.score,
-        status:
-          p.pre.kind === 'final'
-            ? p.pre.status
-            : (ranked.get(p.choice.id) ?? 'belum_lengkap'),
+        status,
+        reason,
       });
     }
   }
@@ -258,6 +267,7 @@ async function writeResults(
     id: string;
     score: string | null;
     computedStatus: ComputedStatus | null;
+    statusReason: StatusReason | null;
   }[],
   results: ChoiceComputation[],
 ) {
@@ -267,6 +277,7 @@ async function writeResults(
     id: string;
     score: string | null;
     status: ComputedStatus | null;
+    reason: StatusReason | null;
   }[] = [];
   for (const r of results) {
     const prev = before.get(r.choiceId);
@@ -276,6 +287,7 @@ async function writeResults(
         : Number(prev.score);
     const same =
       prev?.computedStatus === r.status &&
+      prev.statusReason === r.reason &&
       (prevScore === r.score ||
         (prevScore !== null &&
           r.score !== null &&
@@ -285,6 +297,7 @@ async function writeResults(
       id: r.choiceId,
       score: r.score === null ? null : String(r.score),
       status: r.status,
+      reason: r.reason,
     });
   }
 
@@ -295,14 +308,14 @@ async function writeResults(
     const values = sql.join(
       batch.map(
         (row) =>
-          sql`(${row.id}::text, ${row.score}::numeric, ${row.status}::text, ${now.toISOString()}::timestamptz)`,
+          sql`(${row.id}::text, ${row.score}::numeric, ${row.status}::text, ${row.reason}::text, ${now.toISOString()}::timestamptz)`,
       ),
       sql`, `,
     );
     await db.execute(sql`
       UPDATE ${applicationChoice} AS c
-      SET score = v.score, computed_status = v.status, scored_at = v.scored_at
-      FROM (VALUES ${values}) AS v(id, score, status, scored_at)
+      SET score = v.score, computed_status = v.status, status_reason = v.reason, scored_at = v.scored_at
+      FROM (VALUES ${values}) AS v(id, score, status, reason, scored_at)
       WHERE c.id = v.id
     `);
   }

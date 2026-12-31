@@ -17,14 +17,13 @@ import {
 import { logAction } from '../log';
 import { type Queryable, conflict, notFound } from '../services';
 import {
-  NOT_FINAL,
   PlacementIdInput,
   assertAdmin,
   displayName,
   id,
   loadPlacementDivisions,
 } from './shared';
-import { writeDecision } from './writes';
+import { lockUnfinishedPlacement, writeDecision } from './writes';
 
 async function findUserByIdentifier(db: Queryable, identifier: string) {
   const trimmed = identifier.trim();
@@ -102,15 +101,6 @@ export const closerecProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       assertAdmin(ctx.assess);
-      if (!ctx.recruitment.closerecEnabled) {
-        throw new TRPCError({
-          code: 'FORBIDDEN',
-          message: 'Jalur closerec tidak dibuka untuk oprec ini.',
-        });
-      }
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
       const user = await findUserByIdentifier(ctx.db, input.identifier);
       const divisions = await loadPlacementDivisions(
         ctx.db,
@@ -124,6 +114,13 @@ export const closerecProcedures = {
         });
       }
       return ctx.db.transaction(async (tx) => {
+        const locked = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
+        if (!locked.closerecEnabled) {
+          throw new TRPCError({
+            code: 'FORBIDDEN',
+            message: 'Jalur closerec tidak dibuka untuk oprec ini.',
+          });
+        }
         let [app] = await tx
           .select({ id: application.id })
           .from(application)
@@ -197,10 +194,8 @@ export const closerecProcedures = {
     .input(z.object({ recruitmentId: id, choiceId: id }))
     .mutation(async ({ ctx, input }) => {
       assertAdmin(ctx.assess);
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
       return ctx.db.transaction(async (tx) => {
+        await lockUnfinishedPlacement(tx, ctx.recruitment.id);
         const [choice] = await tx
           .select({
             id: applicationChoice.id,

@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { canManageLembaga } from '~/server/api/access';
+import { setGrant } from '~/server/api/grants';
 import {
   hasManagedScope,
   listHandledOprecs,
@@ -116,7 +117,7 @@ const FORBIDDEN_FEATURE_MESSAGE =
   'Anda tidak dapat memberi akses yang tidak Anda miliki.';
 
 async function writeAudit(
-  db: Db,
+  db: Pick<Db, 'insert'>,
   actorId: string,
   action: 'grant_set' | 'grant_revoke',
   entityType: 'lembaga' | 'event',
@@ -224,60 +225,37 @@ export const adminGrantRouter = createTRPCRouter({
         });
       }
 
-      const existing = await ctx.db.query.accessGrant.findFirst({
-        where: and(
-          eq(accessGrant.lembagaId, input.lembagaId),
-          eq(accessGrant.userId, target.id),
-        ),
-      });
-
       // `lembagaOwnerProcedure` menjamin pemberi adalah Owner lembaga ini,
       // jadi hanya dia yang dapat menyetel propagasi.
-      const values = {
-        status: 'active' as const,
-        features: input.features,
-        propagate: input.propagate,
-        grantedBy: ctx.session.user.id,
-        revokedAt: null,
-        revokedBy: null,
-      };
-      let grantId: string;
-      if (existing) {
-        await ctx.db
-          .update(accessGrant)
-          .set(values)
-          .where(eq(accessGrant.id, existing.id));
-        grantId = existing.id;
-      } else {
-        const [created] = await ctx.db
-          .insert(accessGrant)
-          .values({
-            lembagaId: input.lembagaId,
+      await ctx.db.transaction(async (tx) => {
+        const { grantId, previousFeatures } = await setGrant(
+          tx,
+          { lembagaId: input.lembagaId },
+          {
             userId: target.id,
-            ...values,
-          })
-          .returning({ id: accessGrant.id });
-        grantId = created!.id;
-      }
-
-      await writeAudit(
-        ctx.db,
-        ctx.session.user.id,
-        'grant_set',
-        'lembaga',
-        input.lembagaId,
-        `Beri akses Admin Lembaga ke ${target.email}`,
-        {
-          grantId,
-          targetUserId: target.id,
-          lembagaId: input.lembagaId,
-          features: input.features,
-          previousFeatures:
-            existing?.status === 'active' ? existing.features : null,
-          propagate: input.propagate,
-          via: 'owner-ui',
-        },
-      );
+            features: input.features,
+            propagate: input.propagate,
+            grantedBy: ctx.session.user.id,
+          },
+        );
+        await writeAudit(
+          tx,
+          ctx.session.user.id,
+          'grant_set',
+          'lembaga',
+          input.lembagaId,
+          `Beri akses Admin Lembaga ke ${target.email}`,
+          {
+            grantId,
+            targetUserId: target.id,
+            lembagaId: input.lembagaId,
+            features: input.features,
+            previousFeatures,
+            propagate: input.propagate,
+            via: 'owner-ui',
+          },
+        );
+      });
 
       return { success: true };
     }),
@@ -423,53 +401,34 @@ export const adminGrantRouter = createTRPCRouter({
         });
       }
 
-      const existing = await ctx.db.query.accessGrant.findFirst({
-        where: and(
-          eq(accessGrant.periodId, input.eventId),
-          eq(accessGrant.userId, target.id),
-        ),
+      await ctx.db.transaction(async (tx) => {
+        const { grantId, previousFeatures } = await setGrant(
+          tx,
+          { periodId: input.eventId },
+          {
+            userId: target.id,
+            features: input.features,
+            grantedBy: ctx.session.user.id,
+          },
+        );
+        await writeAudit(
+          tx,
+          ctx.session.user.id,
+          'grant_set',
+          'event',
+          input.eventId,
+          `Beri akses Admin Kepanitiaan ke ${target.email}`,
+          {
+            grantId,
+            targetUserId: target.id,
+            lembagaId: ctx.lembagaId,
+            periodId: input.eventId,
+            features: input.features,
+            previousFeatures,
+            via: 'owner-ui',
+          },
+        );
       });
-
-      const values = {
-        status: 'active' as const,
-        features: input.features,
-        grantedBy: ctx.session.user.id,
-        revokedAt: null,
-        revokedBy: null,
-      };
-      let grantId: string;
-      if (existing) {
-        await ctx.db
-          .update(accessGrant)
-          .set(values)
-          .where(eq(accessGrant.id, existing.id));
-        grantId = existing.id;
-      } else {
-        const [created] = await ctx.db
-          .insert(accessGrant)
-          .values({ periodId: input.eventId, userId: target.id, ...values })
-          .returning({ id: accessGrant.id });
-        grantId = created!.id;
-      }
-
-      await writeAudit(
-        ctx.db,
-        ctx.session.user.id,
-        'grant_set',
-        'event',
-        input.eventId,
-        `Beri akses Admin Kepanitiaan ke ${target.email}`,
-        {
-          grantId,
-          targetUserId: target.id,
-          lembagaId: ctx.lembagaId,
-          periodId: input.eventId,
-          features: input.features,
-          previousFeatures:
-            existing?.status === 'active' ? existing.features : null,
-          via: 'owner-ui',
-        },
-      );
 
       return { success: true };
     }),

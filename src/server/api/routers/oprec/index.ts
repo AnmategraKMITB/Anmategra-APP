@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, count, desc, eq, inArray, max } from 'drizzle-orm';
 import { MAX_RULES } from '~/lib/forms/conditions';
 import { oprecLifecycle } from '~/lib/lifecycle/oprec';
+import { settingsPatchProblem } from '~/lib/oprec/setting-locks';
 import { waveOverlapMessage } from '~/lib/oprec/waves';
 import { transition } from '~/server/api/lifecycle';
 import {
@@ -30,7 +31,6 @@ import {
   ReorderDivisionsInputSchema,
   ReplaceEligibilityInputSchema,
   ReplaceWavesInputSchema,
-  SaveSetupInputSchema,
   SetRecruitmentStatusInputSchema,
   SetSectionBindingsInputSchema,
   UpdateRecruitmentInputSchema,
@@ -67,9 +67,6 @@ import {
 import { setupProcedures } from './setup';
 
 const OK = { success: true };
-
-/** Kolom yang tak boleh berubah setelah ada pendaftar (agar pilihan lama tetap sah). */
-const LOCKED_AFTER_APPLICATIONS = ['minChoices', 'maxChoices'] as const;
 
 /** Kolom yang ikut menentukan skor dan status otomatis tiap pilihan. */
 const AFFECTS_SCORING = [
@@ -211,14 +208,11 @@ export const oprecRouter = createTRPCRouter({
             message: 'Batas pilihan minimum tidak boleh melebihi maksimum.',
           });
         }
-        const changesLocked = LOCKED_AFTER_APPLICATIONS.some(
-          (key) => patch[key] !== undefined && patch[key] !== current[key],
-        );
-        if (changesLocked && (await countApplications(tx, current.id)) > 0) {
-          conflict(
-            'Jumlah pilihan tidak bisa diubah setelah ada yang mendaftar.',
-          );
-        }
+        const locked = settingsPatchProblem(current, patch, {
+          applications: await countApplications(tx, current.id),
+          placementState: current.placementState,
+        });
+        if (locked) conflict(locked);
         if (Object.keys(patch).length > 0) {
           await tx
             .update(recruitment)
@@ -262,24 +256,11 @@ export const oprecRouter = createTRPCRouter({
               input.status === 'draft'
                 ? await countApplications(tx, current.id)
                 : 0,
+            placementState: current.placementState,
           },
         });
         await syncFormToOprec(tx, current.formId, input.status);
       });
-      return OK;
-    }),
-
-  saveSetup: oprecScopedProcedure
-    .input(SaveSetupInputSchema)
-    .output(OkOutputSchema)
-    .mutation(async ({ ctx, input }) => {
-      await ctx.db
-        .update(recruitment)
-        .set({
-          setupAnswers: input.answers,
-          ...(input.complete ? { setupCompletedAt: new Date() } : {}),
-        })
-        .where(eq(recruitment.id, input.recruitmentId));
       return OK;
     }),
 

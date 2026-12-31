@@ -3,7 +3,6 @@ import { alias } from 'drizzle-orm/pg-core';
 import { isWithinDeadline } from '~/lib/forms/grace';
 import {
   type ApplicantProfile,
-  type EligibilityRule,
   eligibilityMessage,
   evaluateEligibility,
 } from '~/lib/oprec/eligibility';
@@ -21,7 +20,12 @@ import {
 } from '~/server/db/schema';
 
 import { ROOT_DEPTH } from '../organization/tree';
-import { type Database, type Queryable } from './services';
+import {
+  type Database,
+  PERIOD_ENDED,
+  type Queryable,
+  isPeriodEnded,
+} from './services';
 
 export type OprecDivision = {
   id: string;
@@ -141,6 +145,7 @@ export type ApplyGate = {
 
 /**
  * Apakah `userId` boleh mengirim form oprec sekarang: oprec harus terbuka,
+ * kegiatannya belum selesai,
  * berada di dalam gelombang (bila ada gelombang), dan syarat terpenuhi.
  */
 export async function checkApplyGate(
@@ -161,6 +166,14 @@ export async function checkApplyGate(
       wave: null,
     };
   }
+  if (await isPeriodEnded(db, rec.periodId)) {
+    return {
+      canApply: false,
+      eligible: true,
+      reason: PERIOD_ENDED,
+      wave: null,
+    };
+  }
   const wave = waves.length > 0 ? currentWave(waves, now) : null;
   if (waves.length > 0 && !wave) {
     return {
@@ -176,11 +189,7 @@ export async function checkApplyGate(
     .where(eq(recruitmentEligibilityRule.recruitmentId, rec.id));
   if (rules.length > 0) {
     const profile = await loadApplicantProfile(db, userId);
-    const result = evaluateEligibility(
-      rec.eligibilityMatch,
-      rules as EligibilityRule[],
-      profile,
-    );
+    const result = evaluateEligibility(rec.eligibilityMatch, rules, profile);
     if (!result.eligible) {
       return {
         canApply: false,

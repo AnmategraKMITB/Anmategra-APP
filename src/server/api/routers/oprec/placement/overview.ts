@@ -15,7 +15,7 @@ import {
 import { z } from 'zod';
 import { nextMoves } from '~/lib/lifecycle/define';
 import { placementLifecycle } from '~/lib/lifecycle/placement';
-import { type Decision, deriveChoiceStage } from '~/lib/oprec/allocation';
+import { deriveChoiceStage, planSeats } from '~/lib/oprec/allocation';
 import { effectiveStatus } from '~/lib/oprec/scoring';
 import { oprecAssessProcedure } from '~/server/api/trpc';
 import {
@@ -33,10 +33,10 @@ import {
 
 import { canDecideDivision, canSeeSensitive } from '../assess-access';
 import { type Queryable, notFound } from '../services';
+import { loadSeatChoices } from './seats';
 import {
   type ChoiceRow,
   PlacementIdInput,
-  type Status,
   acceptedByDivision,
   assertDecider,
   displayName,
@@ -165,7 +165,7 @@ export const overviewProcedures = {
             id: row.id,
             rank: row.rank,
             status: effectiveStatus(
-              row.status as Status,
+              row.status,
               row.overrideStatus === null
                 ? null
                 : {
@@ -174,7 +174,7 @@ export const overviewProcedures = {
                     scoreAtOverride: null,
                   },
             ),
-            decision: (row.decision as Decision | null) ?? null,
+            decision: row.decision ?? null,
           })),
           { staged: ctx.recruitment.stagedPlacement },
         );
@@ -221,6 +221,7 @@ export const overviewProcedures = {
         /** Perpindahan keadaan dari sini, dengan alasan bila belum boleh. */
         moves: nextMoves(placementLifecycle, state, {
           resultsReleased: ctx.recruitment.resultsReleasedAt !== null,
+          oprecStatus: ctx.recruitment.status,
         }),
         canFinalize:
           access.isAdmin && state === 'masa_banding' && blockers.length === 0,
@@ -343,6 +344,19 @@ export const overviewProcedures = {
         pageRows.map((row) => row.id),
         canSeeSensitive(ctx.assess),
       );
+      // Nomor cadangan dihitung dari seluruh oprec, bukan hanya halaman ini.
+      const reserveOf = new Map<string, { position: number; tied: boolean }>();
+      if (ctx.recruitment.placementMethod === 'manual') {
+        const plan = planSeats(
+          await loadSeatChoices(ctx.db, ctx.recruitment.id),
+          { staged: ctx.recruitment.stagedPlacement },
+        );
+        for (const { candidates } of plan.values()) {
+          for (const { choice, position, tied } of candidates) {
+            reserveOf.set(choice.id, { position, tied });
+          }
+        }
+      }
 
       return {
         total,
@@ -382,6 +396,9 @@ export const overviewProcedures = {
                 label: choice.divisionLabel,
                 score: choice.score,
                 status: choice.status,
+                statusReason: choice.statusReason,
+                /** Nomor cadangan di divisinya, atau null bila bukan kandidat. */
+                reserve: reserveOf.get(choice.id) ?? null,
                 overridden: choice.overridden,
                 overrideReason: choice.overrideReason,
                 stage: stage?.stage ?? 'tertutup',
@@ -509,7 +526,7 @@ export const overviewProcedures = {
         .orderBy(desc(recruitmentLog.created_at))
         .limit(200);
       return rows.map((row) => {
-        const detail = { ...(row.detail ?? {}) };
+        const detail = { ...row.detail };
         if (detail.sensitive === true) {
           delete detail.reason;
           delete detail.note;

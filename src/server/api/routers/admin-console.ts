@@ -16,6 +16,7 @@ import {
   ADMIN_PERMISSIONS,
   type AdminPermission,
 } from '~/server/api/admin-permissions';
+import { grantOf, revokeActiveGrant, setGrant } from '~/server/api/grants';
 import { periodHasMembers } from '~/server/api/routers/organization/membership';
 import { assertConfirmEmail } from '~/server/api/superadmin';
 import {
@@ -95,7 +96,7 @@ async function findUserByIdentifier(db: Db, identifier: string) {
 }
 
 async function audit(
-  db: Db,
+  db: Pick<Db, 'insert'>,
   actorId: string,
   action: string,
   entityType: string,
@@ -465,7 +466,7 @@ export const adminConsoleRouter = createTRPCRouter({
           }
 
           await audit(
-            tx as unknown as Db,
+            tx,
             ctx.session.user.id,
             'user_create',
             'user',
@@ -591,7 +592,7 @@ export const adminConsoleRouter = createTRPCRouter({
           }
 
           await audit(
-            tx as unknown as Db,
+            tx,
             ctx.session.user.id,
             'user_update',
             'user',
@@ -918,7 +919,7 @@ export const adminConsoleRouter = createTRPCRouter({
           }
 
           await audit(
-            tx as unknown as Db,
+            tx,
             ctx.session.user.id,
             'lembaga_update',
             'lembaga',
@@ -963,7 +964,7 @@ export const adminConsoleRouter = createTRPCRouter({
         .returning({ id: events.id });
 
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'event_create',
         'event',
@@ -998,7 +999,7 @@ export const adminConsoleRouter = createTRPCRouter({
         .where(eq(events.id, id));
 
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'event_update',
         'event',
@@ -1026,7 +1027,7 @@ export const adminConsoleRouter = createTRPCRouter({
       }
       await ctx.db.delete(events).where(eq(events.id, input.id));
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'event_delete',
         'event',
@@ -1083,7 +1084,7 @@ export const adminConsoleRouter = createTRPCRouter({
       }
 
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'lembaga_profile_upsert',
         'lembaga',
@@ -1100,7 +1101,7 @@ export const adminConsoleRouter = createTRPCRouter({
         .delete(profilLembaga)
         .where(eq(profilLembaga.id, input.profilId));
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'lembaga_profile_delete',
         'profil_lembaga',
@@ -1211,10 +1212,7 @@ export const adminConsoleRouter = createTRPCRouter({
   grantSet: adminPermissionProcedure('access.write')
     .input(AdminGrantSetInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const target = await findUserByIdentifier(
-        ctx.db as unknown as Db,
-        input.identifier,
-      );
+      const target = await findUserByIdentifier(ctx.db, input.identifier);
       if (!target) {
         throw new TRPCError({
           code: 'NOT_FOUND',
@@ -1238,85 +1236,63 @@ export const adminConsoleRouter = createTRPCRouter({
 
       const scope =
         input.kind === 'lembaga'
-          ? { lembagaId: input.targetId, periodId: null }
-          : { lembagaId: null, periodId: input.targetId };
-      const [existing] = await ctx.db
-        .select({ id: accessGrant.id })
-        .from(accessGrant)
-        .where(
-          and(
-            eq(accessGrant.userId, target.id),
-            input.kind === 'lembaga'
-              ? eq(accessGrant.lembagaId, input.targetId)
-              : eq(accessGrant.periodId, input.targetId),
-          ),
+          ? { lembagaId: input.targetId }
+          : { periodId: input.targetId };
+      const actorId = ctx.session.user.id;
+      await ctx.db.transaction(async (tx) => {
+        if (input.revoke) {
+          const revoked = await revokeActiveGrant(
+            tx,
+            grantOf(scope, target.id),
+            actorId,
+          );
+          if (!revoked) return;
+        } else {
+          await setGrant(tx, scope, {
+            userId: target.id,
+            features: input.features,
+            propagate: input.propagate,
+            grantedBy: actorId,
+          });
+        }
+        await audit(
+          tx,
+          actorId,
+          input.revoke ? 'grant_revoke' : 'grant_set',
+          input.kind,
+          input.targetId,
+          `${input.revoke ? 'Mencabut' : 'Memberi'} akses ${input.features.join(', ')} ${input.kind} untuk ${target.email}`,
+          {
+            identifier: input.identifier,
+            targetId: input.targetId,
+            features: input.features,
+          },
         );
-
-      if (existing) {
-        await ctx.db
-          .update(accessGrant)
-          .set(
-            input.revoke
-              ? {
-                  status: 'revoked',
-                  revokedAt: new Date(),
-                  revokedBy: ctx.session.user.id,
-                }
-              : {
-                  status: 'active',
-                  features: input.features,
-                  propagate: input.propagate,
-                  revokedAt: null,
-                  revokedBy: null,
-                  grantedBy: ctx.session.user.id,
-                },
-          )
-          .where(eq(accessGrant.id, existing.id));
-      } else if (!input.revoke) {
-        await ctx.db.insert(accessGrant).values({
-          userId: target.id,
-          ...scope,
-          features: input.features,
-          propagate: input.propagate,
-          grantedBy: ctx.session.user.id,
-        });
-      }
-
-      await audit(
-        ctx.db as unknown as Db,
-        ctx.session.user.id,
-        input.revoke ? 'grant_revoke' : 'grant_set',
-        input.kind,
-        input.targetId,
-        `${input.revoke ? 'Mencabut' : 'Memberi'} akses ${input.features.join(', ')} ${input.kind} untuk ${target.email}`,
-        {
-          identifier: input.identifier,
-          targetId: input.targetId,
-          features: input.features,
-        },
-      );
+      });
       return { success: true };
     }),
 
+  /** Mencabut ulang hibah yang sudah dicabut tidak mengubah apa pun. */
   grantRevokeById: adminPermissionProcedure('access.write')
     .input(AdminGrantRevokeInputSchema)
     .mutation(async ({ ctx, input }) => {
-      await ctx.db
-        .update(accessGrant)
-        .set({
-          status: 'revoked',
-          revokedAt: new Date(),
-          revokedBy: ctx.session.user.id,
-        })
-        .where(eq(accessGrant.id, input.grantId));
-      await audit(
-        ctx.db as unknown as Db,
-        ctx.session.user.id,
-        'grant_revoke',
-        'grant',
-        input.grantId,
-        'Mencabut akses',
-      );
+      const actorId = ctx.session.user.id;
+      await ctx.db.transaction(async (tx) => {
+        const revoked = await revokeActiveGrant(
+          tx,
+          eq(accessGrant.id, input.grantId),
+          actorId,
+        );
+        if (!revoked) return;
+        await audit(
+          tx,
+          actorId,
+          'grant_revoke',
+          'grant',
+          input.grantId,
+          'Mencabut akses',
+        );
+      });
       return { success: true };
     }),
 
@@ -1342,10 +1318,7 @@ export const adminConsoleRouter = createTRPCRouter({
   operatorPermissionSet: adminPermissionProcedure('access.write')
     .input(AdminOperatorPermissionSetInputSchema)
     .mutation(async ({ ctx, input }) => {
-      const target = await findUserByIdentifier(
-        ctx.db as unknown as Db,
-        input.identifier,
-      );
+      const target = await findUserByIdentifier(ctx.db, input.identifier);
       if (!target)
         throw new TRPCError({
           code: 'NOT_FOUND',
@@ -1399,7 +1372,7 @@ export const adminConsoleRouter = createTRPCRouter({
         });
       }
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'admin_permission_set',
         'user',
@@ -1418,7 +1391,7 @@ export const adminConsoleRouter = createTRPCRouter({
         .set({ revokedAt: new Date(), revokedBy: ctx.session.user.id })
         .where(eq(adminPermission.userId, input.userId));
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'admin_permission_revoke',
         'user',
@@ -1473,7 +1446,7 @@ export const adminConsoleRouter = createTRPCRouter({
         });
       }
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'membership_upsert',
         'lembaga',
@@ -1490,7 +1463,7 @@ export const adminConsoleRouter = createTRPCRouter({
         .delete(lembagaMembership)
         .where(eq(lembagaMembership.id, input.membershipId));
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'membership_remove',
         'membership',
@@ -1530,7 +1503,7 @@ export const adminConsoleRouter = createTRPCRouter({
         throw error;
       }
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'placement_add',
         'placement',
@@ -1545,7 +1518,7 @@ export const adminConsoleRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       await ctx.db.delete(placement).where(eq(placement.id, input.placementId));
       await audit(
-        ctx.db as unknown as Db,
+        ctx.db,
         ctx.session.user.id,
         'placement_remove',
         'placement',

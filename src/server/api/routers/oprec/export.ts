@@ -1,6 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { blindCode } from '~/lib/oprec/scoring';
+import { blindCode, effectiveReason } from '~/lib/oprec/scoring';
 import { oprecAssessProcedure } from '~/server/api/trpc';
 import {
   type GateState,
@@ -111,6 +111,7 @@ export const exportProcedures = {
             rank: applicationChoice.rank,
             score: applicationChoice.score,
             computedStatus: applicationChoice.computedStatus,
+            statusReason: applicationChoice.statusReason,
           })
           .from(applicationChoice)
           .innerJoin(
@@ -243,6 +244,12 @@ export const exportProcedures = {
                     : round2(Number(choice.score)),
                 status: choice
                   ? (overrideOf.get(choice.id) ?? choice.computedStatus)
+                  : null,
+                statusReason: choice
+                  ? effectiveReason(
+                      choice.statusReason,
+                      overrideOf.has(choice.id),
+                    )
                   : null,
                 overridden: choice ? overrideOf.has(choice.id) : false,
                 done,

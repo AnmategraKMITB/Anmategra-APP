@@ -59,6 +59,8 @@ export async function resetDb(db: TestDb) {
 export async function raceWithCommittedUpdate<T>(
   update: (tx: postgres.ReservedSql) => Promise<unknown>,
   call: () => Promise<T>,
+  /** Dijalankan saat `call` sudah tertahan, sebelum commit. */
+  beforeCommit?: (tx: postgres.ReservedSql) => Promise<unknown>,
 ): Promise<T> {
   const other = postgres(TEST_DATABASE_URL, { max: 2, onnotice: silentNotice });
   try {
@@ -81,6 +83,7 @@ export async function raceWithCommittedUpdate<T>(
       if ((row?.n ?? 0) > 0) break;
       await new Promise((resolve) => setTimeout(resolve, 20));
     }
+    await beforeCommit?.(tx);
     await tx`commit`;
     tx.release();
 

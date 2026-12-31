@@ -40,7 +40,7 @@ export const STATUS_ACTION = {
     label: 'Tutup pendaftaran',
     pending: 'Menutup…',
     confirm:
-      'Formulir berhenti menerima jawaban. Pendaftar tanpa gelombang mulai bisa dinilai di tab Nilai. Pendaftaran bisa dibuka lagi kapan saja.',
+      'Formulir berhenti menerima jawaban. Pendaftar tanpa gelombang mulai bisa dinilai di tab Nilai. Pendaftaran bisa dibuka lagi selama penempatan masih berjalan.',
   },
   closed: {
     to: 'open',
@@ -65,18 +65,6 @@ export const STATUS_ACTION = {
  */
 export const waveTitle = (label: string) =>
   `Gelombang ${label.trim().replace(/^gelombang\s+/i, '')}`;
-
-/**
- * Tab Penempatan terkunci sampai pendaftaran ditutup atau ada minimal satu
- * pendaftar (#346). Mengembalikan alasan, atau null bila terbuka.
- */
-export const placementLockReason = (
-  status: 'draft' | 'open' | 'closed',
-  applicantCount: number,
-) =>
-  status === 'closed' || applicantCount > 0
-    ? null
-    : 'Terkunci sampai pendaftaran ditutup atau ada minimal satu pendaftar.';
 
 /**
  * Metode prioritas selama penempatan berjalan: keputusan diisi dari tab

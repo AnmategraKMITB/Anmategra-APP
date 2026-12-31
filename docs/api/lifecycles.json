@@ -45,17 +45,13 @@
         "from": "draft",
         "to": "open",
         "guarded": true,
-        "when": "pengaturan lengkap"
-      },
-      {
-        "from": "draft",
-        "to": "closed"
+        "when": "penempatan berjalan dan pengaturan lengkap"
       },
       {
         "from": "open",
         "to": "draft",
         "guarded": true,
-        "when": "belum ada pendaftar"
+        "when": "belum ada pendaftar dan penempatan berjalan"
       },
       {
         "from": "open",
@@ -65,13 +61,13 @@
         "from": "closed",
         "to": "open",
         "guarded": true,
-        "when": "pengaturan lengkap"
+        "when": "penempatan berjalan dan pengaturan lengkap"
       },
       {
         "from": "closed",
         "to": "draft",
         "guarded": true,
-        "when": "belum ada pendaftar"
+        "when": "belum ada pendaftar dan penempatan berjalan"
       }
     ]
   },
@@ -85,7 +81,9 @@
     "moves": [
       {
         "from": "berjalan",
-        "to": "masa_banding"
+        "to": "masa_banding",
+        "guarded": true,
+        "when": "pendaftaran sudah ditutup"
       },
       {
         "from": "masa_banding",
@@ -167,15 +165,7 @@
       },
       {
         "from": "Open",
-        "to": "Closed"
-      },
-      {
-        "from": "Open",
         "to": "Draft"
-      },
-      {
-        "from": "Open",
-        "to": "Backlog"
       },
       {
         "from": "Open",
@@ -183,35 +173,7 @@
       },
       {
         "from": "In Progress",
-        "to": "Open"
-      },
-      {
-        "from": "In Progress",
         "to": "Resolved"
-      },
-      {
-        "from": "In Progress",
-        "to": "Closed"
-      },
-      {
-        "from": "In Progress",
-        "to": "Backlog"
-      },
-      {
-        "from": "Resolved",
-        "to": "Open"
-      },
-      {
-        "from": "Resolved",
-        "to": "Closed"
-      },
-      {
-        "from": "Resolved",
-        "to": "Backlog"
-      },
-      {
-        "from": "Closed",
-        "to": "Open"
       },
       {
         "from": "Closed",
@@ -227,15 +189,7 @@
       },
       {
         "from": "Closed",
-        "to": "Backlog"
-      },
-      {
-        "from": "Closed",
         "to": "Reported"
-      },
-      {
-        "from": "Draft",
-        "to": "Open"
       },
       {
         "from": "Draft",
@@ -247,19 +201,7 @@
       },
       {
         "from": "Draft",
-        "to": "Closed"
-      },
-      {
-        "from": "Draft",
-        "to": "Backlog"
-      },
-      {
-        "from": "Draft",
         "to": "Reported"
-      },
-      {
-        "from": "Backlog",
-        "to": "Open"
       },
       {
         "from": "Backlog",
@@ -268,10 +210,6 @@
       {
         "from": "Backlog",
         "to": "Resolved"
-      },
-      {
-        "from": "Backlog",
-        "to": "Closed"
       },
       {
         "from": "Backlog",
@@ -283,23 +221,11 @@
       },
       {
         "from": "Reported",
-        "to": "Open"
-      },
-      {
-        "from": "Reported",
         "to": "In Progress"
       },
       {
         "from": "Reported",
         "to": "Resolved"
-      },
-      {
-        "from": "Reported",
-        "to": "Closed"
-      },
-      {
-        "from": "Reported",
-        "to": "Backlog"
       }
     ]
   }

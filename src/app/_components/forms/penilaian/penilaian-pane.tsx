@@ -13,6 +13,7 @@ import { useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Input } from '~/components/ui/input';
 import { richTextToPlain } from '~/lib/forms/rich-text';
+import { assessmentLockReason } from '~/lib/oprec/setting-locks';
 import { cn } from '~/lib/utils';
 import { type RouterOutputs, api } from '~/trpc/react';
 
@@ -62,6 +63,7 @@ function CriterionCard({
   total,
   fields,
   moving,
+  locked,
   onMove,
   onEdit,
   onDelete,
@@ -71,6 +73,7 @@ function CriterionCard({
   total: number;
   fields: CriteriaListOutput['fields'];
   moving: boolean;
+  locked: boolean;
   onMove: (delta: number) => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -150,7 +153,13 @@ function CriterionCard({
       ) : null}
 
       <div className="mt-3 flex flex-wrap items-center gap-1">
-        <Button type="button" variant="ghost" size="sm" onClick={onEdit}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={locked}
+          onClick={onEdit}
+        >
           <Pencil /> Ubah
         </Button>
         <Button
@@ -158,6 +167,7 @@ function CriterionCard({
           variant="ghost"
           size="sm"
           className="text-danger-dark hover:text-danger-dark"
+          disabled={locked}
           onClick={() => setConfirming(true)}
         >
           <Trash2 /> Hapus
@@ -227,6 +237,7 @@ export function PenilaianPane() {
   const activeSlot =
     slots.find((slot) => slot.scope === slotScope) ?? slots[0] ?? null;
   const applicationCount = overview.data?.applicationCount ?? 0;
+  const lockReason = overview.data ? assessmentLockReason(overview.data) : null;
   const search = query.trim().toLowerCase();
   const visibleSlots =
     search === ''
@@ -362,6 +373,12 @@ export function PenilaianPane() {
           </div>
         </div>
 
+        {lockReason ? (
+          <p className="rounded-xl bg-warning-light p-3 text-sm text-warning-dark">
+            {lockReason}
+          </p>
+        ) : null}
+
         {view === 'kanvas' ? (
           <>
             <RopeCanvas
@@ -421,6 +438,7 @@ export function PenilaianPane() {
                   type="button"
                   variant="dark_blue"
                   size="sm"
+                  disabled={lockReason !== null}
                   onClick={() => {
                     setEditing(null);
                     setCriterionOpen(true);
@@ -470,6 +488,7 @@ export function PenilaianPane() {
                     total={activeSlot.criteria.length}
                     fields={fields}
                     moving={reorder.isPending}
+                    locked={lockReason !== null}
                     onMove={(delta) => move(activeSlot, index, delta)}
                     onEdit={() => {
                       setEditing(criterion);

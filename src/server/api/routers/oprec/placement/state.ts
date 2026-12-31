@@ -11,7 +11,6 @@ import {
   FINAL_NOTIFICATION_KIND,
   notifyResultsReleased,
 } from '../result-notification';
-import { notFound } from '../services';
 import {
   acceptedByDivision,
   assertAdmin,
@@ -19,7 +18,11 @@ import {
   loadPlacementDivisions,
   openTransferRows,
 } from './shared';
-import { moveAcceptance } from './writes';
+import {
+  assertPlacementUnlocked,
+  lockPlacement,
+  moveAcceptance,
+} from './writes';
 
 export const stateProcedures = {
   setPlacementState: oprecAssessProcedure
@@ -34,18 +37,15 @@ export const stateProcedures = {
     .mutation(async ({ ctx, input }) => {
       assertAdmin(ctx.assess);
       return ctx.db.transaction(async (tx) => {
-        const [rec] = await tx
-          .select()
-          .from(recruitment)
-          .where(eq(recruitment.id, ctx.recruitment.id))
-          .for('update');
-        if (!rec) notFound('Oprec tidak ditemukan.');
+        const rec = await lockPlacement(tx, ctx.recruitment.id);
+        await assertPlacementUnlocked(tx, rec);
         const current = rec.placementState;
         if (current === input.state) {
           return { success: true, state: current } as const;
         }
         const lifecycleCtx = {
           resultsReleased: rec.resultsReleasedAt !== null,
+          oprecStatus: rec.status,
         };
         assertMove(placementLifecycle, current, input.state, lifecycleCtx);
 

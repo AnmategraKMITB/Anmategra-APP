@@ -11,14 +11,12 @@ import {
   choiceStatusOverride,
   placement,
   placementDecision,
-  recruitment,
   recruitmentDivision,
 } from '~/server/db/schema';
 
 import { logAction } from '../log';
 import { type Queryable, conflict, notFound, pgCode } from '../services';
 import {
-  NOT_FINAL,
   type PlacementDivision,
   type Status,
   assertAdmin,
@@ -29,7 +27,13 @@ import {
   loadChoices,
   loadPlacementDivisions,
 } from './shared';
-import { lockApplication, moveAcceptance, writeDecision } from './writes';
+import {
+  lockAppealPlacement,
+  lockApplication,
+  lockUnfinishedPlacement,
+  moveAcceptance,
+  writeDecision,
+} from './writes';
 
 type DecisionChoice = {
   applicationId: string;
@@ -104,7 +108,7 @@ async function loadChoiceForDecision(
     id: sibling.id,
     rank: sibling.rank,
     status: effectiveStatus(
-      sibling.status as Status,
+      sibling.status,
       sibling.overrideStatus === null
         ? null
         : {
@@ -113,7 +117,7 @@ async function loadChoiceForDecision(
             scoreAtOverride: null,
           },
     ),
-    decision: (sibling.decision as Decision | null) ?? null,
+    decision: sibling.decision ?? null,
   }));
   const found = siblings.find((sibling) => sibling.id === choiceId);
 
@@ -158,20 +162,8 @@ export const decisionProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
       return ctx.db.transaction(async (tx) => {
-        const [locked] = await tx
-          .select({
-            id: recruitment.id,
-            placementMethod: recruitment.placementMethod,
-            placementState: recruitment.placementState,
-          })
-          .from(recruitment)
-          .where(eq(recruitment.id, ctx.recruitment.id))
-          .for('update');
-        if (!locked) notFound('Oprec tidak ditemukan.');
+        const locked = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
         assertManualPlacement(locked);
 
         const loaded = await loadChoiceForDecision(
@@ -187,7 +179,7 @@ export const decisionProcedures = {
             status: choice.status,
             decision: choice.decision,
           })),
-          { staged: ctx.recruitment.stagedPlacement },
+          { staged: locked.stagedPlacement },
         );
         const stage = stages.get(input.choiceId)?.stage ?? 'tertutup';
         if (stage === 'tertutup') {
@@ -315,13 +307,12 @@ export const decisionProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.recruitment.placementState !== 'masa_banding') {
-        throw new TRPCError({
-          code: 'BAD_REQUEST',
-          message: 'Banding hanya dibuka selama masa banding.',
-        });
-      }
       return ctx.db.transaction(async (tx) => {
+        await lockAppealPlacement(
+          tx,
+          ctx.recruitment.id,
+          'Banding hanya dibuka selama masa banding.',
+        );
         const loaded = await loadChoiceForDecision(
           tx,
           ctx.recruitment.id,
@@ -404,11 +395,9 @@ export const decisionProcedures = {
     )
     .mutation(async ({ ctx, input }) => {
       assertAdmin(ctx.assess);
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
-      assertManualPlacement(ctx.recruitment);
       return ctx.db.transaction(async (tx) => {
+        const locked = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
+        assertManualPlacement(locked);
         const [app] = await tx
           .select({
             userId: application.userId,

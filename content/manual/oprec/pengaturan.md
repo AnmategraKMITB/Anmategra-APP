@@ -32,6 +32,11 @@ oprec, di sebelah tombol **Formulir**.
 Menutup dan membuka lagi pendaftaran meminta konfirmasi lebih dulu. Oprec yang
 sudah punya pendaftar tidak bisa kembali ke **Draf**.
 
+Pendaftaran hanya bisa dibuka lagi selama penempatan masih **Berjalan**. Jika
+penempatan sudah masuk **Masa banding** atau **Final**, tarik rilis hasil bila
+sudah dirilis, lalu kembalikan penempatan ke **Berjalan**. Kegiatan yang
+berstatus **Ended** tidak menerima pendaftaran.
+
 ## Kapan berkas bisa dinilai
 
 Bagian **Nilai** baru bisa diisi setelah:
@@ -63,7 +68,17 @@ Pengaturan dikelompokkan menjadi:
 - **Tim penilai** — ketua divisi dari organogram dan penilai tambahan.
 - **Penempatan dan hasil** — metode penempatan (**Manual** atau **Prioritas**,
   langsung tersimpan), penempatan bertahap, visibilitas antar divisi,
-  akses menu Hasil, rilis hasil ke pendaftar, dan closerec.
+  akses menu Hasil, dan closerec.
+
+Sebagian isian terkunci mengikuti keadaan oprec:
+
+| Isian                                                       | Terkunci sejak           |
+| ----------------------------------------------------------- | ------------------------ |
+| Jumlah pilihan                                              | Ada pendaftar            |
+| Cara penilaian, kriteria, tim penilai, dan tahap penempatan | Penempatan masuk banding |
+| Closerec                                                    | Penempatan final         |
+
+Untuk membuka kunci penilaian, kembalikan penempatan ke **Berjalan**.
 
 > [!WARNING]
 > Mengubah cara status ditentukan (metode, nilai minimum, sumber nilai, bobot,
