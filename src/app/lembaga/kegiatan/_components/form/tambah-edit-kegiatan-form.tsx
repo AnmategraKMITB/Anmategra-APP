@@ -254,6 +254,19 @@ const TambahEditKegiatanForm = ({
 
   const isValid = form.formState.isValid;
 
+  // Kegiatan yang selesai menolak pendaftar, jadi oprec yang masih dibuka ikut
+  // berhenti. Tanpa akses oprec, peringatan ini cukup tidak tampil.
+  const status = useWatch({ control: form.control, name: 'status' });
+  const ending =
+    isEditMode && status === 'Ended' && kegiatan.status !== 'Ended';
+  const oprecs = api.oprec.list.useQuery(
+    { eventId: kegiatan?.id ?? '' },
+    { enabled: ending, retry: false },
+  );
+  const openOprecs = ending
+    ? (oprecs.data ?? []).filter((row) => row.status === 'open')
+    : [];
+
   const startDate = useWatch({ control: form.control, name: 'start_date' });
   const organogramImage = useWatch({
     control: form.control,
@@ -465,6 +478,12 @@ const TambahEditKegiatanForm = ({
                       <SelectItem value="Ended">Selesai</SelectItem>
                     </SelectContent>
                   </Select>
+                  {openOprecs.length > 0 ? (
+                    <output className="block rounded-lg bg-warning-light px-3 py-2 text-sm text-neutral-1000">
+                      Pendaftaran {openOprecs.map((row) => row.name).join(', ')}{' '}
+                      masih dibuka dan akan berhenti menerima pendaftar.
+                    </output>
+                  ) : null}
                   <FormMessage />
                 </FormItem>
               )}
