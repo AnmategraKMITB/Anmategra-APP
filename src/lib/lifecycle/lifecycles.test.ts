@@ -147,12 +147,24 @@ describe('supportLifecycle', () => {
     });
   });
 
-  it('status lama tanpa urutan tetap bebas, seperti sebelumnya', () => {
-    expect(check(supportLifecycle, 'Open', 'Draft', undefined).ok).toBe(true);
-    expect(check(supportLifecycle, 'Resolved', 'Closed', undefined).ok).toBe(
-      true,
-    );
-    expect(check(supportLifecycle, 'Backlog', 'Open', undefined).ok).toBe(true);
+  it('status lama hanya bisa pindah ke status yang dikenal papan (#584)', () => {
+    for (const from of ['Open', 'Closed', 'Backlog'] as const) {
+      expect(
+        supportLifecycle.states.filter(
+          (to) => check(supportLifecycle, from, to, undefined).ok,
+        ),
+      ).toEqual(['In Progress', 'Resolved', 'Draft', 'Reported']);
+    }
+  });
+
+  it('tidak ada yang bisa pindah ke status lama', () => {
+    for (const to of ['Open', 'Closed', 'Backlog'] as const) {
+      expect(check(supportLifecycle, 'Resolved', to, undefined)).toEqual({
+        ok: false,
+        code: 'BAD_REQUEST',
+        message: `Status laporan ${to} sudah tidak dipakai`,
+      });
+    }
   });
 });
 

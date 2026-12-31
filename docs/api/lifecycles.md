@@ -74,38 +74,20 @@ stateDiagram-v2
   state "In Progress" as In_Progress
   Open --> In_Progress
   Open --> Resolved
-  Open --> Closed
   Open --> Draft
-  Open --> Backlog
   Open --> Reported
-  In_Progress --> Open
   In_Progress --> Resolved
-  In_Progress --> Closed
-  In_Progress --> Backlog
-  Resolved --> Open
-  Resolved --> Closed
-  Resolved --> Backlog
-  Closed --> Open
   Closed --> In_Progress
   Closed --> Resolved
   Closed --> Draft
-  Closed --> Backlog
   Closed --> Reported
-  Draft --> Open
   Draft --> In_Progress
   Draft --> Resolved
-  Draft --> Closed
-  Draft --> Backlog
   Draft --> Reported
-  Backlog --> Open
   Backlog --> In_Progress
   Backlog --> Resolved
-  Backlog --> Closed
   Backlog --> Draft
   Backlog --> Reported
-  Reported --> Open
   Reported --> In_Progress
   Reported --> Resolved
-  Reported --> Closed
-  Reported --> Backlog
 ```

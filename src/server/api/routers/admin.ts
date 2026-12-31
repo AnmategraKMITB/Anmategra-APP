@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { eq, ilike, inArray } from 'drizzle-orm';
+import { eq, ilike, inArray, ne } from 'drizzle-orm';
 import { and, desc, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { supportLifecycle } from '~/lib/lifecycle/support';
@@ -27,7 +27,8 @@ export const adminRouter = createTRPCRouter({
           .from(support)
           .where(
             and(
-              inArray(support.status, ['In Progress', 'Resolved', 'Reported']), // Only include non-draft reports
+              // Draf milik pelapor; status lama ikut supaya tidak hilang.
+              ne(support.status, 'Draft'),
               input.status ? eq(support.status, input.status) : undefined,
               input.search
                 ? or(

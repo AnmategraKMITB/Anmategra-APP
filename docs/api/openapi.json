@@ -38892,13 +38892,10 @@
           "status": {
             "type": "string",
             "enum": [
-              "Open",
-              "In Progress",
-              "Resolved",
-              "Closed",
               "Draft",
-              "Backlog",
-              "Reported"
+              "Reported",
+              "In Progress",
+              "Resolved"
             ]
           }
         },

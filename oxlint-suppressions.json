@@ -1128,14 +1128,6 @@
       "count": 2
     }
   },
-  "src/app/_components/laporan/board/column-type.ts": {
-    "typescript/no-unsafe-type-assertion": {
-      "count": 2
-    },
-    "unicorn/prefer-set-has": {
-      "count": 1
-    }
-  },
   "src/app/_components/laporan/board/droppable.tsx": {
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -2977,9 +2969,6 @@
   "src/app/admin/[laporanId]/page.tsx": {
     "react-perf/jsx-no-new-array-as-prop": {
       "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
-      "count": 1
     }
   },
   "src/app/admin/layout.tsx": {
@@ -3905,11 +3894,8 @@
     "no-await-in-loop": {
       "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/consistent-function-scoping": {
       "count": 1
@@ -4081,11 +4067,8 @@
     "no-underscore-dangle": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 5
+      "count": 4
     },
     "unicorn/consistent-function-scoping": {
       "count": 4
@@ -4112,9 +4095,6 @@
   },
   "src/server/api/routers/alt-login.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "unicorn/prefer-set-has": {
       "count": 1
     }
   },

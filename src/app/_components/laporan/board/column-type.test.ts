@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canDropReport } from './column-type';
+import { canDropReport, toColumnType } from './column-type';
 
 describe('canDropReport', () => {
   it('pelapor hanya boleh mengurutkan Draf/Dilaporkan dan mengirim draf', () => {
@@ -21,5 +21,17 @@ describe('canDropReport', () => {
   it('tanpa kolom asal atau tujuan ditolak', () => {
     expect(canDropReport(true, undefined, 'Draft')).toBe(false);
     expect(canDropReport(false, 'Draft', undefined)).toBe(false);
+  });
+});
+
+describe('toColumnType', () => {
+  it('status lama tampil di Reported, status papan apa adanya', () => {
+    expect(['Open', 'Closed', 'Backlog'].map(toColumnType)).toEqual([
+      'Reported',
+      'Reported',
+      'Reported',
+    ]);
+    expect(toColumnType('Draft')).toBe('Draft');
+    expect(toColumnType('Resolved')).toBe('Resolved');
   });
 });

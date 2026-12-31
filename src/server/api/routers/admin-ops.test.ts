@@ -241,7 +241,7 @@ describe('peran diperiksa ulang ke basis data (token lama ditolak)', () => {
       ),
     ).toBe('FORBIDDEN');
     expect(await codeOf(console_(stale).stats())).toBe('FORBIDDEN');
-    expect(await codeOf(console_(stale).usersList({} as never))).toBe(
+    expect(await codeOf(console_(stale).usersList({}))).toBe(
       'FORBIDDEN',
     );
     expect(
@@ -605,11 +605,45 @@ describe('setReportStatus', () => {
     ).toBe('NOT_FOUND');
   });
 
-  it('status lama di luar urutan tetap bebas', async () => {
+  it('laporan berstatus lama tetap ditemukan dan bisa dipindahkan', async () => {
     const actor = await makeSuperadmin();
-    const id = await reportWith('Open');
-    await legacy(actor).setReportStatus({ id, status: 'Draft' });
-    expect(await statusOf(id)).toBe('Draft');
+    const ids = [
+      await reportWith('Open'),
+      await reportWith('Closed'),
+      await reportWith('Backlog'),
+    ];
+    await reportWith('Draft');
+    const { reports } = await legacy(actor).getAllReportsAdmin({});
+    expect(new Set(reports.map((r) => r.id))).toEqual(new Set(ids));
+
+    const targets = ['Reported', 'In Progress', 'Resolved'] as const;
+    await Promise.all(
+      ids.map((id, i) =>
+        legacy(actor).setReportStatus({ id, status: targets[i]! }),
+      ),
+    );
+    expect([
+      await statusOf(ids[0]!),
+      await statusOf(ids[1]!),
+      await statusOf(ids[2]!),
+    ]).toEqual([...targets]);
+  });
+
+  it('status di luar papan ditolak', async () => {
+    const actor = await makeSuperadmin();
+    const id = await reportWith('Reported');
+    const errors = await Promise.all(
+      (['Open', 'Closed', 'Backlog'] as const).map((status) =>
+        // @ts-expect-error status lama sengaja dikirim untuk diuji
+        errorOf(legacy(actor).setReportStatus({ id, status })),
+      ),
+    );
+    expect(errors.map((e) => e?.code)).toEqual([
+      'BAD_REQUEST',
+      'BAD_REQUEST',
+      'BAD_REQUEST',
+    ]);
+    expect(await statusOf(id)).toBe('Reported');
   });
 });
 

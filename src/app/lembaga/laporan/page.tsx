@@ -1,3 +1,4 @@
+import { toColumnType } from '~/app/_components/laporan/board/column-type';
 // Props Import
 import { type Report } from '~/app/_components/laporan/board/report-card';
 import { type ColumnProps } from '~/app/_components/laporan/board/report-column';
@@ -6,10 +7,6 @@ import { api } from '~/trpc/server';
 import { formatTanggal } from '~/utils/utils';
 
 type Status = 'Draft' | 'Reported' | 'In Progress' | 'Resolved';
-
-function isValidStatus(status: string): status is Status {
-  return ['Draft', 'Reported', 'In Progress', 'Resolved'].includes(status);
-}
 
 export default async function LaporanPage() {
   const data = await api.users.getAllReportsUser({});
@@ -22,17 +19,15 @@ export default async function LaporanPage() {
   };
 
   (data.reports || []).forEach((report) => {
-    if (isValidStatus(report.status)) {
-      reportsByStatus[report.status].push({
-        id: report.id,
-        name: report.subject,
-        date: formatTanggal(report.created_at),
-        category: report.urgent,
-        description: report.description,
-        urgent: report.urgent,
-        attachment: report.attachment,
-      });
-    }
+    reportsByStatus[toColumnType(report.status)].push({
+      id: report.id,
+      name: report.subject,
+      date: formatTanggal(report.created_at),
+      category: report.urgent,
+      description: report.description,
+      urgent: report.urgent,
+      attachment: report.attachment,
+    });
   });
 
   const finalData: ColumnProps[] = [

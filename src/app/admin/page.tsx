@@ -1,5 +1,6 @@
 // Props Import
 import { redirect } from 'next/navigation';
+import { toColumnType } from '~/app/_components/laporan/board/column-type';
 import { type ColumnProps } from '~/app/_components/laporan/board/report-column';
 // Components Import
 import { LaporanMainContainer } from '~/app/_components/laporan/laporan-main-container';
@@ -45,7 +46,7 @@ export default async function LaporanPage() {
     (status) => ({
       title: status as ColumnProps['title'],
       reports: reports
-        .filter((r) => r.status === status)
+        .filter((r) => toColumnType(r.status) === status)
         .map((r) => ({
           id: r.id,
           name: r.subject,
