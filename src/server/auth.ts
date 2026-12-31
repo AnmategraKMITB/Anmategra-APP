@@ -25,7 +25,6 @@ import { db } from '~/server/db';
 import {
   accounts,
   lembaga,
-  mahasiswa,
   sessions,
   users,
   verificationTokens,
@@ -151,15 +150,9 @@ export const authOptions: NextAuthOptions = {
           const nim = user.email.split('@')[0];
           const { jurusan, angkatan } = profileFromNim(parseInt(nim!));
 
-          // Check if mahasiswa record already exists (from add manual)
-          const existingMahasiswa = await db.query.mahasiswa.findFirst({
-            where: eq(mahasiswa.userId, user.id),
-          });
-
-          if (!existingMahasiswa) {
-            // Only insert if not added manually
-            await insertMahasiswa(user.id, parseInt(nim!), jurusan, angkatan);
-          }
+          // Akun sementara dari tambah manual tidak ditimpa; hanya status
+          // alumninya yang disusulkan bila NIM-nya masih menunggu.
+          await insertMahasiswa(user.id, parseInt(nim!), jurusan, angkatan);
 
           // Akun placeholder ber-NIM TPB (dari impor) milik orang ini ikut
           // digabung, beserta jabatan dan keanggotaannya.
@@ -285,7 +278,7 @@ export const authOptions: NextAuthOptions = {
         if (!user.email?.endsWith('@mahasiswa.itb.ac.id')) return false;
         // cek nim valid
         const nim = user.email.split('@')[0];
-        if (!nim || nim.length !== 8 || isNaN(parseInt(nim))) return false;
+        if (nim?.length !== 8 || isNaN(parseInt(nim))) return false;
       } else {
         return true;
       }
@@ -329,8 +322,7 @@ export const authOptions: NextAuthOptions = {
         }
 
         user.id = existingUser.id;
-        user.role =
-          (existingUser.role as 'admin' | 'lembaga' | 'mahasiswa') ?? user.role;
+        user.role = existingUser.role ?? user.role;
 
         return true;
       }

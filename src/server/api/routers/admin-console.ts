@@ -74,6 +74,7 @@ import {
   riwayatOrganisasi,
   users,
 } from '~/server/db/schema';
+import { takeInitialStatus } from '~/server/mahasiswa-record';
 
 type Db = typeof database;
 
@@ -453,7 +454,7 @@ export const adminConsoleRouter = createTRPCRouter({
               nama: input.name,
               jurusan: input.jurusan!,
               angkatan: input.angkatan!,
-              status: 'aktif',
+              status: await takeInitialStatus(tx, Number(input.nim)),
             });
           } else {
             await tx.insert(lembaga).values({
