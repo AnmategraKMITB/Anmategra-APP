@@ -1,6 +1,6 @@
 /**
- * Jaring pengaman perilaku penempatan sebelum `placement.ts` dipecah: tiap
- * procedure dipanggil lewat router dan diperiksa hasilnya di database.
+ * Jaring pengaman perilaku penempatan di `placement/`: tiap procedure dipanggil
+ * lewat router dan diperiksa hasilnya di database.
  */
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';

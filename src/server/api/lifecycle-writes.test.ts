@@ -29,14 +29,27 @@ const WATCHED: Record<string, string[]> = {
 
 /** `file|tabel.kolom` -> jumlah penulisan langsung yang disengaja, dan alasannya. */
 const EXCEPTIONS: Record<string, { count: number; reason: string }> = {
-  'src/server/api/routers/oprec/placement.ts|transferRequest.status': {
-    count: 5,
+  'src/server/api/routers/oprec/placement/writes.ts|transferRequest.status': {
+    count: 1,
     reason:
-      'Tiga pembatalan massal (moveAcceptance, keluar dari masa banding, batalkan_semua) ' +
-      "menulis banyak baris WHERE status = 'diminta'. Dua penulisan 'disetujui' " +
-      '(transferResolve, setujui_semua) terjadi setelah moveAcceptance menutup ' +
-      'permintaannya; perpindahannya sudah diperiksa assertMove di bawah kunci baris.',
+      'moveAcceptance membatalkan massal: menulis banyak baris ' +
+      "WHERE status = 'diminta'.",
   },
+  'src/server/api/routers/oprec/placement/state.ts|transferRequest.status': {
+    count: 3,
+    reason:
+      'Dua pembatalan massal (keluar dari masa banding, batalkan_semua) menulis ' +
+      "banyak baris WHERE status = 'diminta'. Penulisan 'disetujui' " +
+      '(setujui_semua) terjadi setelah moveAcceptance menutup permintaannya.',
+  },
+  'src/server/api/routers/oprec/placement/transfers.ts|transferRequest.status':
+    {
+      count: 1,
+      reason:
+        "Penulisan 'disetujui' (transferResolve) terjadi setelah moveAcceptance " +
+        'menutup permintaannya; perpindahannya sudah diperiksa assertMove di ' +
+        'bawah kunci baris.',
+    },
   'src/server/api/routers/oprec/services.ts|form.status': {
     count: 3,
     reason:

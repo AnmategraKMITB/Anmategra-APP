@@ -4509,29 +4509,50 @@
       "count": 3
     }
   },
-  "src/server/api/routers/oprec/placement.ts": {
+  "src/server/api/routers/oprec/placement/autofill.ts": {
     "no-await-in-loop": {
-      "count": 4
-    },
-    "no-shadow": {
-      "count": 1
-    },
-    "no-use-before-define": {
-      "count": 16
-    },
-    "oxc/no-map-spread": {
-      "count": 2
-    },
-    "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-type-assertion": {
-      "count": 7
+      "count": 2
+    }
+  },
+  "src/server/api/routers/oprec/placement/closerec.ts": {
+    "typescript/consistent-return": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/oprec/placement/decisions.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 2
+    }
+  },
+  "src/server/api/routers/oprec/placement/overview.ts": {
+    "oxc/no-map-spread": {
+      "count": 1
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 2
     },
     "unicorn/no-array-sort": {
       "count": 1
     },
     "unicorn/no-useless-fallback-in-spread": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/oprec/placement/shared.ts": {
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/oprec/placement/state.ts": {
+    "no-await-in-loop": {
+      "count": 3
+    }
+  },
+  "src/server/api/routers/oprec/placement/transfers.ts": {
+    "oxc/no-map-spread": {
       "count": 1
     }
   },
