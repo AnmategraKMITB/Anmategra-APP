@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import React from 'react';
+import { HistoriBreadCrumb } from '~/app/_components/histori/histori-breadcrumb';
 import HistoriBestStaffContent from '~/app/lembaga/_components/histori-best-staff-content';
-import { HistoriBreadCrumb } from '~/app/lembaga/profile-lembaga/[lembagaId]/histori/_components/histori-breadcrumb';
 import { getServerAuthSession } from '~/server/auth';
 import { api } from '~/trpc/server';
 

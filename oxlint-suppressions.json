@@ -3467,7 +3467,7 @@
       "count": 4
     }
   },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/histori/_components/histori-breadcrumb.tsx": {
+  "src/app/_components/histori/histori-breadcrumb.tsx": {
     "react/no-array-index-key": {
       "count": 1
     }
