@@ -1,19 +1,16 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 // Asset Import
 import DummyFotoLembaga from 'public/images/placeholder/profile-lembaga-kegiatan.png';
 import { useState } from 'react';
 import { RaporBreadcrumb } from '~/app/_components/breadcrumb';
-import { KepanitiaanCard } from '~/app/_components/card/kepanitiaan-card';
 import KelolaAdminButton from '~/app/_components/kelola-admin/kelola-admin-button';
+import { BestStaffSection } from '~/app/_components/profil/best-staff-section';
+import { KepanitiaanTerbaru } from '~/app/_components/profil/kepanitiaan-terbaru';
 import ProfileAnggotaComp from '~/app/_components/profile-kegiatan/profil-kegiatan-comp';
 import EditProfileLembaga from '~/app/lembaga/profile-lembaga/_components/edit-profil-lembaga';
-import { Button } from '~/components/ui/button';
 
-import CarouselBestStaff from '../../../_components/carousel/carousel-best-staff';
 import HighlightedEventCard from '../_components/highlighted-event-card';
 
 export default function ProfileLembagaContent({
@@ -126,67 +123,15 @@ export default function ProfileLembagaContent({
           </div>
         )}
 
-        {/* Best Staff Section */}
-        {latestBestStaff && (
-          <div className="mb-8 flex w-full flex-col gap-12">
-            <div className="flex w-full flex-col gap-3">
-              <div className="flex flex-row items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                  Best Staff Periode{' '}
-                  {new Date(latestBestStaff.start_date).toLocaleDateString(
-                    'id-ID',
-                    {
-                      month: 'long',
-                      year: 'numeric',
-                    },
-                  )}
-                  –
-                  {new Date(latestBestStaff.end_date).toLocaleDateString(
-                    'id-ID',
-                    {
-                      month: 'long',
-                      year: 'numeric',
-                    },
-                  )}
-                </h2>
-                <Button asChild variant="ghost">
-                  <Link
-                    href={`/lembaga/profile-lembaga/${lembagaId}/histori`}
-                    className="flex items-center gap-2 text-lg"
-                  >
-                    <span>Lihat Histori </span>
-                    <ChevronRight
-                      className="text-slate-1000 !h-4 !w-4"
-                      aria-hidden
-                    />
-                  </Link>
-                </Button>
-              </div>
-              <CarouselBestStaff
-                bestStaffList={latestBestStaff.best_staff_list}
-                isLembaga={isLembaga}
-              />
-            </div>
-          </div>
-        )}
+        <BestStaffSection
+          bestStaff={latestBestStaff}
+          historiHref={`/lembaga/profile-lembaga/${lembagaId}/histori`}
+          isLembaga={isLembaga}
+          className="mb-8"
+          iconClassName="text-slate-1000 !h-4 !w-4"
+        />
 
-        {/* Kepanitiaan Terbaru */}
-        <div className="space-y-4">
-          <h5 className="text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-            Kepanitiaan Terbaru
-          </h5>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {newestEvent && newestEvent.length !== 0 ? (
-              newestEvent.map((item) => (
-                <Link href={`/profile-kegiatan/${item.id}`} key={item.id}>
-                  <KepanitiaanCard kepanitiaan={item} />
-                </Link>
-              ))
-            ) : (
-              <p className="text-slate-600">Belum ada kepanitiaan</p>
-            )}
-          </div>
-        </div>
+        <KepanitiaanTerbaru events={newestEvent} />
         <ProfileAnggotaComp
           anggota={anggota ?? []}
           session={session}

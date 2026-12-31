@@ -1,19 +1,9 @@
-// Library Import
-import { ChevronRight } from 'lucide-react';
 import { type Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import React, { cache } from 'react';
-import { RaporBreadcrumb } from '~/app/_components/breadcrumb';
-import CarouselBestStaff from '~/app/_components/carousel/carousel-best-staff';
-import KelolaAdminButton from '~/app/_components/kelola-admin/kelola-admin-button';
+import { cache } from 'react';
 import { PengumumanList } from '~/app/_components/oprec/pengumuman/pengumuman-list';
-// Components Import
-import { EventHeader } from '~/app/_components/placeholder/event-header';
-import { PenyelenggaraCard } from '~/app/_components/placeholder/penyelenggara-card';
-import { OrganogramDialog } from '~/app/_components/profile-kegiatan/organogram-dialog';
-import ProfileAnggotaComp from '~/app/_components/profile-kegiatan/profil-kegiatan-comp';
-import { Button } from '~/components/ui/button';
+import { BestStaffSection } from '~/app/_components/profil/best-staff-section';
+import { ProfilKegiatanView } from '~/app/_components/profil/profil-kegiatan-view';
 import { getServerAuthSession } from '~/server/auth';
 import { type RouterOutputs } from '~/trpc/react';
 import { api } from '~/trpc/server';
@@ -72,20 +62,9 @@ const ProfileKegiatan = async ({
     const isParticipant = Boolean(
       userId && participant?.some((member) => member.id === userId),
     );
-    const shouldHideAjuanAsosiasi = isParticipant;
 
-    let latestBestStaff: {
-      start_date: string;
-      end_date: string;
-      best_staff_list: {
-        user_id: string;
-        name: string;
-        image: string | null;
-        nim: string;
-        jurusan: string;
-        division: string;
-      }[];
-    } | null = null;
+    let latestBestStaff:
+      RouterOutputs['lembaga']['getLatestBestStaffLembaga'] | null = null;
     try {
       latestBestStaff = await api.lembaga.getLatestBestStaffKegiatan({
         event_id: query,
@@ -114,144 +93,27 @@ const ProfileKegiatan = async ({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex min-h-screen w-full flex-col items-center">
-            <div className="w-full max-w-6xl rounded-none bg-slate-50 py-6 sm:rounded-xl">
-              <div className="mb-4 px-1 sm:px-2">
-                <h1 className="text-2xl font-semibold text-slate-600">
-                  {kegiatan?.name}
-                </h1>
-                <RaporBreadcrumb
-                  items={[
-                    { label: 'Beranda', href: '/' },
-                    {
-                      label: 'Profil Kegiatan',
-                      href: `/mahasiswa/profile-kegiatan/${query}`,
-                    },
-                  ]}
-                />
-              </div>
-              <EventHeader
-                title={kegiatan?.name ?? 'null'}
-                organizer={lembaga?.name ?? 'null'}
-                backgroundImage={
-                  kegiatan?.background_image ??
-                  '/images/placeholder/banner-lembaga-kegiatan.png'
-                }
-                logoImage={
-                  kegiatan?.image ??
-                  '/images/placeholder/profile-lembaga-kegiatan.png'
-                }
-                eventId={kegiatan?.id ?? ''}
-                ajuanAsosiasi={
-                  Boolean(kegiatan?.id) && !shouldHideAjuanAsosiasi
-                }
-                linkDaftar={daftarLink}
-                session={session}
-              />
-              <article className="mb-8 mt-6 sm:mt-8">
-                <h2 className="mb-3 text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                  Deskripsi Kegiatan
-                </h2>
-                <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-relaxed text-neutral-800 sm:px-6 sm:py-4 sm:text-base">
-                  {kegiatan?.description?.trim()
-                    ? kegiatan.description
-                    : 'Belum ada deskripsi untuk kegiatan ini.'}
-                </div>
-              </article>
-
-              {/* Organogram Section */}
-              {kegiatan?.is_organogram && kegiatan?.organogram_image && (
-                <div className="mb-8 mt-6 sm:mt-8">
-                  <h2 className="mb-3 text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                    Organogram
-                  </h2>
-                  <OrganogramDialog
-                    organogramImage={kegiatan.organogram_image}
-                    eventName={kegiatan.name ?? ''}
-                  />
-                </div>
-              )}
-
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                  Penyelenggara
-                </h2>
-              </div>
-              <Link href={`/mahasiswa/profile-lembaga/${lembaga?.id}`}>
-                <PenyelenggaraCard
-                  title={lembaga?.name ?? 'Tidak ada nama'}
-                  category={lembaga?.type ?? 'Tidak ada kategori'}
-                  logo={
-                    lembaga?.image ??
-                    '/images/placeholder/profile-lembaga-kegiatan.png'
-                  }
-                />
-              </Link>
-              <div className="mt-8">
-                <PengumumanList items={pengumuman} />
-              </div>
-              {/* Best Staff Section */}
-              {latestBestStaff && (
-                <div className="mb-8 mt-8 flex w-full flex-col gap-12">
-                  <div className="flex w-full flex-col gap-3">
-                    <div className="flex flex-row items-center justify-between">
-                      <h2 className="text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                        Best Staff Periode{' '}
-                        {new Date(
-                          latestBestStaff.start_date,
-                        ).toLocaleDateString('id-ID', {
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                        –
-                        {new Date(latestBestStaff.end_date).toLocaleDateString(
-                          'id-ID',
-                          {
-                            month: 'long',
-                            year: 'numeric',
-                          },
-                        )}
-                      </h2>
-                      <Button asChild variant="ghost">
-                        <Link
-                          href={`/mahasiswa/profile-kegiatan/${query}/histori`}
-                          className="flex items-center gap-2 text-lg"
-                        >
-                          <span>Lihat Histori</span>
-                          <ChevronRight
-                            className="!h-4 !w-4 text-slate-600"
-                            aria-hidden
-                          />
-                        </Link>
-                      </Button>
-                    </div>
-                    <CarouselBestStaff
-                      bestStaffList={latestBestStaff.best_staff_list}
-                      isLembaga={false}
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-4">
-                <ProfileAnggotaComp
-                  anggota={participant ?? []}
-                  session={session}
-                  kegiatanLembagaId={query ?? ''}
-                  raporVisible={kegiatan?.rapor_visible ?? false}
-                  isKegiatan={true}
-                />
-              </div>
-              <div className="mt-4">
-                <KelolaAdminButton
-                  href={`/mahasiswa/profile-kegiatan/${query}/kelola-admin`}
-                  eventId={query}
-                />
-              </div>
-            </div>
+        <ProfilKegiatanView
+          kegiatanId={query}
+          kegiatan={kegiatan}
+          lembaga={lembaga}
+          daftarLink={daftarLink}
+          basePath="/mahasiswa"
+          ajuanAsosiasi={!isParticipant}
+          participant={participant}
+          session={session}
+          kelolaAdminHref={`/mahasiswa/profile-kegiatan/${query}/kelola-admin`}
+        >
+          <div className="mt-8">
+            <PengumumanList items={pengumuman} />
           </div>
-        </div>
+          <BestStaffSection
+            bestStaff={latestBestStaff}
+            historiHref={`/mahasiswa/profile-kegiatan/${query}/histori`}
+            isLembaga={false}
+            className="mb-8 mt-8"
+          />
+        </ProfilKegiatanView>
       </>
     );
   } catch (error) {

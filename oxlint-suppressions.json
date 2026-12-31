@@ -200,19 +200,16 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 22
+      "count": 4
     },
     "typescript/consistent-return": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 21
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
@@ -223,19 +220,16 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 31
+      "count": 4
     },
     "typescript/consistent-return": {
       "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 18
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 1
@@ -3427,7 +3421,7 @@
       "count": 2
     },
     "react/error-boundaries": {
-      "count": 27
+      "count": 19
     },
     "typescript/consistent-return": {
       "count": 1
@@ -3465,14 +3459,8 @@
     "react-perf/jsx-no-new-array-as-prop": {
       "count": 2
     },
-    "typescript/no-unsafe-argument": {
-      "count": 2
-    },
-    "typescript/no-unsafe-call": {
-      "count": 1
-    },
     "typescript/no-unsafe-member-access": {
-      "count": 16
+      "count": 9
     }
   },
   "src/app/lembaga/profile-lembaga/_components/edit-profil-lembaga.tsx": {
@@ -3572,19 +3560,19 @@
       "count": 2
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 3
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 34
+      "count": 6
     },
     "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 38
+      "count": 15
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 1
@@ -3595,19 +3583,19 @@
       "count": 1
     },
     "react-perf/jsx-no-new-array-as-prop": {
-      "count": 3
+      "count": 1
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
     },
     "react/error-boundaries": {
-      "count": 41
+      "count": 5
     },
     "typescript/consistent-return": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
-      "count": 30
+      "count": 11
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
