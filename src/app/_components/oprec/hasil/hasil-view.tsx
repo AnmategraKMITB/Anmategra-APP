@@ -254,8 +254,16 @@ export function HasilView({
         <div className="mt-6">
           <ErrorNote message={overview.error.message} />
         </div>
-      ) : overview.isLoading || !overview.data ? (
+      ) : overview.isLoading || !overview.data || totals.isLoading ? (
         <Loading label="Memuat hasil…" />
+      ) : totals.data?.total === 0 ? (
+        // Closerec juga tercatat sebagai pendaftar, jadi tidak ikut kosong.
+        <div className="mt-6">
+          <Notice>
+            Belum ada pendaftar. Hasil muncul di sini setelah ada yang mendaftar
+            atau ditambahkan lewat closerec.
+          </Notice>
+        </div>
       ) : (
         <>
           <section
