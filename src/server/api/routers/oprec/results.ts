@@ -49,7 +49,7 @@ import {
   canSeeSensitive,
 } from './assess-access';
 import { logAction } from './log';
-import { loadPlacementDivisions } from './placement';
+import { loadPlacementDivisions } from './placement/shared';
 import { notifyResultsReleased } from './result-notification';
 import { type Queryable, notFound } from './services';
 
