@@ -1,18 +1,17 @@
 // Library Import
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import React from 'react';
 import { RaporBreadcrumb } from '~/app/_components/breadcrumb';
-import CarouselBestStaff from '~/app/_components/carousel/carousel-best-staff';
 import KelolaAdminButton from '~/app/_components/kelola-admin/kelola-admin-button';
 // Components Import
 import { EventHeader } from '~/app/_components/placeholder/event-header';
 import { PenyelenggaraCard } from '~/app/_components/placeholder/penyelenggara-card';
+import { BestStaffSection } from '~/app/_components/profil/best-staff-section';
 import { OrganogramDialog } from '~/app/_components/profile-kegiatan/organogram-dialog';
 import ProfileAnggotaComp from '~/app/_components/profile-kegiatan/profil-kegiatan-comp';
-import { Button } from '~/components/ui/button';
 import { getServerAuthSession } from '~/server/auth';
+import { type RouterOutputs } from '~/trpc/react';
 import { api } from '~/trpc/server';
 
 const ProfileKegiatan = async ({
@@ -28,18 +27,8 @@ const ProfileKegiatan = async ({
     const session = await getServerAuthSession();
     const is_user_owner = session?.user?.lembagaId === lembaga?.id;
 
-    let latestBestStaff: {
-      start_date: string;
-      end_date: string;
-      best_staff_list: {
-        user_id: string;
-        name: string;
-        image: string | null;
-        nim: string;
-        jurusan: string;
-        division: string;
-      }[];
-    } | null = null;
+    let latestBestStaff:
+      RouterOutputs['lembaga']['getLatestBestStaffLembaga'] | null = null;
     try {
       latestBestStaff = await api.lembaga.getLatestBestStaffKegiatan({
         event_id: query,
@@ -120,51 +109,17 @@ const ProfileKegiatan = async ({
             </Link>
           </div>
 
-          {/* Best Staff Section */}
-          {latestBestStaff && (
-            <div className="mb-8 flex w-full flex-col gap-12">
-              <div className="flex w-full flex-col gap-3">
-                <div className="flex flex-row items-center justify-between">
-                  <h2 className="text-2xl font-semibold text-[##141718]">
-                    Best Staff Periode{' '}
-                    {new Date(latestBestStaff.start_date).toLocaleDateString(
-                      'id-ID',
-                      {
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )}
-                    –
-                    {new Date(latestBestStaff.end_date).toLocaleDateString(
-                      'id-ID',
-                      {
-                        month: 'long',
-                        year: 'numeric',
-                      },
-                    )}
-                  </h2>
-                  {is_user_owner && (
-                    <Button asChild variant="ghost">
-                      <Link
-                        href={`/lembaga/profile-kegiatan/${query}/histori`}
-                        className="flex items-center gap-2 text-lg"
-                      >
-                        <span>Lihat Histori</span>
-                        <ChevronRight
-                          className="!h-4 !w-4 text-slate-600"
-                          aria-hidden
-                        />
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-                <CarouselBestStaff
-                  bestStaffList={latestBestStaff.best_staff_list}
-                  isLembaga={true}
-                />
-              </div>
-            </div>
-          )}
+          <BestStaffSection
+            bestStaff={latestBestStaff}
+            historiHref={
+              is_user_owner
+                ? `/lembaga/profile-kegiatan/${query}/histori`
+                : undefined
+            }
+            isLembaga={true}
+            className="mb-8"
+            headingClassName="text-2xl font-semibold text-[##141718]"
+          />
 
           <ProfileAnggotaComp
             anggota={participant ?? []}

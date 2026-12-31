@@ -3421,7 +3421,7 @@
       "count": 2
     },
     "react/error-boundaries": {
-      "count": 27
+      "count": 19
     },
     "typescript/consistent-return": {
       "count": 1
@@ -3459,14 +3459,8 @@
     "react-perf/jsx-no-new-array-as-prop": {
       "count": 2
     },
-    "typescript/no-unsafe-argument": {
-      "count": 2
-    },
-    "typescript/no-unsafe-call": {
-      "count": 1
-    },
     "typescript/no-unsafe-member-access": {
-      "count": 16
+      "count": 9
     }
   },
   "src/app/lembaga/profile-lembaga/_components/edit-profil-lembaga.tsx": {
