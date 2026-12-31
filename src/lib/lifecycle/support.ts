@@ -30,11 +30,12 @@ export const BOARD_STATUSES = [
 export type BoardStatus = (typeof BOARD_STATUSES)[number];
 
 /**
- * Kolom tempat sebuah laporan ditampilkan. Status lama (Open, Closed, Backlog)
- * tidak punya kolom; laporannya masuk Reported supaya tetap terlihat dan bisa
- * dipindahkan maju oleh admin.
+ * Kolom tempat sebuah laporan ditampilkan. Status lama tidak punya kolom:
+ * Closed sudah selesai, jadi masuk Resolved; Open dan Backlog masuk Reported
+ * supaya tetap terlihat dan bisa dipindahkan maju oleh admin.
  */
 export function boardStatusOf(status: string): BoardStatus {
+  if (status === 'Closed') return 'Resolved';
   return BOARD_STATUSES.find((known) => known === status) ?? 'Reported';
 }
 
