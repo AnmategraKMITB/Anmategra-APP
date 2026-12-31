@@ -4324,26 +4324,58 @@
       "count": 2
     }
   },
-  "src/server/api/routers/lembaga.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 5
-    },
+  "src/server/api/routers/lembaga/anggota.ts": {
     "no-shadow": {
-      "count": 15
+      "count": 1
     },
     "no-unused-vars": {
-      "count": 4
+      "count": 2
     },
     "typescript/no-unnecessary-condition": {
-      "count": 31
+      "count": 10
+    }
+  },
+  "src/server/api/routers/lembaga/asosiasi.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 2
     },
-    "typescript/no-unnecessary-type-assertion": {
+    "no-shadow": {
       "count": 1
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 7
     },
     "typescript/no-unnecessary-type-conversion": {
       "count": 3
     },
     "typescript/no-unsafe-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/lembaga/best-staff.ts": {
+    "no-shadow": {
+      "count": 2
+    },
+    "typescript/no-unnecessary-condition": {
+      "count": 14
+    }
+  },
+  "src/server/api/routers/lembaga/profil.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 2
+    },
+    "no-shadow": {
+      "count": 7
+    },
+    "typescript/no-unnecessary-type-assertion": {
+      "count": 1
+    }
+  },
+  "src/server/api/routers/lembaga/rapor.ts": {
+    "drizzle/enforce-update-with-where": {
+      "count": 1
+    },
+    "no-unused-vars": {
       "count": 1
     }
   },

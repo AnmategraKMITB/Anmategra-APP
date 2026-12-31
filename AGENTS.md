@@ -11,7 +11,7 @@ Kode adalah sumber kebenaran. Baca modul pada peta, bukan dokumen panjang.
 | Oprec                | `src/server/api/routers/oprec/index.ts`, lalu satu berkas terkait                     |
 | Form                 | `src/server/api/routers/form/index.ts`, lalu satu berkas terkait                      |
 | Organogram           | `src/server/api/routers/organization/index.ts`, lalu satu berkas terkait              |
-| Lembaga dan anggota  | cari nama procedure di `src/server/api/routers/lembaga.ts`                            |
+| Lembaga dan anggota  | `src/server/api/routers/lembaga/index.ts`, lalu satu berkas terkait                   |
 | Tabel                | berkas domainnya di `src/server/db/schema/`                                           |
 | Kegiatan dan periode | tabel `lembaga_period`, bernama `events` di `src/server/db/schema/kegiatan.ts`        |
 | Halaman              | `page.tsx` rutenya, lalu komponen yang dipanggilnya                                   |
