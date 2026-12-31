@@ -249,6 +249,17 @@ describe('skenario Ani, Budi, Citra, dan Dedi', () => {
     expect(reserveOf(ani.applicationId)).toEqual({ position: 1, tied: false });
     expect(reserveOf(citra.applicationId)).toBeNull();
     expect(reserveOf(dedi.applicationId)).toBeNull();
+
+    const results = await s.oprec.resultsList({
+      recruitmentId: s.fx.recruitmentId,
+      divisionId: s.media.id,
+    });
+    const reasonIn = (applicationId: string) =>
+      results.rows
+        .find((row) => row.id === applicationId)!
+        .choices.find((choice) => choice.divisionId === s.media.id)!.reason;
+    expect(reasonIn(ani.applicationId)).toContain('Cadangan');
+    expect(reasonIn(citra.applicationId)).toBe('Tidak lolos seleksi');
   });
 
   it('server menolak yang gugur dan yang di bawah nilai minimum', async () => {

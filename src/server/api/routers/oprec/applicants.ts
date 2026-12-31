@@ -605,7 +605,7 @@ export const applicantProcedures = {
           ...r,
           choices: choices.get(r.id) ?? [],
           flags: flags.get(r.id) ?? [],
-          syaratUmum: syarat.get(r.id) ?? ('lolos'),
+          syaratUmum: syarat.get(r.id) ?? 'lolos',
         }));
       };
       const ordered = [...groupOrder, ...sortOrder, asc(application.id)];

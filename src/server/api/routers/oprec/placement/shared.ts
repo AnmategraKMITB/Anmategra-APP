@@ -219,7 +219,7 @@ export async function loadChoices(
           override && (!override.isSensitive || canSeeSensitive)
             ? override.reason
             : null,
-        decision: (decision?.decision) ?? null,
+        decision: decision?.decision ?? null,
         tag: decision?.tag ?? null,
         decisionReason: decision?.reason ?? null,
         overQuotaConfirmed: decision?.overQuotaConfirmed ?? false,
