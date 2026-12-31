@@ -1,10 +1,14 @@
 import { eq } from 'drizzle-orm';
+import type { PgDatabase } from 'drizzle-orm/pg-core';
+import type { PostgresJsQueryResultHKT } from 'drizzle-orm/postgres-js';
 import { db } from '~/server/db';
 import { alumniPending, mahasiswa } from '~/server/db/schema';
+import type * as schema from '~/server/db/schema';
 
 import daftarProdi from './db/kode-program-studi.json';
 
-type Database = typeof db;
+/** Koneksi biasa atau transaksi. */
+export type Database = PgDatabase<PostgresJsQueryResultHKT, typeof schema>;
 
 /** Jurusan dan angkatan diturunkan dari 8 digit NIM (3 digit prodi + 2 digit tahun). */
 export function profileFromNim(nim: number) {
