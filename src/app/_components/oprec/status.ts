@@ -66,6 +66,16 @@ export const STATUS_ACTION = {
 export const waveTitle = (label: string) =>
   `Gelombang ${label.trim().replace(/^gelombang\s+/i, '')}`;
 
+/** Keterangan gelombang yang sedang berjalan di halaman isi form. */
+export const waveDeadline = (wave: { label: string; endsAt: Date }) => {
+  const endsAt = wave.endsAt.toLocaleString('id-ID', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'Asia/Jakarta',
+  });
+  return `${waveTitle(wave.label)}, berakhir ${endsAt} WIB.`;
+};
+
 /**
  * Metode prioritas selama penempatan berjalan: keputusan diisi dari tab
  * Prioritas, jadi Penempatan terkunci kecuali closerec dan visibilitas antar

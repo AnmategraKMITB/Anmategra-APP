@@ -516,7 +516,30 @@ export function firstInvalidStep(
   return null;
 }
 
-/** Memulihkan state dari draf server di atas bawaan; kriteria dinormalkan. */
+export type WizardMove =
+  | { kind: 'step'; id: StepId }
+  | { kind: 'summary' }
+  /** Tetap atau kembali ke langkah ini, dan tampilkan masalahnya. */
+  | { kind: 'blocked'; id: StepId };
+
+/**
+ * Akibat menekan tombol maju. `lanjut` pindah satu langkah; `lewati` memakai
+ * bawaan untuk sisanya. Ringkasan hanya terbuka bila semua langkah lolos.
+ */
+export function wizardMove(
+  action: 'lanjut' | 'lewati',
+  steps: StepId[],
+  current: StepId,
+  s: WizardState,
+  c: WizardCtx,
+): WizardMove {
+  if (stepProblem(current, s, c)) return { kind: 'blocked', id: current };
+  const following = steps[steps.indexOf(current) + 1];
+  if (action === 'lanjut' && following) return { kind: 'step', id: following };
+  const bad = firstInvalidStep(steps, s, c);
+  return bad ? { kind: 'blocked', id: bad.id } : { kind: 'summary' };
+}
+
 /** Opsi pengelola yang belum berlaku di server; tidak boleh dipilih. */
 export const UNAVAILABLE_MANAGERS: readonly WizardState['managers'][] = [
   'level',
@@ -533,6 +556,7 @@ export function clampChoices(s: WizardState): WizardState {
     : { ...s, minChoices: min, maxChoices: max };
 }
 
+/** Memulihkan state dari draf server di atas bawaan; kriteria dinormalkan. */
 export function restoreState(
   base: WizardState,
   saved: Record<string, unknown>,

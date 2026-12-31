@@ -2466,10 +2466,7 @@
   },
   "src/app/_components/oprec/wizard/wizard.tsx": {
     "jsx-a11y/prefer-tag-over-role": {
-      "count": 5
-    },
-    "no-use-before-define": {
-      "count": 1
+      "count": 4
     },
     "react-perf/jsx-no-new-function-as-prop": {
       "count": 8

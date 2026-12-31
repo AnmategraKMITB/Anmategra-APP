@@ -10,10 +10,15 @@
  *   SKIP_ENV_VALIDATION=1 DATABASE_URL=... \
  *     bunx tsx --tsconfig scripts/organogram/tsconfig.json scripts/organogram/backfill.ts --dry
  *
- * `--dry` menjalankan semuanya lalu me-rollback; hanya melaporkan jumlah.
+ * `--dry` menjalankan semuanya lalu me-rollback. Periksa dulu daftar orang yang mendapat hak
+ * menilai oprec di keluarannya; tanpa `--dry` daftar itu langsung dianggap sudah diperiksa.
  */
 import { sql } from 'drizzle-orm';
 import { organizationRouter } from '~/server/api/routers/organization';
+import {
+  applyDecisions,
+  assessorsOf,
+} from '~/server/api/routers/organization/import-plan';
 import { createCallerFactory } from '~/server/api/trpc';
 import { db } from '~/server/db';
 import { events, keanggotaan, kehimpunan, lembaga } from '~/server/db/schema';
@@ -100,9 +105,7 @@ async function main() {
           report.skippedEmpty++;
           continue;
         }
-        const r = await caller.import.commit({
-          periodId: p.id,
-          fingerprint: preview.fingerprint,
+        const decisions = {
           units: preview.plan.units.map((u) => ({ key: u.key, name: u.name })),
           positions: preview.plan.positions.map((x) => ({
             key: x.key,
@@ -110,6 +113,19 @@ async function main() {
             rank: x.rank,
             kind: x.kind,
           })),
+        };
+        const assessors = assessorsOf(
+          applyDecisions(preview.plan, decisions),
+          preview.aboveStaffRanks,
+        );
+        const r = await caller.import.commit({
+          periodId: p.id,
+          fingerprint: preview.fingerprint,
+          reviewedAssessors: assessors.map(({ userId, positionKey }) => ({
+            userId,
+            positionKey,
+          })),
+          ...decisions,
         });
         report.imported++;
         report.units += r.units;
@@ -118,6 +134,12 @@ async function main() {
         console.log(
           `- ${p.kind} "${p.name}": ${r.units} bagian, ${r.positions} jabatan, ${r.placements} penempatan`,
         );
+        const nameOf = new Map(preview.people.map((x) => [x.userId, x.name]));
+        for (const row of assessors) {
+          console.log(
+            `    hak menilai: ${nameOf.get(row.userId) ?? 'Tanpa nama'}, ${row.title}, ${row.unitName}`,
+          );
+        }
       }
 
       // 3. Hitung ulang penghitung turunan.

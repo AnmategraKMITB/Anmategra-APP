@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { and, asc, count, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull } from 'drizzle-orm';
 import { createHash } from 'node:crypto';
 import { canManageEvent, canManageLembaga } from '~/server/api/access';
 import { createTRPCRouter, protectedProcedure } from '~/server/api/trpc';
@@ -13,21 +13,27 @@ import {
 } from '~/server/api/types/organization.type';
 import { type db as Db } from '~/server/db';
 import {
+  type OrganizationRankDef,
   events,
   keanggotaan,
   kehimpunan,
   lembaga,
+  mahasiswa,
   organizationPosition,
   organizationStructure,
   organizationUnit,
   placement,
+  users,
 } from '~/server/db/schema';
 
+import { isAboveStaff } from '../oprec/pengurus';
 import {
   type FinalPlan,
   type LegacyRow,
   applyDecisions,
+  assessorsOf,
   planImport,
+  sameAssessors,
 } from './import-plan';
 import { ensureRootUnit } from './root';
 import { ROOT_DEPTH } from './tree';
@@ -35,6 +41,15 @@ import { ROOT_DEPTH } from './tree';
 type Reader = Pick<typeof Db, 'select' | 'query'>;
 
 const INSERT_CHUNK = 500;
+
+/** Rank yang bisa dipilih di lembar tinjauan impor. */
+const IMPORT_RANKS = ['head', 'vice', 'coordinator', 'staff'];
+
+/** Rank di atas Staf menurut daftar rank struktur, atau bawaan bila belum ada. */
+const aboveStaffOf = (
+  structure: { ranks: OrganizationRankDef[] | null } | null,
+) =>
+  IMPORT_RANKS.filter((rank) => isAboveStaff(rank, structure?.ranks ?? null));
 
 /**
  * Baris teks lama untuk sebuah periode: keanggotaan milik periode itu, dan
@@ -114,6 +129,7 @@ async function loadStructure(database: Reader, periodId: string) {
     .select({
       id: organizationStructure.id,
       version: organizationStructure.version,
+      ranks: organizationStructure.ranks,
     })
     .from(organizationStructure)
     .where(
@@ -164,7 +180,22 @@ export const organizationImportRouter = createTRPCRouter({
           : plan.units.length === 0
             ? ('tidak_ada_data' as const)
             : null;
-      return { sources, blocked, plan, fingerprint: fingerprintOf(plan) };
+      const userIds = [...new Set(plan.placements.map((row) => row.userId))];
+      const people = userIds.length
+        ? await ctx.db
+            .select({ userId: users.id, name: users.name, nim: mahasiswa.nim })
+            .from(users)
+            .leftJoin(mahasiswa, eq(mahasiswa.userId, users.id))
+            .where(inArray(users.id, userIds))
+        : [];
+      return {
+        sources,
+        blocked,
+        plan,
+        people,
+        aboveStaffRanks: aboveStaffOf(structure),
+        fingerprint: fingerprintOf(plan),
+      };
     }),
 
   /**
@@ -224,6 +255,18 @@ export const organizationImportRouter = createTRPCRouter({
           throw new TRPCError({
             code: 'BAD_REQUEST',
             message: 'Tidak ada yang bisa diimpor.',
+          });
+        }
+        if (
+          !sameAssessors(
+            assessorsOf(final, aboveStaffOf(existing)),
+            input.reviewedAssessors,
+          )
+        ) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message:
+              'Daftar yang mendapat hak menilai berubah. Periksa lagi sebelum mengimpor.',
           });
         }
 

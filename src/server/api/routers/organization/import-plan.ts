@@ -81,14 +81,48 @@ export function canonicalPositionTitle(title: string): string {
   return POSITION_SYNONYMS[foldKey(cleaned)] ?? cleaned;
 }
 
+// Rank di atas Staf memberi hak menilai dan memutuskan oprec, jadi daftar ini
+// hanya memuat jabatan pemimpin. Sekretaris dan Bendahara sengaja tetap Staf.
+const VICE_WORDS = new Set([
+  'wakil',
+  'deputy',
+  'vice',
+  'wk',
+  'waketum',
+  'waketua',
+  'wakadiv',
+  'wakabid',
+  'wakadep',
+]);
+const HEAD_WORDS = new Set([
+  'ketua',
+  'kepala',
+  'head',
+  'direktur',
+  'presiden',
+  'kadep',
+  'ketum',
+  'kadiv',
+  'kabid',
+  'kabiro',
+  'kadept',
+  'kahim',
+]);
+const COORDINATOR_WORDS = new Set([
+  'koordinator',
+  'coordinator',
+  'korlap',
+  'koor',
+  'korbid',
+  'kordiv',
+]);
+
 export function guessRank(title: string): OrganizationPositionRank {
   const words = foldKey(title).split(/[^a-z0-9]+/);
-  const has = (...names: string[]) => names.some((n) => words.includes(n));
-  if (has('wakil', 'deputy', 'vice', 'wk')) return 'vice';
-  if (has('ketua', 'kepala', 'head', 'direktur', 'presiden', 'kadep')) {
-    return 'head';
-  }
-  if (has('koordinator', 'coordinator', 'korlap', 'koor')) return 'coordinator';
+  // Wakil diperiksa lebih dulu supaya "Wakil Ketua" tidak menjadi ketua.
+  if (words.some((word) => VICE_WORDS.has(word))) return 'vice';
+  if (words.some((word) => HEAD_WORDS.has(word))) return 'head';
+  if (words.some((word) => COORDINATOR_WORDS.has(word))) return 'coordinator';
   return 'staff';
 }
 
@@ -361,4 +395,52 @@ export function applyDecisions(
     placements,
     skippedPlacements,
   };
+}
+
+export type ImportAssessor = {
+  userId: string;
+  positionKey: string;
+  title: string;
+  rank: OrganizationPositionRank;
+  unitName: string;
+};
+
+/**
+ * Orang yang mendapat hak menilai dan memutuskan oprec dari hasil impor, yaitu
+ * pemegang jabatan dengan rank di `aboveStaff`. Urut bagian lalu jabatan.
+ */
+export function assessorsOf(
+  final: FinalPlan,
+  aboveStaff: readonly string[],
+): ImportAssessor[] {
+  const senior = new Set(aboveStaff);
+  const unitName = new Map(final.units.map((u) => [u.key, u.name]));
+  return final.units.flatMap((unit) =>
+    final.positions
+      .filter((p) => p.unitKey === unit.key && senior.has(p.rank))
+      .flatMap((p) =>
+        final.placements
+          .filter((row) => row.positionKey === p.key)
+          .map((row) => ({
+            userId: row.userId,
+            positionKey: p.key,
+            title: p.title,
+            rank: p.rank,
+            unitName: unitName.get(p.unitKey) ?? '',
+          })),
+      ),
+  );
+}
+
+const reviewKey = (row: { userId: string; positionKey: string }) =>
+  `${row.positionKey}:${row.userId}`;
+
+/** Apakah daftar yang diperiksa pengguna sama dengan yang akan disimpan. */
+export function sameAssessors(
+  a: readonly { userId: string; positionKey: string }[],
+  b: readonly { userId: string; positionKey: string }[],
+): boolean {
+  const left = new Set(a.map(reviewKey));
+  const right = new Set(b.map(reviewKey));
+  return left.size === right.size && [...left].every((key) => right.has(key));
 }

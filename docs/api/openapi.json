@@ -59891,6 +59891,27 @@
             "type": "string",
             "minLength": 1
           },
+          "reviewedAssessors": {
+            "maxItems": 5000,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "positionKey": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                }
+              },
+              "required": [
+                "userId",
+                "positionKey"
+              ]
+            }
+          },
           "units": {
             "maxItems": 2000,
             "type": "array",
@@ -59968,6 +59989,7 @@
         "required": [
           "periodId",
           "fingerprint",
+          "reviewedAssessors",
           "units",
           "positions"
         ]
@@ -60202,6 +60224,40 @@
             ],
             "additionalProperties": false
           },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "nim": {
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "nim"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "aboveStaffRanks": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
           "fingerprint": {
             "type": "string"
           }
@@ -60210,6 +60266,8 @@
           "sources",
           "blocked",
           "plan",
+          "people",
+          "aboveStaffRanks",
           "fingerprint"
         ],
         "additionalProperties": false
