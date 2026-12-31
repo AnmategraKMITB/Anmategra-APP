@@ -1063,6 +1063,16 @@
       "count": 1
     }
   },
+  "src/app/_components/histori/histori-breadcrumb.tsx": {
+    "react/no-array-index-key": {
+      "count": 1
+    }
+  },
+  "src/app/_components/histori/histori-page.tsx": {
+    "react-perf/jsx-no-jsx-as-prop": {
+      "count": 1
+    }
+  },
   "src/app/_components/json-ld.tsx": {
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -3409,22 +3419,6 @@
       "count": 1
     }
   },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/histori/page.tsx": {
-    "react-perf/jsx-no-jsx-as-prop": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/kelola-admin/page.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/page.tsx": {
     "no-unused-vars": {
       "count": 2
@@ -3442,17 +3436,6 @@
       "count": 25
     }
   },
-  "src/app/lembaga/profile-kegiatan/[profileKegiatanId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
-    }
-  },
   "src/app/lembaga/profile-kegiatan/_components/ajuan-asosiasi-form.tsx": {
     "no-unused-vars": {
       "count": 1
@@ -3461,22 +3444,6 @@
       "count": 8
     },
     "react/set-state-in-effect": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 4
-    }
-  },
-  "src/app/_components/histori/histori-breadcrumb.tsx": {
-    "react/no-array-index-key": {
-      "count": 1
-    }
-  },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/histori/page.tsx": {
-    "react-perf/jsx-no-jsx-as-prop": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
       "count": 1
     },
     "typescript/no-unnecessary-condition": {
@@ -3506,17 +3473,6 @@
     },
     "typescript/no-unsafe-member-access": {
       "count": 16
-    }
-  },
-  "src/app/lembaga/profile-lembaga/[lembagaId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
     }
   },
   "src/app/lembaga/profile-lembaga/_components/edit-profil-lembaga.tsx": {
@@ -3611,19 +3567,6 @@
       "count": 1
     }
   },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/histori/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    }
-  },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/kelola-admin/page.tsx": {
-    "typescript/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/page.tsx": {
     "no-unused-vars": {
       "count": 2
@@ -3647,25 +3590,6 @@
       "count": 1
     }
   },
-  "src/app/mahasiswa/profile-kegiatan/[profileKegiatanId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
-    }
-  },
-  "src/app/mahasiswa/profile-lembaga/[lembagaId]/histori/page.tsx": {
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-condition": {
-      "count": 4
-    }
-  },
   "src/app/mahasiswa/profile-lembaga/[lembagaId]/page.tsx": {
     "no-unused-vars": {
       "count": 1
@@ -3687,17 +3611,6 @@
     },
     "typescript/prefer-nullish-coalescing": {
       "count": 2
-    }
-  },
-  "src/app/mahasiswa/profile-lembaga/[lembagaId]/rapor/[raporId]/page.tsx": {
-    "no-unused-vars": {
-      "count": 1
-    },
-    "react-perf/jsx-no-new-array-as-prop": {
-      "count": 2
-    },
-    "react/error-boundaries": {
-      "count": 1
     }
   },
   "src/app/mahasiswa/profile-mahasiswa/[mahasiswaId]/page.tsx": {
