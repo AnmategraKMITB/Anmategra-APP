@@ -45,19 +45,36 @@ const STATUS_STYLE: Record<Status, string> = {
   belum_lengkap: 'bg-neutral-200 text-neutral-700',
 };
 
+/** Layak tetapi kalah peringkat; "tidak lolos" hanya untuk yang tidak layak. */
+export const isReserve = (
+  status: Status | null | undefined,
+  reason: DetailChoice['statusReason'] | undefined,
+) => status === 'tidak_lolos' && reason === 'di_luar_kuota';
+
 export function StatusBadge({
   status,
+  reason,
+  reserve,
   className,
 }: {
   status: Status | null | undefined;
+  /** Alasan status, supaya yang kalah peringkat disebut Cadangan. */
+  reason?: DetailChoice['statusReason'];
+  /** Nomor cadangan di divisinya, bila diketahui. */
+  reserve?: number;
   className?: string;
 }) {
-  const style = status
-    ? (STATUS_STYLE[status] ?? 'bg-neutral-100 text-neutral-700')
-    : 'bg-neutral-100 text-neutral-700';
-  const label = status
-    ? (STATUS_LABEL[status] ?? 'Belum dihitung')
-    : 'Belum dihitung';
+  const asReserve = reserve !== undefined || isReserve(status, reason);
+  const style = asReserve
+    ? STATUS_STYLE.perlu_ditinjau
+    : status
+      ? (STATUS_STYLE[status] ?? 'bg-neutral-100 text-neutral-700')
+      : 'bg-neutral-100 text-neutral-700';
+  const label = asReserve
+    ? `Cadangan${reserve === undefined ? '' : ` ${reserve}`}`
+    : status
+      ? (STATUS_LABEL[status] ?? 'Belum dihitung')
+      : 'Belum dihitung';
 
   return (
     <span

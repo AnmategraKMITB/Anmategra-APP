@@ -134,7 +134,7 @@ export function ApplicantSheet({
                           {c.label}
                         </span>
                       </div>
-                      <StatusBadge status={c.status} />
+                      <StatusBadge status={c.status} reason={c.statusReason} />
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-2 text-neutral-700">
                       {typeof c.score === 'number' ? (

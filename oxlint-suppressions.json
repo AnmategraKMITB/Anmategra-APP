@@ -2107,7 +2107,7 @@
       "count": 2
     },
     "react-perf/jsx-no-new-function-as-prop": {
-      "count": 35
+      "count": 25
     },
     "react-perf/jsx-no-new-object-as-prop": {
       "count": 1
@@ -2311,9 +2311,6 @@
     }
   },
   "src/app/_components/oprec/settings/model.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 1
     },
@@ -2363,18 +2360,12 @@
     }
   },
   "src/app/_components/oprec/wizard/model.test.ts": {
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/consistent-function-scoping": {
       "count": 2
     }
   },
   "src/app/_components/oprec/wizard/model.ts": {
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unsafe-type-assertion": {
@@ -2488,9 +2479,6 @@
     },
     "typescript/no-unsafe-type-assertion": {
       "count": 2
-    },
-    "unicorn/no-useless-fallback-in-spread": {
-      "count": 1
     }
   },
   "src/app/_components/organogram/chart-layout.ts": {
@@ -3827,7 +3815,7 @@
   },
   "src/lib/oprec/scoring.test.ts": {
     "unicorn/consistent-function-scoping": {
-      "count": 2
+      "count": 1
     },
     "vitest/warn-todo": {
       "count": 1
@@ -4384,9 +4372,6 @@
     "no-use-before-define": {
       "count": 1
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "unicorn/no-array-sort": {
       "count": 3
     }
@@ -4408,11 +4393,8 @@
     "typescript/no-unnecessary-condition": {
       "count": 5
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "typescript/no-unsafe-type-assertion": {
-      "count": 2
+      "count": 1
     },
     "unicorn/no-array-sort": {
       "count": 1
@@ -4507,11 +4489,6 @@
       "count": 1
     },
     "unicorn/no-array-sort": {
-      "count": 1
-    }
-  },
-  "src/server/api/routers/oprec/placement/shared.ts": {
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -5023,9 +5000,6 @@
       "count": 3
     },
     "oxc/no-map-spread": {
-      "count": 1
-    },
-    "typescript/no-unnecessary-type-assertion": {
       "count": 1
     },
     "typescript/no-unnecessary-type-conversion": {

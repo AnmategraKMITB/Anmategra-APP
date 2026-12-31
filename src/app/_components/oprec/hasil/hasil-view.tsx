@@ -17,6 +17,7 @@ import {
   selectClass,
   when,
 } from '../placement/shared';
+import { VacancyNote } from '../placement/vacancy-note';
 import { type AcceptedNames, DivisionSummary } from './division-summary';
 import { ReleasePanel } from './release-panel';
 import { type ResultRow, ResultsTable } from './results-table';
@@ -278,6 +279,9 @@ export function HasilView({
                 <Chip tone="muted">Belum dirilis</Chip>
               )}
             </div>
+            {overview.data.method === 'manual' ? (
+              <VacancyNote rows={overview.data.divisions} />
+            ) : null}
             {overview.data.warnings.undecided > 0 ? (
               <div className="rounded-xl bg-warning-light px-3 py-2 text-sm text-neutral-1000">
                 <p className="font-semibold">

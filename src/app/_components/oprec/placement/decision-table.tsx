@@ -12,7 +12,7 @@ import {
 } from '~/components/ui/table';
 import { type RouterOutputs } from '~/trpc/react';
 
-import { StatusBadge } from '../nilai/status';
+import { StatusBadge, isReserve } from '../nilai/status';
 import { RowHistory } from './row-history';
 import { Chip } from './shared';
 
@@ -34,7 +34,20 @@ const TAG_LABEL: Record<string, string> = {
   pindahan: 'pindahan',
   lewat_banding: 'lewat banding',
   di_luar_pilihan: 'di luar pilihan',
+  melebihi_kuota: 'melebihi kuota',
+  pengisian_kursi: 'pengisian kursi',
 };
+
+/** Keterangan tahap; yang kalah peringkat disebut cadangan, bukan tidak lolos. */
+function stageLabel(choice: Choice) {
+  if (
+    choice.stageReason === 'tidak_lolos' &&
+    isReserve(choice.status, choice.statusReason)
+  ) {
+    return 'cadangan';
+  }
+  return REASON_LABEL[choice.stageReason];
+}
 
 function choiceName(choice: Choice) {
   if (choice.rank !== null) return `Pilihan ${choice.rank}`;
@@ -152,7 +165,19 @@ export function DecisionTable({
                       <span className="text-sm font-semibold text-neutral-1000">
                         {target.score ?? '—'}
                       </span>
-                      <StatusBadge status={target.status} />
+                      <StatusBadge
+                        status={target.status}
+                        reason={target.statusReason}
+                        reserve={target.reserve?.position}
+                      />
+                      {target.reserve?.tied ? (
+                        <Chip
+                          tone="muted"
+                          title="Nilainya sama dengan cadangan lain"
+                        >
+                          seri
+                        </Chip>
+                      ) : null}
                       {target.overridden ? (
                         <Chip
                           tone="muted"
@@ -183,13 +208,13 @@ export function DecisionTable({
                                     ? 'muted'
                                     : 'primary'
                             }
-                            title={REASON_LABEL[choice.stageReason] ?? ''}
+                            title={stageLabel(choice) ?? ''}
                           >
                             {choiceName(choice)} · {choice.label}
                           </Chip>
                           {choice.stage !== 'aktif' ? (
                             <span className="text-xs text-neutral-700">
-                              {REASON_LABEL[choice.stageReason] ?? choice.stage}
+                              {stageLabel(choice) ?? choice.stage}
                             </span>
                           ) : null}
                           {choice.tag ? (
@@ -240,7 +265,7 @@ export function DecisionTable({
                       <Chip tone="danger">Ditolak</Chip>
                     ) : (
                       <span className="text-xs text-neutral-700">
-                        {REASON_LABEL[target.stageReason] ?? 'Menunggu'}
+                        {stageLabel(target) ?? 'Menunggu'}
                       </span>
                     )}
                   </TableCell>

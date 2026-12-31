@@ -7,6 +7,7 @@ import { Loading, when } from './shared';
 
 const ACTION_LABEL: Record<string, string> = {
   keputusan_penempatan: 'Keputusan disimpan',
+  kursi_diisi: 'Diterima untuk mengisi kursi kosong',
   banding_diterima: 'Diterima lewat banding',
   pindah_langsung: 'Dipindahkan admin',
   pindah_diminta: 'Permintaan pindah dibuat',

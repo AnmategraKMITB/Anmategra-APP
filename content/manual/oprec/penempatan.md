@@ -50,6 +50,29 @@ Agar tidak memutuskan satu per satu:
 Hanya pendaftar yang belum diputuskan yang diisi. Keputusan yang sudah ada tidak
 ditimpa.
 
+Kolom **Tetap kosong** pada pratinjau menunjukkan kursi yang masih kosong setelah
+keputusan diterapkan.
+
+### Mengisi kursi yang masih kosong
+
+Pada metode **Manual**, panel kursi kosong muncul di divisi yang kuotanya belum
+terisi. Panel ini menampilkan jumlah orang yang masih kurang dan kandidat
+berikutnya, dari nilai tertinggi.
+
+1. Putuskan dulu semua pilihan yang **Lolos**. Kandidat muncul setelahnya.
+2. Klik **Terima** pada kandidat yang disarankan, atau **Lihat kandidat lain**
+   untuk memilih orang lain.
+
+Kandidat adalah pendaftar yang layak tetapi kalah peringkat, dan belum diterima
+di divisi mana pun. Mereka berlabel **Cadangan** beserta nomor urutnya. Nilai
+yang sama ditandai **seri**. Label **Tidak lolos** hanya dipakai untuk yang gugur
+atau di bawah nilai minimum, dan mereka tidak disarankan. Begitu pula pendaftar
+yang sudah Anda tolak sendiri.
+
+Panel ini tetap tersedia selama masa banding dan tidak bisa melewati kuota.
+Pendaftar tidak diberi tahu bahwa ia cadangan. Bila hasil sementara sudah
+tayang, penerimaan dari panel langsung terlihat oleh pendaftar.
+
 ### Jika kuota sudah terisi
 
 Saat Anda menerima pendaftar di divisi yang kuotanya penuh, dialog **Kuota
@@ -90,6 +113,9 @@ Penempatan bergerak melalui tiga keadaan:
    selesai.
 2. Tangani banding dan permintaan pindah.
 3. Klik **Tetapkan final**, lalu **Lanjutkan**.
+
+Bila masih ada kursi kosong, dialognya menyebut divisi yang kekurangan orang. Anda
+tetap dapat melanjutkan.
 
 Anda dapat **Kembali ke berjalan** dari masa banding. Permintaan pindah yang
 masih terbuka akan dibatalkan.
