@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { notFound, redirect } from 'next/navigation';
+import { waveDeadline } from '~/app/_components/oprec/status';
 import type { GetPublicFormOutput } from '~/server/api/types/form.type';
 import { getServerAuthSessionWithAlt } from '~/server/auth';
 import { db } from '~/server/db';
@@ -114,13 +115,7 @@ export async function FillPage({
       </p>
       {form.oprec?.wave ? (
         <p className="mb-3 rounded-xl bg-neutral-200 px-4 py-2 text-sm text-neutral-700">
-          Gelombang {form.oprec.wave.label}, berakhir{' '}
-          {form.oprec.wave.endsAt.toLocaleString('id-ID', {
-            dateStyle: 'long',
-            timeStyle: 'short',
-            timeZone: 'Asia/Jakarta',
-          })}{' '}
-          WIB.
+          {waveDeadline(form.oprec.wave)}
         </p>
       ) : null}
       <FillForm form={form} userId={userId} />
