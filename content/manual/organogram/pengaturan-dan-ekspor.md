@@ -93,9 +93,12 @@ posisi berupa teks, Anmategra dapat mengusulkan struktur awalnya.
 2. Tinjau usulan bagian dan jabatan.
 3. Perbaiki nama, gunakan **Gabung ke** untuk menyatukan ejaan yang sama, atau
    centang **Lewati** untuk yang tidak perlu.
-4. Klik **Impor**.
+4. Klik **Lanjut periksa**. Daftar orang yang akan mendapat hak menilai oprec
+   tampil beserta jabatan dan bagiannya.
+5. Bila ada yang keliru, klik **Kembali** dan ubah **Rank** jabatannya.
+6. Centang **Saya sudah memeriksa daftar ini**, lalu klik **Impor sekarang**.
 
-Tidak ada yang tersimpan sebelum Anda menekan **Impor**. Organogram yang sudah
+Tidak ada yang tersimpan sebelum Anda menekan **Impor sekarang**. Organogram yang sudah
 berisi tidak bisa diimpor.
 
 > [!TIP]
