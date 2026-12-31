@@ -3650,26 +3650,6 @@
       "count": 1
     }
   },
-  "src/app/prototype/oprec/_components/wizard.tsx": {
-    "jsx-a11y/prefer-tag-over-role": {
-      "count": 1
-    },
-    "no-use-before-define": {
-      "count": 2
-    },
-    "react-perf/jsx-no-new-function-as-prop": {
-      "count": 4
-    },
-    "react-perf/jsx-no-new-object-as-prop": {
-      "count": 2
-    },
-    "react/exhaustive-effect-dependencies": {
-      "count": 1
-    },
-    "typescript/no-unsafe-type-assertion": {
-      "count": 1
-    }
-  },
   "src/app/sitemap.ts": {
     "no-await-in-loop": {
       "count": 1
@@ -3680,7 +3660,7 @@
   },
   "src/env.js": {
     "no-undef": {
-      "count": 25
+      "count": 24
     }
   },
   "src/hooks/use-toast.ts": {

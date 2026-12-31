@@ -12,14 +12,14 @@ Daftar ini dipakai untuk menguji Anmategra secara bertahap, dari login sampai fi
 
 ## 1. Anonim (belum login)
 
-| #   | Langkah                                     | Yang diharapkan                                                  | Hasil | Catatan |
-| --- | ------------------------------------------- | ---------------------------------------------------------------- | ----- | ------- |
-| A1  | Buka `/manual` dan `/api/manual`            | Terbuka tanpa login                                              |       |         |
-| A2  | Buka tautan form oprec yang terbit          | Diarahkan ke halaman login                                       |       |         |
-| A3  | Login dengan Google                         | Kembali ke form oprec yang sama (#366)                           |       |         |
-| A4  | Ulangi A2–A3 dengan Microsoft               | Kembali ke form yang sama                                        |       |         |
-| A5  | Buka `/manage` dan `/prototype` tanpa login | `/manage` ke login; `/prototype` meminta kata sandi atau menolak |       |         |
-| A6  | Buka tautan form yang masih Draf            | Tidak dapat diisi                                                |       |         |
+| #   | Langkah                            | Yang diharapkan                        | Hasil | Catatan |
+| --- | ---------------------------------- | -------------------------------------- | ----- | ------- |
+| A1  | Buka `/manual` dan `/api/manual`   | Terbuka tanpa login                    |       |         |
+| A2  | Buka tautan form oprec yang terbit | Diarahkan ke halaman login             |       |         |
+| A3  | Login dengan Google                | Kembali ke form oprec yang sama (#366) |       |         |
+| A4  | Ulangi A2–A3 dengan Microsoft      | Kembali ke form yang sama              |       |         |
+| A5  | Buka `/manage` tanpa login         | Ke halaman login                       |       |         |
+| A6  | Buka tautan form yang masih Draf   | Tidak dapat diisi                      |       |         |
 
 ## 2. Mahasiswa
 
@@ -67,13 +67,11 @@ Daftar ini dipakai untuk menguji Anmategra secara bertahap, dari login sampai fi
 
 ## 5. Superadmin / Operator
 
-| #   | Langkah                                  | Yang diharapkan                                     | Hasil | Catatan |
-| --- | ---------------------------------------- | --------------------------------------------------- | ----- | ------- |
-| S1  | Login sebagai superadmin                 | Semua lembaga dan kegiatan terlihat                 |       |         |
-| S2  | Login sebagai operator                   | Hanya cakupan izin aktif yang terlihat              |       |         |
-| S3  | Buka `/prototype`                        | Superadmin dan operator masuk tanpa kata sandi      |       |         |
-| S4  | Buka `/prototype` sebagai pengguna biasa | Meminta kata sandi bila `PROTOTYPE_PASSWORD` diatur |       |         |
-| S5  | Buka `/manual`                           | Tetap dapat diakses publik                          |       |         |
+| #   | Langkah                  | Yang diharapkan                        | Hasil | Catatan |
+| --- | ------------------------ | -------------------------------------- | ----- | ------- |
+| S1  | Login sebagai superadmin | Semua lembaga dan kegiatan terlihat    |       |         |
+| S2  | Login sebagai operator   | Hanya cakupan izin aktif yang terlihat |       |         |
+| S3  | Buka `/manual`           | Tetap dapat diakses publik             |       |         |
 
 ## Penutup
 

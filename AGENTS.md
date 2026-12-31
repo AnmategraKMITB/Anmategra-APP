@@ -18,8 +18,7 @@ Kode adalah sumber kebenaran. Baca modul pada peta, bukan dokumen panjang.
 
 ## Jangan dibaca, kecuali tugasnya memang di sana
 
-`src/app/prototype`, `src/app/_components/manual/demo`, `drizzle/meta`,
-`docs/api/openapi.json`, `oxlint-suppressions.json`
+`src/app/_components/manual/demo`, `drizzle/meta`, `docs/api/openapi.json`, `oxlint-suppressions.json`
 
 ## Aturan yang tidak terlihat dari kode
 
