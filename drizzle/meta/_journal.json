@@ -456,6 +456,13 @@
       "when": 1798632727514,
       "tag": "0064_hitung_ulang_member_count",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1798737081890,
+      "tag": "0065_oprec_cadangan",
+      "breakpoints": true
     }
   ]
 }

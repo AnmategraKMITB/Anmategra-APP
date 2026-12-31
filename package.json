@@ -36,6 +36,7 @@
     "lint:prune": "bun lint --type-aware --prune-suppressions",
     "check": "next typegen && bun check --no-script",
     "seed:oprec-mock": "SKIP_ENV_VALIDATION=1 bun --config=scripts/oprec/bunfig.seed.toml test ./scripts/oprec/seed-mock.seed.ts",
+    "oprec:hitung-alasan": "tsx scripts/oprec/hitung-alasan-status.ts",
     "akun:gabung-tpb": "tsx scripts/akun/gabung-akun-tpb.ts",
     "test": "bun test --parallel --isolate=modules",
     "test:watch": "bun test --isolate=modules --watch",

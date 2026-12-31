@@ -61,6 +61,10 @@ export const DECISION_TAGS = [
   'pindahan',
   'lewat_banding',
   'di_luar_pilihan',
+  // Ditolak "Isi dari penilaian" karena kuota, bukan oleh orang.
+  'melebihi_kuota',
+  // Diterima dari panel kursi kosong.
+  'pengisian_kursi',
 ] as const;
 
 export type DecisionTag = (typeof DECISION_TAGS)[number];

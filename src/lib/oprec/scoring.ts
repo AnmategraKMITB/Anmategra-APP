@@ -13,6 +13,9 @@ export type GateState = 'memenuhi' | 'ditinjau' | 'tidak';
 export type ComputedStatus =
   'belum_lengkap' | 'perlu_ditinjau' | 'lolos' | 'tidak_lolos';
 export type OverrideStatus = 'lolos' | 'tidak_lolos';
+/** Alasan status; membedakan yang tidak layak dari yang kalah peringkat. */
+export type StatusReason =
+  'gugur' | 'nilai_minimum' | 'di_luar_kuota' | 'seri_di_batas';
 
 export type CriterionInput = {
   id: string;
@@ -211,7 +214,12 @@ export function choiceScore(
 
 /** Hasil tahap pertama: gate dan kelengkapan, sebelum ambang atau peringkat. */
 export type Pre =
-  | { kind: 'final'; status: ComputedStatus; score: number | null }
+  | {
+      kind: 'final';
+      status: ComputedStatus;
+      reason: StatusReason | null;
+      score: number | null;
+    }
   | { kind: 'candidate'; score: number | null };
 
 /**
@@ -226,18 +234,38 @@ export function preStatus(input: {
 }): Pre {
   const { autoTriggered, manualGates, score } = input;
   if (autoTriggered.some(Boolean) || manualGates.some((g) => g === 'tidak')) {
-    return { kind: 'final', status: 'tidak_lolos', score: score.score };
+    return {
+      kind: 'final',
+      status: 'tidak_lolos',
+      reason: 'gugur',
+      score: score.score,
+    };
   }
   if (manualGates.some((g) => g === 'ditinjau')) {
-    return { kind: 'final', status: 'perlu_ditinjau', score: score.score };
+    return {
+      kind: 'final',
+      status: 'perlu_ditinjau',
+      reason: null,
+      score: score.score,
+    };
   }
   if (manualGates.some((g) => g === null) || !score.complete) {
-    return { kind: 'final', status: 'belum_lengkap', score: score.score };
+    return {
+      kind: 'final',
+      status: 'belum_lengkap',
+      reason: null,
+      score: score.score,
+    };
   }
   return { kind: 'candidate', score: score.score };
 }
 
 export type RankCandidate = { id: string; score: number | null };
+
+export type RankedStatus = {
+  status: ComputedStatus;
+  reason: StatusReason | null;
+};
 
 /**
  * Status kandidat satu divisi menurut metode. Kandidat tanpa nilai (oprec tanpa
@@ -249,14 +277,19 @@ export function rankCandidates(
   method: ScoringSettings['statusMethod'],
   minScore: number,
   quota: number,
-): Map<string, ComputedStatus> {
-  const out = new Map<string, ComputedStatus>();
+): Map<string, RankedStatus> {
+  const pass: RankedStatus = { status: 'lolos', reason: null };
+  const belowMinimum: RankedStatus = {
+    status: 'tidak_lolos',
+    reason: 'nilai_minimum',
+  };
+  const out = new Map<string, RankedStatus>();
   const scored = candidates.filter((c) => c.score !== null);
-  for (const c of candidates) if (c.score === null) out.set(c.id, 'lolos');
+  for (const c of candidates) if (c.score === null) out.set(c.id, pass);
 
   if (method === 'ambang') {
     for (const c of scored) {
-      out.set(c.id, c.score! >= minScore ? 'lolos' : 'tidak_lolos');
+      out.set(c.id, c.score! >= minScore ? pass : belowMinimum);
     }
     return out;
   }
@@ -264,22 +297,26 @@ export function rankCandidates(
   let pool = scored;
   if (method === 'peringkat_kuota_minimum') {
     for (const c of scored)
-      if (c.score! < minScore) out.set(c.id, 'tidak_lolos');
+      if (c.score! < minScore) out.set(c.id, belowMinimum);
     pool = scored.filter((c) => c.score! >= minScore);
   }
   if (quota <= 0 || pool.length <= quota) {
-    for (const c of pool) out.set(c.id, 'lolos');
+    for (const c of pool) out.set(c.id, pass);
     return out;
   }
   const sorted = [...pool].sort((a, b) => b.score! - a.score!);
   const cut = sorted[quota - 1]!.score!;
   const above = sorted.filter((c) => c.score! > cut);
   const tied = sorted.filter((c) => (c.score ?? Number.NaN) === cut);
-  for (const c of above) out.set(c.id, 'lolos');
+  for (const c of above) out.set(c.id, pass);
   const fits = above.length + tied.length <= quota;
-  for (const c of tied) out.set(c.id, fits ? 'lolos' : 'perlu_ditinjau');
+  for (const c of tied)
+    out.set(
+      c.id,
+      fits ? pass : { status: 'perlu_ditinjau', reason: 'seri_di_batas' },
+    );
   for (const c of sorted.filter((x) => x.score! < cut))
-    out.set(c.id, 'tidak_lolos');
+    out.set(c.id, { status: 'tidak_lolos', reason: 'di_luar_kuota' });
   return out;
 }
 
@@ -299,6 +336,14 @@ export function effectiveStatus(
   override: ActiveOverride | null,
 ): ComputedStatus | null {
   return override ? override.status : computed;
+}
+
+/** Alasan status yang masih berlaku: override mengalahkan alasan hitungan. */
+export function effectiveReason(
+  reason: StatusReason | null,
+  overridden: boolean,
+): StatusReason | null {
+  return overridden ? null : reason;
 }
 
 /** Nilai atau status hitungan bergeser sejak override dibuat. */

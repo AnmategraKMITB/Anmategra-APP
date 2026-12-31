@@ -230,6 +230,7 @@ table anmategra_application_choice {
   origin varchar(16) [not null]
   score numeric
   computed_status varchar(16)
+  status_reason varchar(16)
   scored_at "timestamp with time zone"
 
   indexes {

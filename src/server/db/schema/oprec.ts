@@ -116,6 +116,16 @@ export const COMPUTED_STATUSES = [
 
 export type ComputedStatus = (typeof COMPUTED_STATUSES)[number];
 
+/** Mengapa status hitungan tidak lolos (atau seri di batas kuota). */
+export const STATUS_REASONS = [
+  'gugur',
+  'nilai_minimum',
+  'di_luar_kuota',
+  'seri_di_batas',
+] as const;
+
+export type StatusReason = (typeof STATUS_REASONS)[number];
+
 export const recruitment = createTable(
   'recruitment',
   {
@@ -465,6 +475,11 @@ export const applicationChoice = createTable(
     computedStatus: varchar('computed_status', {
       length: 16,
     }).$type<ComputedStatus>(),
+    // Ditulis bersama computed_status; null bila lolos, belum lengkap, atau
+    // dihitung sebelum kolom ini ada.
+    statusReason: varchar('status_reason', {
+      length: 16,
+    }).$type<StatusReason>(),
     scoredAt: timestamp('scored_at', { mode: 'date', withTimezone: true }),
   },
   (table) => ({
