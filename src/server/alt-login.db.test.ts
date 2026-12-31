@@ -3,7 +3,12 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { altLoginRouter } from '~/server/api/routers/alt-login';
 import { createCallerFactory } from '~/server/api/trpc';
 import { altLoginClaim, mahasiswa, users } from '~/server/db/schema';
-import { createTestDb, createUser, resetDb } from '~/test/test-db';
+import {
+  createTestDb,
+  createUser,
+  raceWithCommittedUpdate,
+  resetDb,
+} from '~/test/test-db';
 
 import {
   AltClaimError,
@@ -19,12 +24,15 @@ await vi.mock('~/env', () => ({
 }));
 
 const { db, close } = createTestDb();
+/** Koneksi kedua, supaya dua transaksi benar-benar berjalan bersamaan. */
+const otherConnection = createTestDb();
 
 beforeEach(async () => {
   await resetDb(db);
 });
 afterAll(async () => {
   await close();
+  await otherConnection.close();
 });
 
 const ktm = { itemId: 'x', name: 'ktm.jpg' };
@@ -172,6 +180,74 @@ describe('sengketa', () => {
   });
 });
 
+describe('permintaan serentak (#583)', () => {
+  it('dua klaim untuk NIM yang sama selalu ditandai sengketa', async () => {
+    const outcomes: boolean[][] = [];
+    for (let i = 0; i < 10; i++) {
+      const nim = String(13522100 + i);
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.all(
+        [db, otherConnection.db].map((connection, side) =>
+          createAltClaim(
+            {
+              ktm,
+              nim,
+              contactEmail: `${nim}-${side}@gmail.com`,
+              ip: `10.0.${i}.${side}`,
+            },
+            connection,
+          ),
+        ),
+      );
+      // eslint-disable-next-line no-await-in-loop
+      const rows = await db
+        .select({ disputed: altLoginClaim.disputed })
+        .from(altLoginClaim)
+        .where(eq(altLoginClaim.nim, Number(nim)));
+      outcomes.push(rows.map((row) => row.disputed));
+    }
+    expect(outcomes).toEqual(Array.from({ length: 10 }, () => [true, true]));
+  });
+
+  it('batas per email berlaku untuk pengajuan serentak', async () => {
+    await claimFor('13522120', 'penuh@gmail.com');
+    await claimFor('13522121', 'penuh@gmail.com');
+    const codes = await Promise.all(
+      [db, otherConnection.db].map((connection, side) =>
+        errorCode(
+          createAltClaim(
+            {
+              ktm,
+              nim: String(13522122 + side),
+              contactEmail: 'penuh@gmail.com',
+              ip: `10.1.0.${side}`,
+            },
+            connection,
+          ),
+        ),
+      ),
+    );
+    expect(new Set(codes)).toEqual(new Set(['OK', 'rate_email']));
+  });
+
+  it('klaim yang baru saja dicabut tidak dapat disetujui', async () => {
+    await claimFor('13522130', 'a@gmail.com');
+    const { claim } = await claimFor('13522130', 'b@gmail.com');
+    const admin = await createUser(db, { role: 'admin' });
+    const approved = await raceWithCommittedUpdate(
+      (tx) =>
+        tx`update anmategra_alt_login_claim set revoked_at = now() where id = ${claim.id}`,
+      () => approveAltClaim(claim.id, admin.id, db),
+    );
+    expect(approved).toBeNull();
+    const [row] = await db
+      .select()
+      .from(altLoginClaim)
+      .where(eq(altLoginClaim.id, claim.id));
+    expect(row?.approvedAt).toBeNull();
+  });
+});
+
 describe('batas dan masa berlaku', () => {
   it('membatasi 3 pengajuan per email per hari', async () => {
     for (const nim of ['13522010', '13522011', '13522012']) {
@@ -222,7 +298,7 @@ describe('tRPC', () => {
       db,
       session: null,
       headers: new Headers({ 'x-forwarded-for': '9.9.9.9' }),
-    } as never);
+    });
     const result = await caller.claim({
       email: 'Orang@Gmail.com',
       nim: '13522050',

@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '~/components/ui/button';
 import { computeVisibility, pickEnding } from '~/lib/forms/conditions';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 import { isAllowedImageHost } from '~/server/api/types/form.constants';
 import type {
@@ -17,7 +18,6 @@ import { createDraftWriter } from './draft-writer';
 import { type RendererField, validatePage } from './form-validate';
 import { HEX_COLOR } from './model';
 import { AnswerInput } from './renderer-inputs';
-import { richTextToPlain } from './rich-text';
 import { RichText } from './rich-text-view';
 import { type SubmitResult, classifySubmitResult } from './submit-payload';
 

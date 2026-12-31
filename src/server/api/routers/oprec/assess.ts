@@ -15,6 +15,7 @@ import {
   assessmentOpen,
   autoGateTriggered,
   blindCode,
+  effectiveReason,
   effectiveStatus,
   overrideNeedsReview,
 } from '~/lib/oprec/scoring';
@@ -266,6 +267,7 @@ export const assessProcedures = {
                 label: organizationUnit.name,
                 score: applicationChoice.score,
                 computedStatus: applicationChoice.computedStatus,
+                statusReason: applicationChoice.statusReason,
               })
               .from(applicationChoice)
               .innerJoin(
@@ -364,6 +366,7 @@ export const assessProcedures = {
             label: c.label,
             score: c.score === null ? null : Number(c.score),
             status: overrideOf.get(c.id) ?? c.computedStatus,
+            statusReason: effectiveReason(c.statusReason, overrideOf.has(c.id)),
             overridden: overrideOf.has(c.id),
           })),
           values,
@@ -419,6 +422,7 @@ export const assessProcedures = {
           label: organizationUnit.name,
           score: applicationChoice.score,
           computedStatus: applicationChoice.computedStatus,
+          statusReason: applicationChoice.statusReason,
         })
         .from(applicationChoice)
         .innerJoin(
@@ -564,6 +568,7 @@ export const assessProcedures = {
             label: c.label,
             score,
             computedStatus: c.computedStatus,
+            statusReason: c.statusReason,
             effectiveStatus: effectiveStatus(c.computedStatus, active),
             override: ov
               ? {

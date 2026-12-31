@@ -11,9 +11,6 @@ const STATIC = [
   '/manifest.json',
   '/robots.txt',
   '/sitemap.xml',
-  // Halaman pendaratan popup MSAL; harus bisa dibuka tanpa sesi dan tanpa
-  // dialihkan ke halaman peran.
-  '/msal-redirect',
 ];
 const PUBLIC_ROUTES = ['/profile-lembaga', '/profile-kegiatan', '/404'];
 // Rute publik tanpa prefiks role: URL yang sama berlaku untuk pengunjung dan
@@ -30,10 +27,6 @@ const PUBLIC_SHARED_ROUTES = [
   '/ketentuan',
   '/terms',
 ];
-// Purwarupa internal: proxy hanya melewatkan. Gerbangnya ada di
-// src/app/prototype/layout.tsx (superadmin/operator atau kata sandi statis);
-// izin operator ada di DB, jadi diperiksa di layout, bukan di sini.
-const PROTOTYPE_ROUTES = ['/prototype'];
 // Authenticated-only routes shared by all roles. These stay unprefixed so the
 // same URL works for lembaga, mahasiswa, and admin users.
 // `/manage` memuat alat pengelola (kegiatan, oprec, forms); aksesnya ditentukan
@@ -101,11 +94,7 @@ export default async function proxy(req: NextRequest) {
   }
 
   // Manual terbuka untuk publik dan memakai satu URL untuk semua role.
-  if (
-    [...PUBLIC_SHARED_ROUTES, ...PROTOTYPE_ROUTES].some((route) =>
-      matchesRoute(pathname, route),
-    )
-  ) {
+  if (PUBLIC_SHARED_ROUTES.some((route) => matchesRoute(pathname, route))) {
     return NextResponse.next();
   }
 
@@ -190,6 +179,6 @@ export default async function proxy(req: NextRequest) {
 // panggilan tRPC tetap menjalankan proxy dulu sebelum dilewatkan.
 export const config = {
   matcher: [
-    '/((?!api|_next|images|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml|msal-redirect).*)',
+    '/((?!api|_next|images|favicon\\.ico|manifest\\.json|robots\\.txt|sitemap\\.xml).*)',
   ],
 };

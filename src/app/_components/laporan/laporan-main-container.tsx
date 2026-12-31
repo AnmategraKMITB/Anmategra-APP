@@ -11,6 +11,7 @@ import { api } from '~/trpc/react';
 import { formatTanggal } from '~/utils/utils';
 
 // Components Import
+import { toColumnType } from './board/column-type';
 import { KanbanBoard } from './board/kanban-board';
 import { type Report } from './board/report-card';
 import { type ColumnProps, type ColumnType } from './board/report-column';
@@ -25,10 +26,6 @@ interface LaporanProps {
 
 type ReportData = Report;
 type Status = 'Draft' | 'Reported' | 'In Progress' | 'Resolved';
-
-function isValidStatus(status: string): status is Status {
-  return ['Draft', 'Reported', 'In Progress', 'Resolved'].includes(status);
-}
 
 export const LaporanMainContainer = (Laporan: LaporanProps) => {
   const router = useRouter();
@@ -73,17 +70,15 @@ export const LaporanMainContainer = (Laporan: LaporanProps) => {
     };
 
     (searchData.reports || []).forEach((report) => {
-      if (isValidStatus(report.status)) {
-        reportsByStatus[report.status].push({
-          id: report.id,
-          name: report.subject,
-          date: formatTanggal(report.created_at),
-          category: report.urgent,
-          description: report.description,
-          urgent: report.urgent,
-          attachment: report.attachment,
-        });
-      }
+      reportsByStatus[toColumnType(report.status)].push({
+        id: report.id,
+        name: report.subject,
+        date: formatTanggal(report.created_at),
+        category: report.urgent,
+        description: report.description,
+        urgent: report.urgent,
+        attachment: report.attachment,
+      });
     });
 
     return [

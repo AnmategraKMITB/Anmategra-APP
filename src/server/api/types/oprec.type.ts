@@ -45,7 +45,6 @@ const RecruitmentSettingsShape = {
   blind: z.boolean(),
   allowEarlyAssessment: z.boolean(),
   visibilityDefault: z.boolean(),
-  resultsVisibleToApplicants: z.boolean(),
   /** Jawaban lanjutan wizard yang berlaku di server (#354). */
   assessorMode: z.enum(ASSESSOR_MODES),
   hasGugur: z.boolean(),
@@ -84,13 +83,6 @@ export const UpdateRecruitmentInputSchema = z.object({
 export const SetRecruitmentStatusInputSchema = z.object({
   recruitmentId: id,
   status: RecruitmentStatusSchema,
-});
-
-export const SaveSetupInputSchema = z.object({
-  recruitmentId: id,
-  answers: z.record(z.string(), z.unknown()),
-  /** true = wizard selesai; mengisi `setupCompletedAt`. */
-  complete: z.boolean().default(false),
 });
 
 export const WaveInputSchema = z
@@ -211,9 +203,18 @@ export const ApplicantsListInputSchema = z.object({
   divisionId: id.optional(),
   angkatan: z.number().int().optional(),
   prodi: z.string().max(255).optional(),
-  /** Status efektif salah satu pilihan. */
+  /**
+   * Status efektif salah satu pilihan. `cadangan` = layak tetapi kalah
+   * peringkat, dan tidak ikut di `tidak_lolos`.
+   */
   status: z
-    .enum(['belum_lengkap', 'perlu_ditinjau', 'lolos', 'tidak_lolos'])
+    .enum([
+      'belum_lengkap',
+      'perlu_ditinjau',
+      'lolos',
+      'tidak_lolos',
+      'cadangan',
+    ])
     .optional(),
   syaratUmum: z.enum(['lolos', 'gugur', 'perlu_ditinjau', 'belum']).optional(),
   flagLabelId: id.optional(),

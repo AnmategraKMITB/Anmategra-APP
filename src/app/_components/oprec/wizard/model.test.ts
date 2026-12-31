@@ -10,8 +10,10 @@ import {
   normalizeCriteria,
   openWarnings,
   restoreState,
+  restoreStep,
   stepProblem,
   visibleSteps,
+  wizardMove,
 } from './model';
 
 const ctx: WizardCtx = {
@@ -175,6 +177,18 @@ describe('validasi ulang langkah yang dilewati (H-08, K-04)', () => {
     ).toBeNull();
   });
 
+  it('draf lama yang memuat jawaban S21 tetap dapat dibuka (#582)', () => {
+    const base = defaultState('Kegiatan', 'ev-1');
+    const { state } = restoreState(base, {
+      name: 'Oprec Lama',
+      releaseToApplicants: false,
+    });
+    expect(state).toEqual({ ...base, name: 'Oprec Lama' });
+    expect(restoreStep('S21')).toBe('S22');
+    expect(restoreStep('S12a')).toBe('S12a');
+    expect(restoreStep('tidak-ada')).toBe('S1');
+  });
+
   it('restoreState menormalkan kriteria lama dan menghitungnya', () => {
     const base = defaultState('Kegiatan', 'ev-1');
     const { state, remapped } = restoreState(base, {
@@ -262,13 +276,12 @@ describe('openWarnings (#385)', () => {
 });
 
 describe('openWarnings: organogram (#385)', () => {
-  const c2 = (people: string[], heads: string[]) =>
-    ({
-      ...ctx,
-      unitName: (u: string) => u,
-      hasPeople: (u: string) => people.includes(u),
-      hasHead: (u: string) => heads.includes(u),
-    }) as WizardCtx;
+  const c2 = (people: string[], heads: string[]) => ({
+    ...ctx,
+    unitName: (u: string) => u,
+    hasPeople: (u: string) => people.includes(u),
+    hasHead: (u: string) => heads.includes(u),
+  });
 
   it('memperingatkan penilai umum kosong dan divisi tanpa ketua', () => {
     const s = stateWithDivisions();
@@ -310,5 +323,55 @@ describe('metode penempatan (S18a)', () => {
       placementMethod: 'prioritas' as const,
     };
     expect(buildInput(s, ctx).placementMethod).toBe('prioritas');
+  });
+});
+
+/** Isian yang lolos semua langkah. */
+function validState() {
+  const s = stateWithDivisions();
+  s.maxChoices = 2;
+  return s;
+}
+
+const stepsOf = (s: ReturnType<typeof validState>) =>
+  visibleSteps(s, { hasMultipleSources: false });
+
+describe('wizardMove (L-02, L-04)', () => {
+  it('maju satu langkah, dan ke ringkasan dari langkah terakhir', () => {
+    const s = validState();
+    const steps = stepsOf(s);
+    expect(wizardMove('lanjut', steps, steps[0]!, s, ctx)).toEqual({
+      kind: 'step',
+      id: steps[1],
+    });
+    expect(wizardMove('lanjut', steps, steps.at(-1)!, s, ctx)).toEqual({
+      kind: 'summary',
+    });
+    expect(wizardMove('lewati', steps, steps[0]!, s, ctx)).toEqual({
+      kind: 'summary',
+    });
+  });
+
+  it('langkah yang belum lengkap tidak berpindah', () => {
+    const s = validState();
+    s.divisions = {};
+    const empty = { ...ctx, divisionCount: 0 };
+    const steps = stepsOf(s);
+    for (const action of ['lanjut', 'lewati'] as const) {
+      expect(wizardMove(action, steps, 'S3', s, empty)).toEqual({
+        kind: 'blocked',
+        id: 'S3',
+      });
+    }
+  });
+
+  it('"Pakai bawaan" menuju langkah pertama yang bermasalah', () => {
+    const s = validState();
+    s.rubrics = 'umum';
+    s.criteria = { umum: [{ name: '', kind: 'skor', weight: 10 }] };
+    expect(wizardMove('lewati', stepsOf(s), 'S1', s, ctx)).toEqual({
+      kind: 'blocked',
+      id: 'S23',
+    });
   });
 });

@@ -10,7 +10,6 @@ import { type OprecBase } from '../status';
 import {
   GROUP_OF,
   type PresetId,
-  STEP_IDS,
   type SetupTree,
   type StepId,
   type WizardCtx,
@@ -18,10 +17,11 @@ import {
   buildInput,
   clampChoices,
   defaultState,
-  firstInvalidStep,
   restoreState,
+  restoreStep,
   stepProblem,
   visibleSteps,
+  wizardMove,
 } from './model';
 import { PresetScreen } from './preset-screen';
 import { PRESETS } from './presets';
@@ -45,7 +45,6 @@ import {
   StepMetodePenempatan,
   StepPenilai,
   StepPenilaiUmum,
-  StepRilis,
   StepRubrik,
   StepSumberNilai,
   StepTahap,
@@ -80,7 +79,6 @@ const STEP_COMPONENTS: Record<StepId, (p: StepProps) => React.ReactNode> = {
   S18: StepTahap,
   S19: StepVisibilitas,
   S20: StepAksesHasil,
-  S21: StepRilis,
   S22: StepCloserec,
   S23: StepKriteria,
 };
@@ -114,6 +112,8 @@ export function SetupWizard({
     'idle' | 'saving' | 'saved' | 'failed'
   >('idle');
   const [notice, setNotice] = useState<string | null>(null);
+  /** Langkah yang tombol majunya sudah ditekan; masalahnya baru tampil di sini. */
+  const [attempted, setAttempted] = useState<StepId | null>(null);
   const [restored, setRestored] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
 
@@ -124,9 +124,11 @@ export function SetupWizard({
     const preset = PRESETS.find((item) => item.id === id);
     setS((prev) => ({
       ...prev,
-      ...(preset?.patch ?? {}),
+      ...preset?.patch,
       preset: id,
     }));
+    setNotice(null);
+    setAttempted(null);
     setCurrent('S1');
     setPhase('steps');
   };
@@ -215,9 +217,7 @@ export function SetupWizard({
       draft.data.state,
     );
     setS(state);
-    if ((STEP_IDS as readonly string[]).includes(draft.data.step)) {
-      setCurrent(draft.data.step as StepId);
-    }
+    setCurrent(restoreStep(draft.data.step));
     setPhase(draft.data.phase === 'summary' ? 'summary' : 'steps');
     setNotice(
       remapped > 0
@@ -253,31 +253,25 @@ export function SetupWizard({
   }, [current, phase]);
 
   const goto = (id: StepId) => {
+    setNotice(null);
+    setAttempted(null);
     setPhase('steps');
     setCurrent(id);
   };
-  const next = () => {
-    const to = steps[index + 1];
-    if (to) setCurrent(to);
-    else skipRest();
-  };
-  const back = () => {
-    if (phase === 'summary') {
-      setPhase('steps');
-      setCurrent(steps[steps.length - 1]!);
-    } else if (index > 0) setCurrent(steps[index - 1]!);
-  };
-
-  // Lewati sisa dengan bawaan hanya bila semua langkah (juga yang dilewati) lolos.
-  const skipRest = () => {
-    const bad = firstInvalidStep(steps, s, c);
-    if (bad) {
-      setCurrent(bad.id);
-      setNotice(`Langkah ini perlu dilengkapi dulu: ${bad.problem}`);
+  const advance = (action: 'lanjut' | 'lewati') => {
+    const move = wizardMove(action, steps, current, s, c);
+    if (move.kind === 'summary') {
+      setNotice(null);
+      setAttempted(null);
+      setPhase('summary');
       return;
     }
-    setNotice(null);
-    setPhase('summary');
+    goto(move.id);
+    if (move.kind === 'blocked') setAttempted(move.id);
+  };
+  const back = () => {
+    if (phase === 'summary') goto(steps[steps.length - 1]!);
+    else if (index > 0) goto(steps[index - 1]!);
   };
 
   const create = async () => {
@@ -388,8 +382,8 @@ export function SetupWizard({
         ) : phase === 'steps' ? (
           <>
             <Step {...props} />
-            {problem ? (
-              <p role="status" className="mt-6 text-sm text-danger-dark">
+            {problem && attempted === current ? (
+              <p role="alert" className="mt-6 text-sm text-danger-dark">
                 {problem}
               </p>
             ) : null}
@@ -444,8 +438,7 @@ export function SetupWizard({
                 <Button
                   type="button"
                   variant="ghost"
-                  disabled={!!problem}
-                  onClick={skipRest}
+                  onClick={() => advance('lewati')}
                   title="Lewati sisa pertanyaan dengan jawaban bawaan dan periksa ringkasan"
                 >
                   <FastForward /> Pakai bawaan untuk sisanya
@@ -454,8 +447,7 @@ export function SetupWizard({
               <Button
                 type="button"
                 variant="dark_blue"
-                disabled={!!problem}
-                onClick={next}
+                onClick={() => advance('lanjut')}
               >
                 {index === total - 1 ? 'Periksa ringkasan' : 'Lanjut'}{' '}
                 <ArrowRight />

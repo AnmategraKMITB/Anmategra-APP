@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from '~/components/ui/select';
 import { OPERATORS_BY_TYPE } from '~/lib/forms/conditions';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { type RouterOutputs, api } from '~/trpc/react';
 
 import {
@@ -28,7 +29,6 @@ import {
   operatorIsSet,
   operatorNeedsValue,
 } from '../condition-labels';
-import { richTextToPlain } from '../rich-text';
 
 type CriteriaListOutput = RouterOutputs['oprec']['criteriaList'];
 type CriterionField = CriteriaListOutput['fields'][number];

@@ -1,6 +1,5 @@
+import { type RichNode, parseRichText } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
-
-import { type RichNode, parseRichText } from './rich-text';
 
 function renderNodes(nodes: RichNode[], keyPrefix = ''): React.ReactNode[] {
   return nodes.map((node, i) => {

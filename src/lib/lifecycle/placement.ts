@@ -7,12 +7,23 @@ import { defineLifecycle } from './define';
  */
 export const placementLifecycle = defineLifecycle<
   'berjalan' | 'masa_banding' | 'final',
-  { resultsReleased: boolean }
+  { resultsReleased: boolean; oprecStatus: 'draft' | 'open' | 'closed' }
 >({
   name: 'penempatan',
   states: ['berjalan', 'masa_banding', 'final'],
   moves: {
-    berjalan: { masa_banding: {} },
+    berjalan: {
+      masa_banding: {
+        when: 'pendaftaran sudah ditutup',
+        guard: (ctx) =>
+          ctx.oprecStatus === 'closed'
+            ? null
+            : {
+                code: 'CONFLICT',
+                message: 'Tutup pendaftaran dulu sebelum masuk masa banding.',
+              },
+      },
+    },
     masa_banding: {
       berjalan: {
         when: 'hasil belum dirilis',

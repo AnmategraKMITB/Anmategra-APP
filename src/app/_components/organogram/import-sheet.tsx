@@ -1,7 +1,7 @@
 'use client';
 
 import { Upload } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import type { JSX } from 'react';
 import { toast } from 'sonner';
 import { Button } from '~/components/ui/button';
@@ -22,12 +22,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from '~/components/ui/sheet';
-import type {
-  ImportPlan,
-  PlannedPosition,
-  PlannedUnit,
+import {
+  type ImportAssessor,
+  type ImportPlan,
+  type PlannedPosition,
+  type PlannedUnit,
+  applyDecisions,
+  assessorsOf,
 } from '~/server/api/routers/organization/import-plan';
 import { api } from '~/trpc/react';
+
+import { type ImportPerson, ImportReview } from './import-review';
 
 const INPUT_CLASS =
   'h-9 rounded-[8px] border-neutral-400 text-sm text-neutral-1000';
@@ -140,6 +145,8 @@ export function ImportSheet(props: ImportSheetProps): JSX.Element {
       <ReviewForm
         key={data.fingerprint}
         plan={data.plan}
+        people={data.people}
+        aboveStaffRanks={data.aboveStaffRanks}
         sources={data.sources}
         fingerprint={data.fingerprint}
         periodId={periodId}
@@ -165,7 +172,7 @@ export function ImportSheet(props: ImportSheetProps): JSX.Element {
           <SheetDescription className="text-sm text-neutral-700">
             Tinjau usulan bagian dan jabatan dari teks lama. Gabungkan ejaan
             yang sama, perbaiki nama, atau lewati yang tidak perlu. Tidak ada
-            yang tersimpan sebelum Anda menekan Impor.
+            yang tersimpan sebelum Anda memeriksa daftar akhir.
           </SheetDescription>
         </SheetHeader>
         {renderBody()}
@@ -176,6 +183,8 @@ export function ImportSheet(props: ImportSheetProps): JSX.Element {
 
 type ReviewFormProps = {
   plan: ImportPlan;
+  people: ImportPerson[];
+  aboveStaffRanks: string[];
   sources: { keanggotaan: number; kehimpunan: number };
   fingerprint: string;
   periodId: string;
@@ -208,6 +217,8 @@ function initialPositionState(plan: ImportPlan): Record<string, PositionState> {
 function ReviewForm(props: ReviewFormProps): JSX.Element {
   const {
     plan,
+    people,
+    aboveStaffRanks,
     sources,
     fingerprint,
     periodId,
@@ -226,6 +237,10 @@ function ReviewForm(props: ReviewFormProps): JSX.Element {
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  /** Daftar yang sedang diperiksa; null = masih meninjau usulan. */
+  const [review, setReview] = useState<ImportAssessor[] | null>(null);
+  const closeReview = useCallback(() => setReview(null), []);
+  const close = useCallback(() => onOpenChange(false), [onOpenChange]);
   const commit = api.organization.import.commit.useMutation();
 
   const positionUnitKey = new Map<string, string>();
@@ -333,44 +348,64 @@ function ReviewForm(props: ReviewFormProps): JSX.Element {
     });
   };
 
-  const handleImport = async () => {
-    if (submitting) return;
-    setSubmitting(true);
-    setError(null);
-    try {
-      const units: UnitDecisionInput[] = plan.units.map((unit) => {
-        const value = unitState[unit.key];
-        const decision: UnitDecisionInput = {
-          key: unit.key,
-          name: (value?.name ?? unit.name).trim(),
+  const buildDecisions = () => {
+    const units: UnitDecisionInput[] = plan.units.map((unit) => {
+      const value = unitState[unit.key];
+      const decision: UnitDecisionInput = {
+        key: unit.key,
+        name: (value?.name ?? unit.name).trim(),
+      };
+      const mergeInto = value?.mergeInto ?? null;
+      if (mergeInto !== null) decision.mergeInto = mergeInto;
+      if (value?.skip === true) decision.skip = true;
+      return decision;
+    });
+
+    const positions: PositionDecisionInput[] = plan.positions.map(
+      (position) => {
+        const value = positionState[position.key];
+        const decision: PositionDecisionInput = {
+          key: position.key,
+          title: (value?.title ?? position.title).trim(),
+          rank: value?.rank ?? position.rank,
+          kind: position.kind,
         };
         const mergeInto = value?.mergeInto ?? null;
         if (mergeInto !== null) decision.mergeInto = mergeInto;
         if (value?.skip === true) decision.skip = true;
         return decision;
-      });
+      },
+    );
 
-      const positions: PositionDecisionInput[] = plan.positions.map(
-        (position) => {
-          const value = positionState[position.key];
-          const decision: PositionDecisionInput = {
-            key: position.key,
-            title: (value?.title ?? position.title).trim(),
-            rank: value?.rank ?? position.rank,
-            kind: position.kind,
-          };
-          const mergeInto = value?.mergeInto ?? null;
-          if (mergeInto !== null) decision.mergeInto = mergeInto;
-          if (value?.skip === true) decision.skip = true;
-          return decision;
-        },
+    return { units, positions };
+  };
+
+  const startReview = () => {
+    setError(null);
+    try {
+      setReview(
+        assessorsOf(applyDecisions(plan, buildDecisions()), aboveStaffRanks),
       );
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : 'Usulan tidak dapat dibaca.',
+      );
+    }
+  };
 
+  const handleImport = async () => {
+    if (submitting || review === null) return;
+    setSubmitting(true);
+    setError(null);
+    try {
       const result = await commit.mutateAsync({
         periodId,
         fingerprint,
-        units,
-        positions,
+        reviewedAssessors: review.map(({ userId, positionKey }) => ({
+          userId,
+          positionKey,
+        })),
+        ...buildDecisions(),
       });
       toast.success(
         `Impor selesai: ${result.units} bagian, ${result.positions} jabatan, ${result.placements} orang.`,
@@ -378,6 +413,8 @@ function ReviewForm(props: ReviewFormProps): JSX.Element {
       await onImported();
       onOpenChange(false);
     } catch (cause) {
+      // Kembali ke tinjauan supaya daftar yang diperiksa dihitung ulang.
+      setReview(null);
       setError(
         cause instanceof Error ? cause.message : 'Impor gagal. Coba lagi.',
       );
@@ -385,6 +422,21 @@ function ReviewForm(props: ReviewFormProps): JSX.Element {
       setSubmitting(false);
     }
   };
+
+  if (review !== null) {
+    return (
+      <ImportReview
+        assessors={review}
+        people={people}
+        rankLabels={RANK_LABELS}
+        submitting={submitting}
+        onBack={closeReview}
+        onConfirm={() => {
+          void handleImport();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -475,19 +527,17 @@ function ReviewForm(props: ReviewFormProps): JSX.Element {
         <div className="flex justify-end gap-2">
           <Button
             variant="dark_blue_outline"
-            onClick={() => onOpenChange(false)}
+            onClick={close}
             disabled={submitting}
           >
             Batal
           </Button>
           <Button
             variant="light_blue"
-            onClick={() => {
-              void handleImport();
-            }}
-            disabled={hasBlankName || submitting}
+            onClick={startReview}
+            disabled={hasBlankName}
           >
-            {submitting ? 'Mengimpor' : 'Impor'}
+            Lanjut periksa
           </Button>
         </div>
       </div>

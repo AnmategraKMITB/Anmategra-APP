@@ -137,6 +137,8 @@ const TAG: Record<string, string> = {
   pindahan: 'Pindahan',
   lewat_banding: 'Lewat banding',
   di_luar_pilihan: 'Di luar pilihan',
+  melebihi_kuota: 'Melebihi kuota',
+  pengisian_kursi: 'Pengisian kursi',
 };
 
 const ORIGIN: Record<string, string> = {
@@ -155,6 +157,15 @@ const label = (
   map: Record<string, string>,
   value: string | null | undefined,
 ) => (value ? (map[value] ?? value) : '');
+
+/** Yang kalah peringkat disebut cadangan; "tidak lolos" hanya yang tak layak. */
+const assessStatus = (
+  status: string | null | undefined,
+  reason: string | null | undefined,
+) =>
+  status === 'tidak_lolos' && reason === 'di_luar_kuota'
+    ? 'Cadangan'
+    : label(ASSESS_STATUS, status);
 
 const wib = (value: Date | null | undefined) => (value ? formatWib(value) : '');
 
@@ -348,7 +359,7 @@ export function assessmentSheets(
             ? [
                 row.rank,
                 row.score,
-                `${label(ASSESS_STATUS, row.status)}${row.overridden ? ' (diubah manual)' : ''}`,
+                `${assessStatus(row.status, row.statusReason)}${row.overridden ? ' (diubah manual)' : ''}`,
               ]
             : []),
           `${row.done}/${row.total}`,
@@ -411,7 +422,7 @@ export function placementSheets(
             choice?.score === null || choice?.score === undefined
               ? null
               : Math.round(Number(choice.score) * 100) / 100,
-            label(ASSESS_STATUS, choice?.status as string | null | undefined),
+            assessStatus(choice?.status, choice?.statusReason),
             label(STAGE, choice?.stage),
             choice?.decision
               ? label(DECISION, choice.decision)

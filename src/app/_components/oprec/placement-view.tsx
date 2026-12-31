@@ -2,7 +2,7 @@
 
 import { Search, Sparkles } from 'lucide-react';
 import Link from 'next/link';
-import { useDeferredValue, useState } from 'react';
+import { useCallback, useDeferredValue, useState } from 'react';
 import { ExportMenu } from '~/app/_components/export/export-menu';
 import { oprecQuestions } from '~/app/_components/export/question-picker';
 import { Button } from '~/components/ui/button';
@@ -13,6 +13,7 @@ import { AutofillDialog } from './placement/autofill-dialog';
 import { CloserecPanel } from './placement/closerec-panel';
 import { DecisionTable } from './placement/decision-table';
 import { OtherDivisions } from './placement/other-divisions';
+import { SeatPanel } from './placement/seat-panel';
 import {
   Chip,
   ErrorNote,
@@ -26,6 +27,7 @@ import {
 } from './placement/shared';
 import { StateBar } from './placement/state-bar';
 import { TransferInbox } from './placement/transfer-inbox';
+import { VacancyNote } from './placement/vacancy-note';
 import { VisibilityPanel } from './placement/visibility-panel';
 
 type Overview = RouterOutputs['oprec']['placementOverview'];
@@ -94,18 +96,20 @@ export function PlacementView({
     { enabled: activeDivision !== null, placeholderData: (prev) => prev },
   );
 
-  const refresh = () => {
+  const refresh = useCallback(() => {
     void utils.oprec.placementOverview.invalidate({ recruitmentId });
     void utils.oprec.placementRows.invalidate();
+    void utils.oprec.vacantSeats.invalidate();
+    void utils.oprec.autofillPreview.invalidate({ recruitmentId });
     void utils.oprec.transferInbox.invalidate({ recruitmentId });
     void utils.oprec.closerecList.invalidate({ recruitmentId });
     void utils.oprec.placementAccepted.invalidate();
-  };
+  }, [utils, recruitmentId]);
 
-  const announce = (message: string) => {
+  const announce = useCallback((message: string) => {
     setError('');
     setAnnouncement(message);
-  };
+  }, []);
 
   const isAdmin = overview.data?.isAdmin ?? false;
   const state = overview.data?.state ?? 'berjalan';
@@ -330,6 +334,12 @@ export function PlacementView({
                 onError={setError}
               />
 
+              {overview.data.method === 'manual' && divisions.length > 1 ? (
+                <div className="mt-4">
+                  <VacancyNote rows={overview.data.divisions} />
+                </div>
+              ) : null}
+
               {activeDivision === null ? (
                 <div className="mt-6">
                   <Notice>
@@ -414,6 +424,15 @@ export function PlacementView({
                       {activeDivision.waiting} menunggu pilihan sebelumnya.
                     </p>
                   </div>
+
+                  <SeatPanel
+                    key={activeDivision.id}
+                    recruitmentId={recruitmentId}
+                    divisionId={activeDivision.id}
+                    announce={announce}
+                    onError={setError}
+                    onChanged={refresh}
+                  />
 
                   <div className="mt-4 flex flex-wrap items-center gap-1">
                     <button

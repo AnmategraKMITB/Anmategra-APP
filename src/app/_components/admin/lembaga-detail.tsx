@@ -41,7 +41,6 @@ type FormState = {
   endingDate: string;
   major: string;
   field: string;
-  memberCount: string;
   raporVisible: boolean;
   image: string | null;
 };
@@ -91,7 +90,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
       endingDate: toDateInput(l.endingDate),
       major: l.major ?? '',
       field: l.field ?? '',
-      memberCount: l.memberCount?.toString() ?? '',
       raporVisible: l.raporVisible,
       image: l.image ?? null,
     });
@@ -141,7 +139,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
       endingDate: form.endingDate ? new Date(form.endingDate) : null,
       major: form.major || null,
       field: form.field || null,
-      memberCount: form.memberCount ? Number(form.memberCount) : null,
       raporVisible: form.raporVisible,
       image: form.image,
     });
@@ -306,15 +303,6 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
                 value={form.field}
                 disabled={!canWrite}
                 onChange={(e) => setForm({ ...form, field: e.target.value })}
-              />
-            </Field>
-            <Field label="Jumlah anggota">
-              <Input
-                value={form.memberCount}
-                disabled={!canWrite}
-                onChange={(e) =>
-                  setForm({ ...form, memberCount: e.target.value })
-                }
               />
             </Field>
           </div>
@@ -610,8 +598,11 @@ export function LembagaDetail({ lembagaId }: { lembagaId: string }) {
         <section className="grid gap-3 rounded-[20px] border border-neutral-400 bg-neutral-50 p-4">
           <h2 className="text-lg font-semibold text-neutral-1000">Anggota</h2>
           <p className="text-sm text-neutral-700">
-            {data.memberCount} anggota aktif. Kelola keanggotaan dari halaman
-            akun mahasiswa.
+            {data.memberCount} anggota aktif
+            {data.lembaga.officialMemberCount === null
+              ? ''
+              : `, ${data.lembaga.officialMemberCount} menurut data resmi`}
+            . Kelola keanggotaan dari halaman akun mahasiswa.
           </p>
         </section>
       ) : null}

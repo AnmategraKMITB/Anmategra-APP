@@ -2,9 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Button } from '~/components/ui/button';
 import { Switch } from '~/components/ui/switch';
+import {
+  assessmentLockReason,
+  choiceLockReason,
+  closerecLockReason,
+} from '~/lib/oprec/setting-locks';
 import { api } from '~/trpc/react';
 
 import { type OprecBase } from '../status';
@@ -22,7 +27,6 @@ import {
   StepKeputusan,
   StepMetode,
   StepPenilai,
-  StepRilis,
   StepSumberNilai,
   StepTahap,
   StepVeto,
@@ -58,6 +62,57 @@ function Section({
       ) : null}
       <div className="mt-5 grid gap-8">{children}</div>
     </section>
+  );
+}
+
+/** Langkah wizard per bagian Pengaturan. */
+const GELOMBANG_STEPS = [StepGelombang];
+const SYARAT_STEPS = [StepSyarat];
+const PILIHAN_STEPS = [StepPilihan];
+const KEPUTUSAN_STEPS = [StepKeputusan];
+const METODE_STEPS = [StepMetode];
+const SUMBER_NILAI_STEPS = [StepSumberNilai];
+const PENILAI_GUGUR_VETO_STEPS = [StepPenilai, StepGugur, StepVeto];
+const TAHAP_STEPS = [StepTahap];
+const VISIBILITAS_AKSES_HASIL_STEPS = [StepVisibilitas, StepAksesHasil];
+const CLOSEREC_STEPS = [StepCloserec];
+
+type StepList = ((p: StepProps) => ReactNode)[];
+
+/** Menampilkan beberapa langkah wizard berurutan dengan isian Pengaturan. */
+function Steps({
+  s,
+  update,
+  c,
+  list,
+}: {
+  s: WizardState;
+  update: StepProps['update'];
+  c: WizardCtx;
+  list: StepList;
+}) {
+  return (
+    <>
+      {list.map((Step, i) => (
+        <Step key={i} s={s} update={update} c={c} trees={[]} sources={[]} />
+      ))}
+    </>
+  );
+}
+
+/** Isian yang nonaktif beserta alasannya selama `reason` ada. */
+function Lockable({
+  reason,
+  children,
+}: {
+  reason: string | null;
+  children: ReactNode;
+}) {
+  return (
+    <fieldset disabled={reason !== null} className="grid min-w-0 gap-8">
+      {reason ? <Note>{reason}</Note> : null}
+      {children}
+    </fieldset>
   );
 }
 
@@ -173,6 +228,17 @@ export function SettingsView({
     }
   }, [detail.data, initial]);
 
+  const patchS = useCallback((patch: Partial<WizardState>) => {
+    setSaved(false);
+    setDraft((prev) =>
+      prev ? { ...prev, s: clampChoices({ ...prev.s, ...patch }) } : prev,
+    );
+  }, []);
+  const patchX = useCallback((patch: Partial<SettingsExtra>) => {
+    setSaved(false);
+    setDraft((prev) => (prev ? { ...prev, x: { ...prev.x, ...patch } } : prev));
+  }, []);
+
   if (detail.error) {
     return (
       <p role="alert" className="py-8 text-danger-dark">
@@ -200,6 +266,16 @@ export function SettingsView({
     hasHead: () => true,
   };
 
+  const lockState = {
+    applications: d?.applicationCount ?? 0,
+    placementState: d?.placementState ?? 'berjalan',
+  } as const;
+  const locks = {
+    choices: choiceLockReason(lockState),
+    assessment: assessmentLockReason(lockState),
+    closerec: closerecLockReason(lockState),
+  };
+
   const changes =
     initial && draft ? changesOf(initial, draft, lembagaId) : null;
   const dirty = !!(
@@ -207,17 +283,6 @@ export function SettingsView({
     (changes.settings ?? changes.waves ?? changes.eligibility)
   );
   const problem = draft ? draftProblem(draft, c) : null;
-
-  const patchS = (patch: Partial<WizardState>) => {
-    setSaved(false);
-    setDraft((prev) =>
-      prev ? { ...prev, s: clampChoices({ ...prev.s, ...patch }) } : prev,
-    );
-  };
-  const patchX = (patch: Partial<SettingsExtra>) => {
-    setSaved(false);
-    setDraft((prev) => (prev ? { ...prev, x: { ...prev.x, ...patch } } : prev));
-  };
 
   const save = async () => {
     if (!changes || problem) return;
@@ -258,6 +323,9 @@ export function SettingsView({
 
   const formHref = d ? `${basePath}/forms/${d.formId}` : '#';
   const kegiatanHref = backHref.replace(/\/oprec$/, '');
+
+  const steps = (list: StepList) =>
+    draft ? <Steps s={draft.s} update={patchS} c={c} list={list} /> : null;
 
   return (
     <div className="py-6 sm:py-8">
@@ -315,7 +383,7 @@ export function SettingsView({
                   )}
                 </Labeled>
               </div>
-              <Steps s={draft.s} update={patchS} c={c} list={[StepGelombang]} />
+              {steps(GELOMBANG_STEPS)}
               {d.status === 'closed' && draft.s.useWaves ? (
                 <Note tone="warn">
                   Pendaftaran sedang ditutup. Setelah menambah gelombang, buka
@@ -325,16 +393,8 @@ export function SettingsView({
             </Section>
 
             <Section title="Pendaftar dan pilihan">
-              <Steps s={draft.s} update={patchS} c={c} list={[StepSyarat]} />
-              <fieldset disabled={d.structureLocked} className="min-w-0">
-                <Steps s={draft.s} update={patchS} c={c} list={[StepPilihan]} />
-                {d.structureLocked ? (
-                  <Note>
-                    Jumlah pilihan dikunci karena sudah ada pendaftar, supaya
-                    pilihan yang sudah dikirim tetap sah.
-                  </Note>
-                ) : null}
-              </fieldset>
+              {steps(SYARAT_STEPS)}
+              <Lockable reason={locks.choices}>{steps(PILIHAN_STEPS)}</Lockable>
               <div>
                 <h3 className="text-lg font-semibold text-neutral-1000">
                   {d.divisions.length} {l2} dibuka
@@ -386,63 +446,50 @@ export function SettingsView({
                 </>
               }
             >
-              <Steps s={draft.s} update={patchS} c={c} list={[StepKeputusan]} />
-              {draft.s.scoringMode === 'skor' ? (
-                <>
-                  <Steps
-                    s={draft.s}
-                    update={patchS}
-                    c={c}
-                    list={[StepMetode]}
-                  />
-                  {draft.s.statusMethod !== 'peringkat_kuota' ? (
+              <Lockable reason={locks.assessment}>
+                {steps(KEPUTUSAN_STEPS)}
+                {draft.s.scoringMode === 'skor' ? (
+                  <>
+                    {steps(METODE_STEPS)}
+                    {draft.s.statusMethod !== 'peringkat_kuota' ? (
+                      <NumberField
+                        label={
+                          draft.s.statusMethod === 'ambang'
+                            ? 'Ambang nilai (0–100)'
+                            : 'Nilai minimum (0–100)'
+                        }
+                        value={draft.x.statusMinScore}
+                        min={0}
+                        max={100}
+                        onChange={(n) => patchX({ statusMinScore: n })}
+                      />
+                    ) : null}
+                    {draft.s.rubrics === 'keduanya'
+                      ? steps(SUMBER_NILAI_STEPS)
+                      : null}
+                    {draft.s.rubrics === 'keduanya' &&
+                    draft.s.scoreSource === 'gabungan' ? (
+                      <NumberField
+                        label="Bobot nilai umum (%)"
+                        hint={`Sisanya, ${Number.isNaN(draft.x.weightUmum) ? '…' : 100 - draft.x.weightUmum}%, dari nilai ${l2}.`}
+                        value={draft.x.weightUmum}
+                        min={0}
+                        max={100}
+                        onChange={(n) => patchX({ weightUmum: n })}
+                      />
+                    ) : null}
                     <NumberField
-                      label={
-                        draft.s.statusMethod === 'ambang'
-                          ? 'Ambang nilai (0–100)'
-                          : 'Nilai minimum (0–100)'
-                      }
-                      value={draft.x.statusMinScore}
-                      min={0}
-                      max={100}
-                      onChange={(n) => patchX({ statusMinScore: n })}
+                      label="Penilai minimum per berkas"
+                      hint="Skor baru dihitung setelah sebanyak ini penilai mengisi; nilai beberapa penilai dirata-rata."
+                      value={draft.x.minReviewers}
+                      min={1}
+                      max={5}
+                      onChange={(n) => patchX({ minReviewers: n })}
                     />
-                  ) : null}
-                  {draft.s.rubrics === 'keduanya' ? (
-                    <Steps
-                      s={draft.s}
-                      update={patchS}
-                      c={c}
-                      list={[StepSumberNilai]}
-                    />
-                  ) : null}
-                  {draft.s.rubrics === 'keduanya' &&
-                  draft.s.scoreSource === 'gabungan' ? (
-                    <NumberField
-                      label="Bobot nilai umum (%)"
-                      hint={`Sisanya, ${Number.isNaN(draft.x.weightUmum) ? '…' : 100 - draft.x.weightUmum}%, dari nilai ${l2}.`}
-                      value={draft.x.weightUmum}
-                      min={0}
-                      max={100}
-                      onChange={(n) => patchX({ weightUmum: n })}
-                    />
-                  ) : null}
-                  <NumberField
-                    label="Penilai minimum per berkas"
-                    hint="Skor baru dihitung setelah sebanyak ini penilai mengisi; nilai beberapa penilai dirata-rata."
-                    value={draft.x.minReviewers}
-                    min={1}
-                    max={5}
-                    onChange={(n) => patchX({ minReviewers: n })}
-                  />
-                </>
-              ) : null}
-              <Steps
-                s={draft.s}
-                update={patchS}
-                c={c}
-                list={[StepPenilai, StepGugur, StepVeto]}
-              />
+                  </>
+                ) : null}
+                {steps(PENILAI_GUGUR_VETO_STEPS)}
+              </Lockable>
               <Toggle
                 label="Sembunyikan identitas pendaftar dari penilai"
                 description="Penilai melihat kode pendaftar, bukan nama dan NIM. Admin oprec tetap melihat semuanya."
@@ -459,6 +506,7 @@ export function SettingsView({
                 recruitmentId={recruitmentId}
                 divisions={d.divisions}
                 headsAssess={d.assessorMode !== 'umum'}
+                lockReason={locks.assessment}
               />
             </Section>
 
@@ -467,18 +515,13 @@ export function SettingsView({
                 detail={d}
                 prioritasHref={`${backHref}/${recruitmentId}/prioritas`}
               />
-              <Steps
-                s={draft.s}
-                update={patchS}
-                c={c}
-                list={[
-                  StepTahap,
-                  StepVisibilitas,
-                  StepAksesHasil,
-                  StepRilis,
-                  StepCloserec,
-                ]}
-              />
+              <Lockable reason={locks.assessment}>
+                {steps(TAHAP_STEPS)}
+              </Lockable>
+              {steps(VISIBILITAS_AKSES_HASIL_STEPS)}
+              <Lockable reason={locks.closerec}>
+                {steps(CLOSEREC_STEPS)}
+              </Lockable>
             </Section>
           </div>
 
@@ -527,26 +570,5 @@ export function SettingsView({
         </CompactSteps.Provider>
       )}
     </div>
-  );
-}
-
-/** Menampilkan beberapa langkah wizard berurutan dengan isian Pengaturan. */
-function Steps({
-  s,
-  update,
-  c,
-  list,
-}: {
-  s: WizardState;
-  update: StepProps['update'];
-  c: WizardCtx;
-  list: ((p: StepProps) => ReactNode)[];
-}) {
-  return (
-    <>
-      {list.map((Step, i) => (
-        <Step key={i} s={s} update={update} c={c} trees={[]} sources={[]} />
-      ))}
-    </>
   );
 }

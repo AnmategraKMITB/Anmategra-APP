@@ -50,7 +50,7 @@ describe('resolveDivisionScope', () => {
     expect(
       resolveDivisionScope({ ...base, pengurusDivisionIds: [] }),
     ).toBeNull();
-    // Kriteria tetap bisa diubah di tengah penilaian dan masa banding.
+    // Pada masa banding pengurus masih bisa melihat; perubahannya ditolak lockAssessmentRules.
     expect(
       resolveDivisionScope({ ...base, placementState: 'masa_banding' }),
     ).not.toBeNull();
@@ -232,6 +232,39 @@ describe('Pengaturan divisi oleh pengurus', () => {
     ).toBe(2);
   });
 
+  it('pengurus tidak bisa mengubah kriteria dan penilai saat masa banding', async () => {
+    const { fx, kadivAcara } = await setup();
+    const kadiv = callerFor(db, kadivAcara).oprec;
+    const acara = fx.divisions.Acara!.id;
+    const user = await createUser(db, { role: 'mahasiswa' });
+    const nim = String((await createMahasiswa(db, user.id)).nim);
+    const owner = callerFor(db, fx.owner).oprec;
+    const input = { recruitmentId: fx.recruitmentId };
+    await owner.setStatus({ ...input, status: 'closed' });
+    await owner.setPlacementState({ ...input, state: 'masa_banding' });
+
+    expect(await codeOf(kadiv.criterionSave(save(fx, acara, 'Baru')))).toBe(
+      'CONFLICT',
+    );
+    expect(
+      await codeOf(
+        kadiv.criterionDelete({
+          recruitmentId: fx.recruitmentId,
+          criterionId: await criterionId(fx, 'Ide acara'),
+        }),
+      ),
+    ).toBe('CONFLICT');
+    expect(
+      await codeOf(
+        kadiv.assessorAdd({
+          recruitmentId: fx.recruitmentId,
+          identifier: nim,
+          divisionId: acara,
+        }),
+      ),
+    ).toBe('CONFLICT');
+  });
+
   it('pengurus kehilangan akses sesudah penempatan Final', async () => {
     const { fx, kadivAcara } = await setup();
     const kadiv = callerFor(db, kadivAcara).oprec;
@@ -239,6 +272,7 @@ describe('Pengaturan divisi oleh pengurus', () => {
     const input = { recruitmentId: fx.recruitmentId };
     expect(await codeOf(kadiv.divisionSettings(input))).toBe('OK');
 
+    await owner.setStatus({ ...input, status: 'closed' });
     await owner.setPlacementState({ ...input, state: 'masa_banding' });
     expect(await codeOf(kadiv.divisionSettings(input))).toBe('OK');
     await owner.setPlacementState({ ...input, state: 'final' });

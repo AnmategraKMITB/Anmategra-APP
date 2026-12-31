@@ -32,12 +32,12 @@ start "Typecheck" bun run check
 start "Docs up to date" bun run docs:check
 if [[ -n "${DATABASE_URL:-}" ]]; then
   # Semua migrasi harus bisa dijalankan dari database kosong, dan snapshot
-  # terakhir di drizzle/meta harus sama dengan src/server/db/schema.ts.
+  # terakhir di drizzle/meta harus sama dengan src/server/db/schema/.
   start "Migrations" bash -c '
     bun run db:migrate || exit 1
     bunx drizzle-kit generate >/dev/null
     if [ -n "$(git status --porcelain drizzle)" ]; then
-      echo "schema.ts berubah tanpa migrasi. Jalankan \"bun run db:generate\" lalu commit hasilnya."
+      echo "Skema berubah tanpa migrasi. Jalankan \"bun run db:generate\" lalu commit hasilnya."
       git status --porcelain drizzle
       exit 1
     fi'

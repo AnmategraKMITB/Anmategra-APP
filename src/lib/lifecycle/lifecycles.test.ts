@@ -66,7 +66,10 @@ describe('formLifecycle', () => {
 });
 
 describe('placementLifecycle', () => {
-  const unreleased = { resultsReleased: false };
+  const unreleased = {
+    resultsReleased: false,
+    oprecStatus: 'closed' as const,
+  };
 
   it('keadaannya sama dengan PLACEMENT_STATES', () => {
     expect(placementLifecycle.states).toEqual(PLACEMENT_STATES);
@@ -95,7 +98,7 @@ describe('placementLifecycle', () => {
   });
 
   it('kembali ke berjalan ditolak selama hasil masih dirilis', () => {
-    const released = { resultsReleased: true };
+    const released = { ...unreleased, resultsReleased: true };
     expect(
       check(placementLifecycle, 'masa_banding', 'berjalan', released),
     ).toEqual({
@@ -107,6 +110,23 @@ describe('placementLifecycle', () => {
     expect(
       check(placementLifecycle, 'final', 'masa_banding', released).ok,
     ).toBe(true);
+  });
+});
+
+describe('placementLifecycle: masa banding (#580)', () => {
+  it('ditolak selama pendaftaran belum ditutup', () => {
+    for (const oprecStatus of ['draft', 'open'] as const) {
+      expect(
+        check(placementLifecycle, 'berjalan', 'masa_banding', {
+          resultsReleased: false,
+          oprecStatus,
+        }),
+      ).toEqual({
+        ok: false,
+        code: 'CONFLICT',
+        message: 'Tutup pendaftaran dulu sebelum masuk masa banding.',
+      });
+    }
   });
 });
 
@@ -127,26 +147,41 @@ describe('supportLifecycle', () => {
     });
   });
 
-  it('status lama tanpa urutan tetap bebas, seperti sebelumnya', () => {
-    expect(check(supportLifecycle, 'Open', 'Draft', undefined).ok).toBe(true);
-    expect(check(supportLifecycle, 'Resolved', 'Closed', undefined).ok).toBe(
-      true,
-    );
-    expect(check(supportLifecycle, 'Backlog', 'Open', undefined).ok).toBe(true);
+  it('status lama hanya bisa pindah ke status yang dikenal papan (#584)', () => {
+    for (const from of ['Open', 'Closed', 'Backlog'] as const) {
+      expect(
+        supportLifecycle.states.filter(
+          (to) => check(supportLifecycle, from, to, undefined).ok,
+        ),
+      ).toEqual(['In Progress', 'Resolved', 'Draft', 'Reported']);
+    }
+  });
+
+  it('tidak ada yang bisa pindah ke status lama', () => {
+    for (const to of ['Open', 'Closed', 'Backlog'] as const) {
+      expect(check(supportLifecycle, 'Resolved', to, undefined)).toEqual({
+        ok: false,
+        code: 'BAD_REQUEST',
+        message: `Status laporan ${to} sudah tidak dipakai`,
+      });
+    }
   });
 });
 
 describe('oprecLifecycle', () => {
-  const free = { openProblems: [], applications: 0 };
+  const free = {
+    openProblems: [],
+    applications: 0,
+    placementState: 'berjalan' as const,
+  };
 
   it('keadaannya sama dengan RECRUITMENT_STATUSES', () => {
     expect(oprecLifecycle.states).toEqual(RECRUITMENT_STATUSES);
   });
 
-  it('semua pasangan berbeda sah bila syarat terpenuhi', () => {
+  it('semua pasangan sah bila syarat terpenuhi, kecuali draf ke ditutup', () => {
     expect(allowedPairs(oprecLifecycle, free)).toEqual([
       'draft→open',
-      'draft→closed',
       'open→draft',
       'open→closed',
       'closed→draft',
@@ -155,7 +190,7 @@ describe('oprecLifecycle', () => {
   });
 
   it('membuka ditolak dengan masalah pertama', () => {
-    const ctx = { openProblems: ['Masalah A.', 'Masalah B.'], applications: 0 };
+    const ctx = { ...free, openProblems: ['Masalah A.', 'Masalah B.'] };
     for (const from of ['draft', 'closed'] as const) {
       expect(check(oprecLifecycle, from, 'open', ctx)).toEqual({
         ok: false,
@@ -169,7 +204,7 @@ describe('oprecLifecycle', () => {
     for (const from of ['open', 'closed'] as const) {
       expect(
         check(oprecLifecycle, from, 'draft', {
-          openProblems: [],
+          ...free,
           applications: 1,
         }),
       ).toEqual({
@@ -177,6 +212,19 @@ describe('oprecLifecycle', () => {
         code: 'CONFLICT',
         message: 'Oprec yang sudah punya pendaftar tidak bisa kembali ke draf.',
       });
+    }
+  });
+
+  it('membuka dan kembali ke draf ditolak bila penempatan tidak berjalan', () => {
+    for (const placementState of ['masa_banding', 'final'] as const) {
+      const ctx = { ...free, placementState };
+      expect(allowedPairs(oprecLifecycle, ctx)).toEqual(['open→closed']);
+      const verdict = check(oprecLifecycle, 'closed', 'open', ctx);
+      expect(verdict).toMatchObject({ ok: false, code: 'CONFLICT' });
+      expect(verdict).toHaveProperty(
+        'message',
+        expect.stringContaining('kembalikan dulu ke berjalan'),
+      );
     }
   });
 

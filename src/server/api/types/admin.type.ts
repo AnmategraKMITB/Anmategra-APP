@@ -1,5 +1,6 @@
 import { type InferSelectModel } from 'drizzle-orm';
 import { z } from 'zod';
+import { BOARD_STATUSES } from '~/lib/lifecycle/support';
 import {
   roleEnum,
   supportStatusEnum,
@@ -56,7 +57,7 @@ export const GetAllReportsAdminOutputSchema = z.object({
 
 export const SetReportStatusInputSchema = z.object({
   id: z.string(),
-  status: z.enum(supportStatusEnum.enumValues),
+  status: z.enum(BOARD_STATUSES),
 });
 
 export const SetReportStatusOutputSchema = z.object({

@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { Button } from '~/components/ui/button';
+import { assessmentLockReason } from '~/lib/oprec/setting-locks';
 import { type RouterOutputs, api } from '~/trpc/react';
 
 import { CriterionDialog } from '../../forms/penilaian/criterion-dialog';
@@ -57,12 +58,14 @@ function CriteriaSection({
   divisionId,
   divisionLabel,
   assessedCount,
+  locked,
   onChanged,
 }: {
   recruitmentId: string;
   divisionId: string;
   divisionLabel: string;
   assessedCount: number;
+  locked: boolean;
   onChanged: () => void;
 }) {
   const utils = api.useUtils();
@@ -119,7 +122,7 @@ function CriteriaSection({
     );
   }, [data, divisionId]);
   const criteria = useMemo(() => slot?.criteria ?? [], [slot]);
-  const editable = slot?.editable ?? false;
+  const editable = !locked && (slot?.editable ?? false);
   const scoreCriteria = criteria.filter((c) => c.kind === 'skor');
 
   const { mutate: reorderCriteria } = reorder;
@@ -345,10 +348,12 @@ function AssessorSection({
   recruitmentId,
   divisionId,
   divisionLabel,
+  locked,
 }: {
   recruitmentId: string;
   divisionId: string;
   divisionLabel: string;
+  locked: boolean;
 }) {
   const utils = api.useUtils();
   const list = api.oprec.assessorList.useQuery({ recruitmentId });
@@ -423,7 +428,7 @@ function AssessorSection({
                 variant="ghost"
                 size="icon"
                 aria-label={`Hapus ${row.name ?? row.email} dari penilai`}
-                disabled={remove.isPending}
+                disabled={locked || remove.isPending}
                 data-assessor-id={row.id}
                 onClick={onRemove}
               >
@@ -440,6 +445,7 @@ function AssessorSection({
           <input
             className={inputClass}
             value={identifier}
+            disabled={locked}
             placeholder="mis. 13523001"
             onChange={onIdentifierChange}
           />
@@ -447,7 +453,7 @@ function AssessorSection({
         <Button
           type="submit"
           variant="dark_blue_outline"
-          disabled={add.isPending || !identifier.trim()}
+          disabled={locked || add.isPending || !identifier.trim()}
         >
           <Plus /> {add.isPending ? 'Menambah…' : 'Tambah penilai'}
         </Button>
@@ -461,8 +467,8 @@ function AssessorSection({
 
 /**
  * Pengaturan divisi untuk pengurus divisi: kriteria dan penilai tambahan
- * divisi yang ia pegang. Kriteria boleh diubah kapan saja, termasuk
- * di tengah penilaian; skor dihitung ulang dan pengurus diberi tahu dulu.
+ * divisi yang ia pegang. Kriteria boleh diubah sampai masa
+ * banding, termasuk di tengah penilaian; skor dihitung ulang dan pengurus diberi tahu dulu.
  */
 export function DivisionSettingsView({
   recruitmentId,
@@ -487,6 +493,7 @@ export function DivisionSettingsView({
 
   const data = overview.data;
   const divisions = data?.divisions ?? [];
+  const lockReason = data ? assessmentLockReason(data) : null;
   const active =
     divisions.find((division) => division.id === picked) ??
     divisions[0] ??
@@ -572,12 +579,23 @@ export function DivisionSettingsView({
             </p>
           </section>
 
+          {lockReason ? (
+            <p
+              role="note"
+              className="mt-6 rounded-xl bg-warning-light px-4 py-3 text-sm text-neutral-1000"
+            >
+              Kriteria dan penilai terkunci sejak masa banding. Hubungi
+              pengelola oprec bila perlu diubah.
+            </p>
+          ) : null}
+
           <CriteriaSection
             key={`kriteria-${active.id}`}
             recruitmentId={recruitmentId}
             divisionId={active.id}
             divisionLabel={active.label}
             assessedCount={active.assessedCount}
+            locked={lockReason !== null}
             onChanged={onChanged}
           />
 
@@ -586,6 +604,7 @@ export function DivisionSettingsView({
             recruitmentId={recruitmentId}
             divisionId={active.id}
             divisionLabel={active.label}
+            locked={lockReason !== null}
           />
         </>
       )}

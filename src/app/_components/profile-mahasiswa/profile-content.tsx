@@ -18,6 +18,7 @@ import { ContactVisibilityNotice } from '~/app/_components/profile-mahasiswa/con
 import EditProfileDialog from '~/app/_components/profile-mahasiswa/edit-profile-dialog';
 import RaporVisibilitySwitch from '~/app/_components/rapor/rapor-visibility-switch';
 import { Avatar, AvatarFallback, AvatarImage } from '~/components/ui/avatar';
+import { formatMemberCount } from '~/lib/member-count';
 import { cn } from '~/lib/utils';
 import { type Kepanitiaan } from '~/types/kepanitiaan';
 
@@ -338,7 +339,7 @@ const ProfileMahasiswaContent: React.FC<ProfileMahasiswaContentProps> = ({
                     kategori={item.type ?? 'Lembaga'}
                     deskripsi={item.description ?? ''}
                     lembagaPicture={item.image}
-                    memberCount={item.memberCount}
+                    memberLabel={formatMemberCount(item)}
                     position={item.position}
                     division={item.division}
                     variant="vertical"

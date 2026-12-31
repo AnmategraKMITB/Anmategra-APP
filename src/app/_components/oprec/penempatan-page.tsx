@@ -1,5 +1,6 @@
 import { count, eq } from 'drizzle-orm';
 import { notFound, redirect } from 'next/navigation';
+import { placementLockReason } from '~/lib/oprec/placement-lock';
 import { db } from '~/server/db';
 import { application } from '~/server/db/schema';
 import { api } from '~/trpc/server';
@@ -7,11 +8,7 @@ import { api } from '~/trpc/server';
 import { canOpenResults, loadAssessableOprec } from './access';
 import { OprecTabs } from './oprec-tabs';
 import { PlacementView } from './placement-view';
-import {
-  type OprecBase,
-  placementLockReason,
-  priorityPlacementLockReason,
-} from './status';
+import { type OprecBase, priorityPlacementLockReason } from './status';
 
 /** Halaman Penempatan satu oprec; admin dan Kadiv (Kadiv lewat jalur mahasiswa). */
 export async function PenempatanPage({

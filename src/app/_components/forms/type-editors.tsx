@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '~/components/ui/select';
 import { Switch } from '~/components/ui/switch';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 import { cn } from '~/lib/utils';
 import {
   FILE_MAX_SIZE_MB,
@@ -25,7 +26,6 @@ import {
 import type { UpdateFieldInput } from '~/server/api/types/form.type';
 
 import { useBuilder } from './builder-context';
-import { richTextToPlain } from './rich-text';
 
 type Draft = UpdateFieldInput;
 
@@ -39,7 +39,7 @@ function withConfig<D extends Draft>(
       ([, v]) => v !== undefined,
     ),
   );
-  return { ...draft, config: merged } as D;
+  return { ...draft, config: merged };
 }
 
 function NumberInput({

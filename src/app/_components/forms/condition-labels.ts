@@ -3,8 +3,7 @@ import {
   OPERATORS_BY_TYPE,
   readCondition,
 } from '~/lib/forms/conditions';
-
-import { richTextToPlain } from './rich-text';
+import { richTextToPlain } from '~/lib/forms/rich-text';
 
 export const OPERATOR_LABELS: Record<string, string> = {
   adalah: 'adalah',

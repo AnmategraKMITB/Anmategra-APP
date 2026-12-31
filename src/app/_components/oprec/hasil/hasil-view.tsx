@@ -17,6 +17,7 @@ import {
   selectClass,
   when,
 } from '../placement/shared';
+import { VacancyNote } from '../placement/vacancy-note';
 import { type AcceptedNames, DivisionSummary } from './division-summary';
 import { ReleasePanel } from './release-panel';
 import { type ResultRow, ResultsTable } from './results-table';
@@ -253,8 +254,16 @@ export function HasilView({
         <div className="mt-6">
           <ErrorNote message={overview.error.message} />
         </div>
-      ) : overview.isLoading || !overview.data ? (
+      ) : overview.isLoading || !overview.data || totals.isLoading ? (
         <Loading label="Memuat hasil…" />
+      ) : totals.data?.total === 0 ? (
+        // Closerec juga tercatat sebagai pendaftar, jadi tidak ikut kosong.
+        <div className="mt-6">
+          <Notice>
+            Belum ada pendaftar. Hasil muncul di sini setelah ada yang mendaftar
+            atau ditambahkan lewat closerec.
+          </Notice>
+        </div>
       ) : (
         <>
           <section
@@ -278,6 +287,9 @@ export function HasilView({
                 <Chip tone="muted">Belum dirilis</Chip>
               )}
             </div>
+            {overview.data.method === 'manual' ? (
+              <VacancyNote rows={overview.data.divisions} />
+            ) : null}
             {overview.data.warnings.undecided > 0 ? (
               <div className="rounded-xl bg-warning-light px-3 py-2 text-sm text-neutral-1000">
                 <p className="font-semibold">

@@ -1,5 +1,5 @@
 name: Setup Bun
-description: Memasang Bun versi repo (scripts/install-bun.sh), lalu `bun install` dengan node_modules dari cache.
+description: Memasang Bun versi repo (scripts/install-bun.sh), lalu `bun install`.
 
 runs:
   using: composite
@@ -19,16 +19,9 @@ runs:
     - shell: bash
       run: echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
 
-    # node_modules di-cache utuh (bukan hanya cache unduhan), jadi cache hit
-    # melewati `bun install` sepenuhnya. Kunci memakai bun.lock dan package.json.
-    - name: Cache node_modules
-      id: modules-cache
-      uses: actions/cache@v6
-      with:
-        path: node_modules
-        key: modules-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'package.json', 'scripts/install-bun.sh') }}
-
+    # node_modules sengaja tidak di-cache: memulihkan cache ~180 MB (~3 detik)
+    # tidak lebih cepat dari `bun install` dingin (~2,5 detik), dan menyimpannya
+    # menambah ~3 detik di akhir setiap job.
     - name: Install dependencies
-      if: steps.modules-cache.outputs.cache-hit != 'true'
       shell: bash
       run: bun install --frozen-lockfile

@@ -4,7 +4,7 @@ import { oprecDivisionProcedure } from '~/server/api/trpc';
 import { assessment, criterion } from '~/server/db/schema';
 
 import { canEditDivision } from './division-scope';
-import { loadPlacementDivisions } from './placement';
+import { loadPlacementDivisions } from './placement/shared';
 
 export const divisionSettingsProcedures = {
   /**

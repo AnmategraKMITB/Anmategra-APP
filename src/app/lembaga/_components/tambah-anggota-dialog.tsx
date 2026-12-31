@@ -6,9 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import Plus from '~/../public/icons/plus.svg';
 import CsvFormContent from '~/app/_components/csv-form/csv-form';
-import TambahEditAnggotaForm, {
-  type comboboxDataType,
-} from '~/app/_components/form/tambah-edit-anggota-form';
+import TambahEditAnggotaForm from '~/app/_components/form/tambah-edit-anggota-form';
 import { Button } from '~/components/ui/button';
 import {
   Dialog,
@@ -24,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '~/components/ui/dropdown-menu';
 import { toast } from '~/hooks/use-toast';
+import { type comboboxDataType } from '~/lib/combobox';
 import { api } from '~/trpc/react';
 
 type DialogMode = 'manual' | 'csv';

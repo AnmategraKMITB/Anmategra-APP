@@ -1,7 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { type comboboxDataType } from '~/app/_components/form/tambah-anggota-kegiatan-form';
+import { type comboboxDataType } from '~/lib/combobox';
 import {
   createTRPCRouter,
   lembagaScopedProcedure,

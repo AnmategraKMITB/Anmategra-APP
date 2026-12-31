@@ -39,7 +39,6 @@ export const PRESETS: Preset[] = [
       staged: true,
       visibility: 'tidak',
       resultsAccess: 'admin_ketua',
-      releaseToApplicants: true,
       closerec: true,
       criteria: {},
     },
@@ -70,7 +69,6 @@ export const PRESETS: Preset[] = [
       staged: true,
       visibility: 'tidak',
       resultsAccess: 'admin_ketua',
-      releaseToApplicants: true,
       closerec: true,
       criteria: {},
     },
@@ -100,7 +98,6 @@ export const PRESETS: Preset[] = [
       staged: true,
       visibility: 'tidak',
       resultsAccess: 'admin_ketua',
-      releaseToApplicants: true,
       closerec: false,
       criteria: {
         umum: [

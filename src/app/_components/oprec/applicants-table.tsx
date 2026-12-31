@@ -33,7 +33,7 @@ function ChoiceChip({ choice }: { choice: Choice }) {
       <span className="truncate rounded-full bg-primary-100 px-2.5 py-0.5 text-xs font-semibold text-primary-400">
         {choice.label}
       </span>
-      <StatusBadge status={choice.status} />
+      <StatusBadge status={choice.status} reason={choice.statusReason} />
     </span>
   );
 }

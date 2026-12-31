@@ -11,6 +11,9 @@ import {
   MAX_UNITS,
 } from '../routers/organization/tree';
 
+/** Batas pasangan orang dan jabatan pada daftar yang diperiksa saat impor. */
+const MAX_REVIEWED_ASSESSORS = 5000;
+
 const RankSchema = z.string().regex(RANK_ID_PATTERN);
 const KindSchema = z.enum(ORGANIZATION_POSITION_KINDS);
 const SourceSchema = z.enum(placementSourceEnum.enumValues);
@@ -214,12 +217,26 @@ export const PreviewImportOutputSchema = z.object({
   /** Alasan impor tidak bisa dilakukan sekarang; null bila bisa. */
   blocked: z.enum(['sudah_berisi', 'tidak_ada_data']).nullable(),
   plan: ImportPlanSchema,
+  /** Identitas orang di `plan.placements`, untuk daftar yang harus diperiksa. */
+  people: z.array(
+    z.object({
+      userId: z.string(),
+      name: z.string().nullable(),
+      nim: z.number().int().nullable(),
+    }),
+  ),
+  /** Rank yang memberi hak menilai dan memutuskan oprec di periode ini. */
+  aboveStaffRanks: z.array(RankSchema),
   /** Sidik usulan; apply menolak bila data lama berubah sejak pratinjau. */
   fingerprint: z.string(),
 });
 export const ApplyImportInputSchema = z.object({
   periodId: z.string().min(1),
   fingerprint: z.string().min(1),
+  /** Yang mendapat hak menilai menurut daftar yang sudah diperiksa pengguna. */
+  reviewedAssessors: z
+    .array(z.object({ userId: z.string(), positionKey: ImportKeySchema }))
+    .max(MAX_REVIEWED_ASSESSORS),
   units: z
     .array(
       z.object({

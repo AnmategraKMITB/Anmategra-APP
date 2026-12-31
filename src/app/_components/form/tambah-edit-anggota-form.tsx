@@ -34,6 +34,7 @@ import {
   PopoverTrigger,
 } from '~/components/ui/popover';
 import { toast } from '~/hooks/use-toast';
+import { type comboboxDataType } from '~/lib/combobox';
 // Utils Import
 import { cn } from '~/lib/utils';
 import { api } from '~/trpc/react';
@@ -46,11 +47,6 @@ const AnggotaSchema = z.object({
 });
 
 type AnggotaSchemaType = z.infer<typeof AnggotaSchema>;
-
-export type comboboxDataType = {
-  value: string;
-  label: string;
-};
 
 interface TambahEditAnggotaFormProps {
   session: Session | null;

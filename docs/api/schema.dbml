@@ -230,6 +230,7 @@ table anmategra_application_choice {
   origin varchar(16) [not null]
   score numeric
   computed_status varchar(16)
+  status_reason varchar(16)
   scored_at "timestamp with time zone"
 
   indexes {
@@ -635,6 +636,7 @@ table anmategra_lembaga {
   major varchar(255)
   field varchar(255)
   member_count integer
+  official_member_count integer
   rapor_visible boolean [not null, default: false]
   created_at "timestamp with time zone" [not null, default: `CURRENT_TIMESTAMP`]
   updated_at "timestamp with time zone" [not null, default: `CURRENT_TIMESTAMP`]
