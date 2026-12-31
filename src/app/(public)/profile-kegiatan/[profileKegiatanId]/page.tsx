@@ -1,15 +1,8 @@
-// Library Import
 import { type Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import React, { cache } from 'react';
-import { RaporBreadcrumb } from '~/app/_components/breadcrumb';
+import { cache } from 'react';
 import { JsonLd } from '~/app/_components/json-ld';
-// Components Import
-import { EventHeader } from '~/app/_components/placeholder/event-header';
-import { PenyelenggaraCard } from '~/app/_components/placeholder/penyelenggara-card';
-import { OrganogramDialog } from '~/app/_components/profile-kegiatan/organogram-dialog';
-import ProfileAnggotaComp from '~/app/_components/profile-kegiatan/profil-kegiatan-comp';
+import { ProfilKegiatanView } from '~/app/_components/profil/profil-kegiatan-view';
 import {
   ITB_ADDRESS,
   ITB_ORGANIZATION,
@@ -118,89 +111,15 @@ const ProfileKegiatan = async ({
       <>
         <JsonLd data={jsonLd} />
         <JsonLd data={breadcrumbJson} />
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex min-h-screen w-full flex-col items-center">
-            <div className="w-full max-w-6xl rounded-none bg-slate-50 py-6 sm:rounded-xl">
-              <div className="mb-4 px-1 sm:px-2">
-                <h1 className="text-2xl font-semibold text-slate-600">
-                  {kegiatan?.name}
-                </h1>
-                <RaporBreadcrumb
-                  items={[
-                    { label: 'Beranda', href: '/' },
-                    {
-                      label: 'Profil Kegiatan',
-                      href: `/profile-kegiatan/${query}`,
-                    },
-                  ]}
-                />
-              </div>
-              <EventHeader
-                title={kegiatan?.name ?? 'null'}
-                organizer={lembaga?.name ?? 'null'}
-                backgroundImage={
-                  kegiatan?.background_image ??
-                  '/images/placeholder/banner-lembaga-kegiatan.png'
-                }
-                logoImage={
-                  kegiatan?.image ??
-                  '/images/placeholder/profile-lembaga-kegiatan.png'
-                }
-                eventId={kegiatan?.id ?? ''}
-                ajuanAsosiasi={false}
-                linkDaftar={daftarLink}
-              />
-              <article className="mb-8 mt-6 sm:mt-8">
-                <h2 className="mb-3 text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                  Deskripsi Kegiatan
-                </h2>
-                <div className="rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm leading-relaxed text-neutral-800 sm:px-6 sm:py-4 sm:text-base">
-                  {kegiatan?.description?.trim()
-                    ? kegiatan.description
-                    : 'Belum ada deskripsi untuk kegiatan ini.'}
-                </div>
-              </article>
-
-              {/* Organogram Section */}
-              {kegiatan?.is_organogram && kegiatan?.organogram_image && (
-                <div className="mb-8 mt-6 sm:mt-8">
-                  <h2 className="mb-3 text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                    Organogram
-                  </h2>
-                  <OrganogramDialog
-                    organogramImage={kegiatan.organogram_image}
-                    eventName={kegiatan.name ?? ''}
-                  />
-                </div>
-              )}
-
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-slate-600 sm:text-xl md:text-2xl">
-                  Penyelenggara
-                </h2>
-              </div>
-              <Link href={`/profile-lembaga/${lembaga?.id}`}>
-                <PenyelenggaraCard
-                  title={lembaga?.name ?? 'Tidak ada nama'}
-                  category={lembaga?.type ?? 'Tidak ada kategori'}
-                  logo={
-                    lembaga?.image ??
-                    '/images/placeholder/profile-lembaga-kegiatan.png'
-                  }
-                />
-              </Link>
-
-              <div className="mt-4">
-                <ProfileAnggotaComp
-                  anggota={[]}
-                  kegiatanLembagaId={query ?? ''}
-                  raporVisible={kegiatan?.rapor_visible ?? false}
-                  isKegiatan={true}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <ProfilKegiatanView
+          kegiatanId={query}
+          kegiatan={kegiatan}
+          lembaga={lembaga}
+          daftarLink={daftarLink}
+          basePath=""
+          ajuanAsosiasi={false}
+          participant={[]}
+        />
       </>
     );
   } catch (error) {
