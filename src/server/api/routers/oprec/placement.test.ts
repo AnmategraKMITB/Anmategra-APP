@@ -205,6 +205,29 @@ async function acceptedInAppeal() {
   return { s, applicant, input };
 }
 
+/** Permintaan atas pendaftar oprec lain, tersimpan sebelum ada pemeriksaan. */
+async function foreignRequest() {
+  const { s } = await acceptedInAppeal();
+  const other = await setup();
+  const foreign = await decidedApplicant(other, 'terima');
+  const [request] = await db
+    .insert(schema.transferRequest)
+    .values({
+      recruitmentId: s.recruitmentId,
+      applicationId: foreign.applicationId,
+      fromDivisionId: other.acara.id,
+      toDivisionId: s.humas.id,
+      reason: 'Tersimpan sebelum pemeriksaan ada.',
+      requestedBy: s.fx.owner.id,
+    })
+    .returning({ id: schema.transferRequest.id });
+  return {
+    s,
+    foreign: { ...foreign, positionId: other.acara.positionId },
+    requestId: request!.id,
+  };
+}
+
 const rule = (from: string, to: string, allowed: boolean) => ({
   viewerDivisionId: from,
   targetDivisionId: to,
@@ -716,32 +739,35 @@ describe('transferRequest dan transferInbox', () => {
   });
 
   it('tidak menyetujui permintaan lama atas pendaftar oprec lain', async () => {
-    const { s } = await acceptedInAppeal();
-    const other = await setup();
-    const foreign = await decidedApplicant(other, 'terima');
-    const [request] = await db
-      .insert(schema.transferRequest)
-      .values({
-        recruitmentId: s.recruitmentId,
-        applicationId: foreign.applicationId,
-        fromDivisionId: other.acara.id,
-        toDivisionId: s.humas.id,
-        reason: 'Tersimpan sebelum pemeriksaan ada.',
-        requestedBy: s.fx.owner.id,
-      })
-      .returning({ id: schema.transferRequest.id });
+    const { s, foreign, requestId } = await foreignRequest();
 
     expect(
       await codeOf(
         s.admin.transferResolve({
           recruitmentId: s.recruitmentId,
-          requestId: request!.id,
+          requestId,
           resolution: 'setuju',
         }),
       ),
     ).toBe('NOT_FOUND');
     expect((await decisionOf(foreign.choiceId))!.decision).toBe('terima');
-    expect(await positionsOf(foreign.userId)).toEqual([other.acara.positionId]);
+    expect(await positionsOf(foreign.userId)).toEqual([foreign.positionId]);
+  });
+
+  it('membatalkan permintaan seperti itu saat menetapkan final', async () => {
+    const { s, foreign } = await foreignRequest();
+
+    await s.admin.setPlacementState({
+      recruitmentId: s.recruitmentId,
+      state: 'final',
+      resolution: 'setujui_semua',
+    });
+
+    expect((await decisionOf(foreign.choiceId))!.decision).toBe('terima');
+    expect(await positionsOf(foreign.userId)).toEqual([foreign.positionId]);
+    expect(
+      (await transfersOf(foreign.applicationId)).map((row) => row.status),
+    ).toEqual(['dibatalkan']);
   });
 
   it('kotak masuk hanya tampil bagi divisi tujuan dan admin', async () => {
