@@ -4954,9 +4954,14 @@
       "count": 1
     }
   },
-  "src/server/db/schema.ts": {
+  "src/server/db/schema/akun.ts": {
     "no-use-before-define": {
-      "count": 36
+      "count": 4
+    }
+  },
+  "src/server/db/schema/lembaga.ts": {
+    "no-use-before-define": {
+      "count": 2
     }
   },
   "src/server/db/seeding/backfill-lembaga-descriptions.ts": {

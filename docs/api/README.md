@@ -116,7 +116,7 @@ di-generate — endpoint privat bisa terdokumentasi sebagai publik.
 
 ### Mau mengubah tabel database
 
-1. Ubah `src/server/db/schema.ts`, jalankan `bun run db:generate` seperti biasa.
+1. Ubah berkas domainnya di `src/server/db/schema/`, jalankan `bun run db:generate` seperti biasa.
 2. `bun run docs:db` supaya `schema.dbml` ikut terbarui.
 3. Tabel baru? Tambahkan penjelasannya di `schema-notes.json` (lihat bagian berikutnya).
 

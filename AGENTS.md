@@ -12,8 +12,8 @@ Kode adalah sumber kebenaran. Baca modul pada peta, bukan dokumen panjang.
 | Form                 | `src/server/api/routers/form/index.ts`, lalu satu berkas terkait                      |
 | Organogram           | `src/server/api/routers/organization/index.ts`, lalu satu berkas terkait              |
 | Lembaga dan anggota  | cari nama procedure di `src/server/api/routers/lembaga.ts`                            |
-| Tabel                | cari nama tabel di `src/server/db/schema.ts`, baca bagian itu saja                    |
-| Kegiatan dan periode | tabel `lembaga_period`, bernama `events` di `schema.ts`                               |
+| Tabel                | berkas domainnya di `src/server/db/schema/`                                           |
+| Kegiatan dan periode | tabel `lembaga_period`, bernama `events` di `src/server/db/schema/kegiatan.ts`        |
 | Halaman              | `page.tsx` rutenya, lalu komponen yang dipanggilnya                                   |
 
 ## Jangan dibaca, kecuali tugasnya memang di sana
