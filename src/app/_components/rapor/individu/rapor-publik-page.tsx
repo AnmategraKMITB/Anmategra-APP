@@ -8,8 +8,6 @@ interface RaporPublikProps {
   mahasiswaId: string;
   /** Awalan tautan breadcrumb: `/mahasiswa`, atau kosong untuk area lembaga. */
   basePath: '' | '/mahasiswa';
-  /** Tujuan semua tautan breadcrumb saat rapor gagal dimuat. */
-  errorHref?: string;
 }
 
 function breadcrumb(label: string, profileHref: string, mahasiswaId: string) {
@@ -19,22 +17,12 @@ function breadcrumb(label: string, profileHref: string, mahasiswaId: string) {
   ];
 }
 
-function errorBreadcrumb(
-  items: { label: string; href: string }[],
-  errorHref?: string,
-) {
-  if (!errorHref) return items;
-  return items.map(({ label }) => ({ label, href: errorHref }));
-}
-
 function RaporGagal({
   error,
   items,
-  errorHref,
 }: {
   error: unknown;
   items: { label: string; href: string }[];
-  errorHref?: string;
 }) {
   return (
     <main className="flex min-h-screen w-full flex-col overflow-hidden p-4 sm:p-6 md:p-8">
@@ -42,7 +30,7 @@ function RaporGagal({
         <h1 className="mb-2 text-2xl font-semibold text-neutral-1000 sm:text-3xl md:text-[32px]">
           Rapor Individu
         </h1>
-        <RaporBreadcrumb items={errorBreadcrumb(items, errorHref)} />
+        <RaporBreadcrumb items={items} />
       </div>
       <div className="flex flex-col items-center justify-center space-y-8 py-6 text-center sm:py-8">
         <Lock className="size-20 text-neutral-500" />
@@ -62,7 +50,6 @@ export async function RaporLembagaPublikPage({
   lembagaId,
   mahasiswaId,
   basePath,
-  errorHref,
 }: RaporPublikProps & { lembagaId: string }) {
   const items = breadcrumb(
     'Profile Lembaga',
@@ -80,9 +67,7 @@ export async function RaporLembagaPublikPage({
     ]),
   ]);
   if (result.status === 'rejected') {
-    return (
-      <RaporGagal error={result.reason} items={items} errorHref={errorHref} />
-    );
+    return <RaporGagal error={result.reason} items={items} />;
   }
   const [raporData, profilData, profilKMData] = result.value;
   return (
@@ -103,7 +88,6 @@ export async function RaporKegiatanPublikPage({
   kegiatanId,
   mahasiswaId,
   basePath,
-  errorHref,
 }: RaporPublikProps & { kegiatanId: string }) {
   const items = breadcrumb(
     'Profile Kegiatan',
@@ -121,9 +105,7 @@ export async function RaporKegiatanPublikPage({
     ]),
   ]);
   if (result.status === 'rejected') {
-    return (
-      <RaporGagal error={result.reason} items={items} errorHref={errorHref} />
-    );
+    return <RaporGagal error={result.reason} items={items} />;
   }
   const [raporData, profilData, profilKMData] = result.value;
   return (

@@ -11,7 +11,6 @@ export default async function Page({
       lembagaId={lembagaId}
       mahasiswaId={raporId}
       basePath="/mahasiswa"
-      errorHref="/mahasiswa/profile-lembaga"
     />
   );
 }
