@@ -150,7 +150,8 @@ kedaluwarsa), `AADSTS7000215` (secret salah), atau `AADSTS50011` (redirect URI b
 │   │   ├── api/routers/  # tRPC routers (business logic per domain)
 │   │   ├── auth.ts       # Konfigurasi NextAuth
 │   │   └── db/
-│   │       ├── schema.ts    # Skema Drizzle ORM (source of truth tabel)
+│   │       ├── schema.ts    # Pintu masuk skema Drizzle ORM
+│   │       ├── schema/      # Tabel per domain (source of truth tabel)
 │   │       └── seeding/     # Script & data CSV buat seed database
 │   ├── trpc/            # Setup client/server tRPC
 │   ├── types/            # Shared TypeScript types
@@ -239,7 +240,7 @@ bun run dev
 - **Database** — `docs/api/schema.dbml`, bisa di-publish ke dbdocs.io lewat
   `bun run docs:db:publish` atau di-paste ke [dbdiagram.io](https://dbdiagram.io).
 
-Setelah mengubah router tRPC atau `src/server/db/schema.ts`, jalankan `bun run docs` dan
+Setelah mengubah router tRPC atau tabel di `src/server/db/schema/`, jalankan `bun run docs` dan
 commit hasilnya — CI menolak PR yang dokumentasinya sudah tidak sinkron.
 
 Panduan lengkap (cara menulis penjelasan, aturan `.meta({ access })`, cara memanggil
