@@ -396,3 +396,51 @@ export function applyDecisions(
     skippedPlacements,
   };
 }
+
+export type ImportAssessor = {
+  userId: string;
+  positionKey: string;
+  title: string;
+  rank: OrganizationPositionRank;
+  unitName: string;
+};
+
+/**
+ * Orang yang mendapat hak menilai dan memutuskan oprec dari hasil impor, yaitu
+ * pemegang jabatan dengan rank di `aboveStaff`. Urut bagian lalu jabatan.
+ */
+export function assessorsOf(
+  final: FinalPlan,
+  aboveStaff: readonly string[],
+): ImportAssessor[] {
+  const senior = new Set(aboveStaff);
+  const unitName = new Map(final.units.map((u) => [u.key, u.name]));
+  return final.units.flatMap((unit) =>
+    final.positions
+      .filter((p) => p.unitKey === unit.key && senior.has(p.rank))
+      .flatMap((p) =>
+        final.placements
+          .filter((row) => row.positionKey === p.key)
+          .map((row) => ({
+            userId: row.userId,
+            positionKey: p.key,
+            title: p.title,
+            rank: p.rank,
+            unitName: unitName.get(p.unitKey) ?? '',
+          })),
+      ),
+  );
+}
+
+const reviewKey = (row: { userId: string; positionKey: string }) =>
+  `${row.positionKey}:${row.userId}`;
+
+/** Apakah daftar yang diperiksa pengguna sama dengan yang akan disimpan. */
+export function sameAssessors(
+  a: readonly { userId: string; positionKey: string }[],
+  b: readonly { userId: string; positionKey: string }[],
+): boolean {
+  const left = new Set(a.map(reviewKey));
+  const right = new Set(b.map(reviewKey));
+  return left.size === right.size && [...left].every((key) => right.has(key));
+}
