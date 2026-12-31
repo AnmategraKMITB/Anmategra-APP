@@ -1,5 +1,4 @@
 /** Pengisian keputusan otomatis dari skor. */
-import { TRPCError } from '@trpc/server';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { type Decision, planAutofill } from '~/lib/oprec/allocation';
@@ -10,15 +9,13 @@ import {
   applicationChoice,
   choiceStatusOverride,
   placementDecision,
-  recruitment,
   recruitmentDivision,
 } from '~/server/db/schema';
 
 import { type AssessAccess } from '../assess-access';
 import { logAction } from '../log';
-import { type Queryable, notFound } from '../services';
+import { type Queryable } from '../services';
 import {
-  NOT_FINAL,
   type PlacementDivision,
   PlacementIdInput,
   acceptedByDivision,
@@ -26,7 +23,7 @@ import {
   id,
   loadPlacementDivisions,
 } from './shared';
-import { writeDecision } from './writes';
+import { lockUnfinishedPlacement, writeDecision } from './writes';
 
 function allowedDivisions(
   access: AssessAccess,
@@ -102,11 +99,11 @@ async function buildAutofillPlan(
           },
     ),
     score: row.score === null ? null : Number(row.score),
-    decision: (row.decision as Decision | null) ?? null,
+    decision: (row.decision) ?? null,
   }));
   const existing = new Map<string, Decision>();
   for (const row of rows) {
-    if (row.decision) existing.set(row.id, row.decision as Decision);
+    if (row.decision) existing.set(row.id, row.decision);
   }
   const quotaByDivision = new Map(
     divisions.map((division) => [division.id, division.quota]),
@@ -196,20 +193,8 @@ export const autofillProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      if (ctx.recruitment.placementState === 'final') {
-        throw new TRPCError({ code: 'FORBIDDEN', message: NOT_FINAL });
-      }
       return ctx.db.transaction(async (tx) => {
-        const [locked] = await tx
-          .select({
-            id: recruitment.id,
-            placementMethod: recruitment.placementMethod,
-            placementState: recruitment.placementState,
-          })
-          .from(recruitment)
-          .where(eq(recruitment.id, ctx.recruitment.id))
-          .for('update');
-        if (!locked) notFound('Oprec tidak ditemukan.');
+        const locked = await lockUnfinishedPlacement(tx, ctx.recruitment.id);
         assertManualPlacement(locked);
 
         const divisions = await loadPlacementDivisions(tx, ctx.recruitment.id);
@@ -218,7 +203,7 @@ export const autofillProcedures = {
           tx,
           ctx.recruitment.id,
           input.overQuota,
-          ctx.recruitment.stagedPlacement,
+          locked.stagedPlacement,
         );
         const targets = [...plan.terima, ...plan.tolak].filter((choiceId) =>
           allowed.has(plan.divisionOf(choiceId)),
