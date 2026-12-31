@@ -1,16 +1,9 @@
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { LembagaScopeInput, withoutLembagaId } from '~/server/api/types/scope';
-import { type Prodi } from '~/server/auth';
-import {
-  events,
-  lembaga,
-  mahasiswa,
-  riwayatKepanitiaan,
-  users,
-} from '~/server/db/schema';
+import { events, lembaga, riwayatKepanitiaan, users } from '~/server/db/schema';
+import { createTemporaryStudent } from '~/server/mahasiswa-record';
 
-import daftarProdi from '../../../db/kode-program-studi.json';
 import { lembagaScopedProcedure } from '../../trpc';
 import {
   AddNewPanitiaKegiatanInputSchema,
@@ -342,35 +335,12 @@ export const addNewPanitiaManual = lembagaScopedProcedure
         };
       }
 
-      const kodeProdi = parseInt(input.nim.substring(0, 3));
-      const jurusan =
-        daftarProdi.find((item: Prodi) => item.kode === kodeProdi)?.jurusan ??
-        'TPB';
-
-      // asumsi cuma ada angkatan 2000-an
-      const angkatan = parseInt(input.nim.substring(3, 5)) + 2000;
-
       await ctx.db.transaction(async (tx) => {
-        const user = await tx
-          .insert(users)
-          .values({
-            name: input.name,
-            email: email,
-            role: 'mahasiswa',
-            emailVerified: null, // Not verified yet
-          })
-          .returning({ id: users.id });
-
-        await tx.insert(mahasiswa).values({
-          userId: user[0]!.id,
-          nim: Number(input.nim),
-          jurusan: jurusan,
-          angkatan: angkatan,
-        });
+        const userId = await createTemporaryStudent(tx, input);
 
         await upsertPlacementByText(tx, {
           periodId: input.event_id,
-          userId: user[0]!.id,
+          userId,
           division: input.division,
           position: input.position,
           createdBy: ctx.session.user.id,

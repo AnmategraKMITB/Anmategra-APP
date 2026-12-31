@@ -4048,12 +4048,6 @@
     }
   },
   "src/server/api/routers/admin.ts": {
-    "drizzle/enforce-update-with-where": {
-      "count": 1
-    },
-    "no-await-in-loop": {
-      "count": 1
-    },
     "no-unused-vars": {
       "count": 2
     }
@@ -4862,14 +4856,8 @@
     "typescript/no-unnecessary-condition": {
       "count": 9
     },
-    "typescript/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "typescript/no-unsafe-type-assertion": {
       "count": 2
-    },
-    "typescript/prefer-optional-chain": {
-      "count": 1
     }
   },
   "src/server/db/index.ts": {
