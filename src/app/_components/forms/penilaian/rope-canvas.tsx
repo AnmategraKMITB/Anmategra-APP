@@ -41,6 +41,7 @@ export function RopeCanvas({
   slots,
   fields,
   sections,
+  locked,
   onChanged,
   onAddCriterion,
   onEditCriterion,
@@ -49,6 +50,8 @@ export function RopeCanvas({
   slots: Slot[];
   fields: Field[];
   sections: Data['sections'];
+  /** Kriteria hanya bisa dilihat. */
+  locked: boolean;
   onChanged: () => void;
   onAddCriterion: (slot: Slot) => void;
   onEditCriterion: (slot: Slot, criterion: Criterion) => void;
@@ -140,7 +143,7 @@ export function RopeCanvas({
     allCriteria.find((entry) => entry.c.id === selectedId) ?? null;
 
   const toggle = (slot: Slot, criterion: Criterion, fieldId: string) => {
-    if (save.isPending) return;
+    if (locked || save.isPending) return;
     const has = criterion.fieldIds.includes(fieldId);
     const fieldIds = has
       ? criterion.fieldIds.filter((id) => id !== fieldId)
@@ -209,6 +212,7 @@ export function RopeCanvas({
                 pair={pair}
                 selectedId={selectedId}
                 showAll={showAll}
+                locked={locked}
                 onSelect={setSelectedId}
                 onToggle={toggle}
                 onAdd={onAddCriterion}
@@ -226,6 +230,7 @@ function RopePair({
   pair,
   selectedId,
   showAll,
+  locked,
   onSelect,
   onToggle,
   onAdd,
@@ -234,6 +239,7 @@ function RopePair({
   pair: Pair;
   selectedId: string | null;
   showAll: boolean;
+  locked: boolean;
   onSelect: (id: string | null) => void;
   onToggle: (slot: Slot, criterion: Criterion, fieldId: string) => void;
   onAdd: (slot: Slot) => void;
@@ -428,6 +434,7 @@ function RopePair({
                   variant="ghost"
                   size="icon"
                   aria-label={`Ubah ${criterion.name}`}
+                  disabled={locked}
                   onClick={() => onEdit(pair.slot, criterion)}
                 >
                   <Pencil />
@@ -441,6 +448,7 @@ function RopePair({
           variant="dark_blue_outline"
           size="sm"
           className="justify-self-end"
+          disabled={locked}
           onClick={() => onAdd(pair.slot)}
         >
           <Plus /> Tambah kriteria

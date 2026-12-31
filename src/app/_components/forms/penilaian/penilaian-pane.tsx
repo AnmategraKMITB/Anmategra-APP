@@ -386,6 +386,7 @@ export function PenilaianPane() {
               slots={slots}
               fields={fields}
               sections={list.data?.sections ?? []}
+              locked={lockReason !== null}
               onChanged={refresh}
               onAddCriterion={(slot) => {
                 setDialogScope(slot.scope);
@@ -457,7 +458,7 @@ export function PenilaianPane() {
               </div>
             </div>
 
-            {applicationCount > 0 ? (
+            {applicationCount > 0 && lockReason === null ? (
               <p className="rounded-xl bg-warning-light p-3 text-sm text-warning-dark">
                 Perubahan kriteria menghitung ulang status semua pendaftar.
               </p>
@@ -519,6 +520,7 @@ export function PenilaianPane() {
             />
             <SheetDialog
               recruitmentId={recruitmentId}
+              locked={lockReason !== null}
               open={sheetOpen}
               onOpenChange={setSheetOpen}
             />

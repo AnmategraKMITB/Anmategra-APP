@@ -164,9 +164,11 @@ function tabClass(active: boolean): string {
 
 function SheetBody({
   recruitmentId,
+  locked,
   onClose,
 }: {
   recruitmentId: string;
+  locked: boolean;
   onClose: () => void;
 }) {
   const utils = api.useUtils();
@@ -480,6 +482,7 @@ function SheetBody({
                 variant="dark_blue_outline"
                 size="sm"
                 disabled={
+                  locked ||
                   rows.length === 0 ||
                   apply.isPending ||
                   preview.data === undefined
@@ -551,10 +554,13 @@ function SheetBody({
 
 export function SheetDialog({
   recruitmentId,
+  locked,
   open,
   onOpenChange,
 }: {
   recruitmentId: string;
+  /** Ekspor tetap bisa, impor tidak bisa diterapkan. */
+  locked: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -564,6 +570,7 @@ export function SheetDialog({
         <SheetBody
           key={open ? 'buka' : 'tutup'}
           recruitmentId={recruitmentId}
+          locked={locked}
           onClose={() => onOpenChange(false)}
         />
       </DialogContent>
