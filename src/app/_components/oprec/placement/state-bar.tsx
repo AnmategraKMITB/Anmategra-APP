@@ -219,6 +219,24 @@ export function StateBar({
         <p className="text-sm text-neutral-700">
           Keadaan sekarang: <strong>{LABEL[state]}</strong>.
         </p>
+        {ask === 'berjalan' && overview.blockers.length > 0 ? (
+          <div className="rounded-xl bg-warning-light px-3 py-2 text-sm text-neutral-1000">
+            <p className="font-semibold">
+              {overview.blockers.length} permintaan pindah akan dibatalkan
+            </p>
+            <ul className="mt-1 grid gap-1">
+              {overview.blockers.map((row) => (
+                <li key={row.id}>
+                  {row.name ?? 'Tanpa nama'}: {row.fromLabel} ke {row.toLabel}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1">
+              Permintaan ini harus diajukan ulang setelah masa banding dibuka
+              lagi.
+            </p>
+          </div>
+        ) : null}
         {!prioritas && (ask === 'final' || ask === 'masa_banding') ? (
           <VacancyNote
             rows={overview.divisions}
