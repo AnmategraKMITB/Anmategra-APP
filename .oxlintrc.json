@@ -32,8 +32,7 @@
     "src/components/ui/**",
     "docs/**",
     "drizzle/**",
-    "public/**",
-    "src/app/prototype/oprec/_components/*.jsx"
+    "public/**"
   ],
   "rules": {
     "@typescript-eslint/no-dupe-class-members": "error",
