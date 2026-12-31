@@ -398,6 +398,33 @@ describe('kandidat dan urutannya', () => {
   });
 });
 
+describe('saringan Status pilihan', () => {
+  it('memisahkan Cadangan dari Tidak lolos', async () => {
+    const { s, budi, ani, citra, dedi } = await story();
+    const find = async (status: 'cadangan' | 'tidak_lolos' | 'lolos') => {
+      const { rows } = await s.oprec.applicants({
+        recruitmentId: s.fx.recruitmentId,
+        status,
+      });
+      return new Set(rows.map((row) => row.id));
+    };
+    expect(await find('cadangan')).toEqual(new Set([ani.applicationId]));
+    expect(await find('tidak_lolos')).toEqual(
+      new Set([citra.applicationId, dedi.applicationId]),
+    );
+    expect(await find('lolos')).toEqual(new Set([budi.applicationId]));
+
+    // Status yang diubah manual mengalahkan alasan hitungan.
+    await s.oprec.overrideSet({
+      recruitmentId: s.fx.recruitmentId,
+      choiceId: ani.choice('Media'),
+      status: 'tidak_lolos',
+      reason: 'Mengundurkan diri.',
+    });
+    expect(await find('tidak_lolos')).toContain(ani.applicationId);
+  });
+});
+
 describe('kapan panel berlaku', () => {
   it('tetap dapat dipakai saat masa banding, tertutup setelah final', async () => {
     const s = await setup();

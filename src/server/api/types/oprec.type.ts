@@ -203,9 +203,18 @@ export const ApplicantsListInputSchema = z.object({
   divisionId: id.optional(),
   angkatan: z.number().int().optional(),
   prodi: z.string().max(255).optional(),
-  /** Status efektif salah satu pilihan. */
+  /**
+   * Status efektif salah satu pilihan. `cadangan` = layak tetapi kalah
+   * peringkat, dan tidak ikut di `tidak_lolos`.
+   */
   status: z
-    .enum(['belum_lengkap', 'perlu_ditinjau', 'lolos', 'tidak_lolos'])
+    .enum([
+      'belum_lengkap',
+      'perlu_ditinjau',
+      'lolos',
+      'tidak_lolos',
+      'cadangan',
+    ])
     .optional(),
   syaratUmum: z.enum(['lolos', 'gugur', 'perlu_ditinjau', 'belum']).optional(),
   flagLabelId: id.optional(),
