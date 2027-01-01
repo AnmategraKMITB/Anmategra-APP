@@ -33,6 +33,7 @@ const PUBLIC_SHARED_ROUTES = [
   '/privacy',
   '/ketentuan',
   '/terms',
+  '/apresiasi',
 ];
 // Purwarupa internal: middleware hanya melewatkan. Gerbangnya ada di
 // src/app/prototype/layout.tsx (superadmin/operator atau kata sandi statis);
