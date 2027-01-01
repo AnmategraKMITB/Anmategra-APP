@@ -13,3 +13,13 @@ export const isFormBuilderWorkspace = (pathname: string): boolean =>
 /** Presentasi (`/slides/...`): satu layar penuh tanpa footer situs. */
 export const isSlidesPage = (pathname: string): boolean =>
   /^\/slides(\/|$)/.test(pathname);
+
+/**
+ * Halaman tampilan (beranda, apresiasi, profil lembaga, dan profil kegiatan)
+ * memakai footer bergambar. Halaman lain memakai footer satu baris, termasuk
+ * subhalaman kerja pada profil seperti `.../rapor` dan `.../kelola-admin`.
+ */
+export const isFullFooterPage = (pathname: string): boolean =>
+  /^(\/(mahasiswa|lembaga))?(\/profile-(lembaga|kegiatan)\/[^/]+)?\/?$/.test(
+    pathname,
+  ) || /^\/apresiasi\/?$/.test(pathname);
