@@ -26,6 +26,7 @@ const PUBLIC_SHARED_ROUTES = [
   '/privacy',
   '/ketentuan',
   '/terms',
+  '/apresiasi',
 ];
 // Authenticated-only routes shared by all roles. These stay unprefixed so the
 // same URL works for lembaga, mahasiswa, and admin users.
